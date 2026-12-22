@@ -106,6 +106,7 @@ final class EditorChecks {
         System.out.println("OK: styled undo, redo, layout, formatting, cursor and all task variants");
     }
     private static void keys(){
+        KeyChecks.verify();
         repaintAfterUndo();
         var editor=new JavaPad(task("P01"),"",20);
         try{

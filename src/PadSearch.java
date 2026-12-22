@@ -32,6 +32,9 @@ final class PadSearch extends JPanel {
         for(var field:new JTextField[]{query,replacement}){
             field.setFont(new Font(Font.MONOSPACED,Font.PLAIN,14));
             field.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"),"hide");
+            field.getInputMap().put(KeyStroke.getKeyStroke("F3"),"nextMatch");
+            field.getActionMap().put("nextMatch",new AbstractAction(){public void actionPerformed(ActionEvent e){find(true);}});
+            field.getInputMap().put(KeyStroke.getKeyStroke("shift F3"),"previous");
             field.getInputMap().put(KeyStroke.getKeyStroke("shift ENTER"),"previous");
             field.getActionMap().put("hide",new AbstractAction(){public void actionPerformed(ActionEvent e){hideBar();}});
             field.getActionMap().put("previous",new AbstractAction(){public void actionPerformed(ActionEvent e){find(false);}});

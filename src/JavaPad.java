@@ -14,6 +14,7 @@ import javax.swing.undo.*;
 
 /** Editing surface shared by practice and timed papers. All Swing updates run on the EDT. */
 final class JavaPad extends JTextPane {
+    private static final int BASE_SIZE=17;
     static final String STEP=JavaAssist.INDENT;
     private static final String OPEN="({[\"'", CLOSE=")}]\"'";
     private final JavaAssist assist;
@@ -48,8 +49,11 @@ final class JavaPad extends JTextPane {
     private static final Map<Integer,AttributeSet> STYLES=new HashMap<>();
 
     JavaPad(Engine.Task task,String body,int firstLine) {
+        this(task,body,firstLine,()->Toolkit.getDefaultToolkit().getSystemClipboard());
+    }
+    JavaPad(Engine.Task task,String body,int firstLine,java.util.function.Supplier<Clipboard> clipboard) {
         this.firstLine=firstLine;assist=new JavaAssist(task);
-        setFont(new Font("Consolas",Font.PLAIN,17));setForeground(Ui.INK);
+        setFont(new Font("Consolas",Font.PLAIN,BASE_SIZE));setForeground(Ui.INK);
         setBackground(Color.WHITE);setCaretColor(Ui.BLUE);setSelectionColor(Ui.c(0xBADBFA));
         setBorder(Ui.pad(12,10,22,20));setFocusTraversalKeysEnabled(false);
         setText(body.replace("\t",STEP));setCaretPosition(0);
@@ -78,9 +82,9 @@ final class JavaPad extends JTextPane {
             else if(completionTimer.isRunning())completionTimer.restart();
         });
         addFocusListener(new FocusAdapter(){public void focusLost(FocusEvent e){hideHints();}});
-        bind("control C",()->copyTo(Toolkit.getDefaultToolkit().getSystemClipboard(),false));
-        bind("control X",()->copyTo(Toolkit.getDefaultToolkit().getSystemClipboard(),true));
-        bind("control V",()->pasteFrom(Toolkit.getDefaultToolkit().getSystemClipboard()));
+        bind("control C",()->copyTo(clipboard.get(),false));
+        bind("control X",()->copyTo(clipboard.get(),true));
+        bind("control V",()->pasteFrom(clipboard.get()));
         bind("control A",this::selectAll);
         bind("control Z",()->undo(false));bind("control Y",()->undo(true));
         bind("control shift Z",()->undo(true));
@@ -104,7 +108,7 @@ final class JavaPad extends JTextPane {
         bind("control ENTER",()->{setCaretPosition(Math.min(getDocument().getLength(),
             root().getElement(lineAt(getCaretPosition())).getEndOffset()-1));newline();});
         bind("control EQUALS",()->zoom(1));bind("control MINUS",()->zoom(-1));
-        bind("control 0",()->zoom(16-getFont().getSize()));
+        bind("control 0",()->zoom(BASE_SIZE-getFont().getSize()));
         addMouseWheelListener(e->{
             if(e.isControlDown()){zoom(-e.getWheelRotation());e.consume();}
             else getParent().dispatchEvent(SwingUtilities.convertMouseEvent(this,e,getParent()));

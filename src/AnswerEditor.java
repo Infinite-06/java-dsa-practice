@@ -148,8 +148,11 @@ final class AnswerEditor extends Ui {
         });
     }
     private void bind(String key,Runnable fn){
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(key),key);
         code.getInputMap().put(KeyStroke.getKeyStroke(key),key);
-        code.getActionMap().put(key,new AbstractAction(){public void actionPerformed(ActionEvent e){fn.run();}});
+        var action=new AbstractAction(){public void actionPerformed(ActionEvent e){fn.run();}};
+        code.getActionMap().put(key,action);
+        getActionMap().put(key,action);
     }
     private void close(){
         if(busy){status.setText("请先停止运行或等待运行结束。");return;}
