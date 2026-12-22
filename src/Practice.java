@@ -57,7 +57,7 @@ public class Practice extends Ui {
         JPanel head=box(new BorderLayout(12,0),WHITE);head.setBorder(pad(15,15,14,5));
         head.add(avatar(),BorderLayout.WEST);
         JPanel intro=box(new GridLayout(2,1),WHITE);
-        intro.add(label("Java 机考练习",18,true,BLUE));intro.add(progress);head.add(intro);
+        intro.add(label("ALG",22,true,BLUE));intro.add(progress);head.add(intro);
         JPanel tools=box(new BorderLayout(0,7),PALE);tools.setBorder(pad(10,11,10,11));
         JPanel filters=box(new BorderLayout(5,0),PALE);filters.add(topics);filters.add(filter,BorderLayout.EAST);
         tools.add(filters,BorderLayout.NORTH);
@@ -133,7 +133,7 @@ public class Practice extends Ui {
         var prompt=new Object[]{
             "恢复后将清空练习进度、所有作答、测试结果、重练备份和全部模拟考试记录。",
             "projects、backups 和 exams 中的文件都会删除，随后会重建 "+programs.size()+" 个空白项目。",
-            "请先关闭相关 VS Code 窗口，将需要保留的文件复制到其他位置。",
+            "请先关闭相关编辑窗口，将需要保留的文件复制到其他位置。",
             "此操作无法撤销。请输入“清空”后点击确定。",input};
         if(JOptionPane.showConfirmDialog(this,prompt,"清空全部练习和考试记录",JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.WARNING_MESSAGE)!=JOptionPane.OK_OPTION)return;
@@ -283,9 +283,14 @@ public class Practice extends Ui {
             int ix=k;JButton b=button(names[k],()->tab(ix),page==k?1:2);tabs.add(b);
         }
         if(program){
-            actions.add(button("本题目录",this::folder,0));actions.add(button("在 VS Code 打开",this::editor,0));
-            JButton go=button(loading?"评分中…":"读取结果并评分",this::grade,1);go.setEnabled(!loading);actions.add(go);
-            status.setText(page==0?"在 Begin 和 End 之间作答，保存并运行 Test.main。":CAUTION);
+            actions.add(button("本题目录",this::folder,0));
+            if(findEditor(System.getenv()).isPresent())actions.add(button("VS Code",this::editor,0));
+            JButton edit=button("内置作答",()->{
+                if(!loading&&AnswerEditor.open(this,q,dir(q),null))grade();
+            },1);
+            edit.setEnabled(!loading);actions.add(edit);
+            JButton go=button(loading?"评分中…":"读取评分",this::grade,0);go.setEnabled(!loading);actions.add(go);
+            status.setText(page==0?"点“内置作答”写代码，按 F5 编译运行，完成后查看评分。":CAUTION);
             if(page==0){
                 pane.add(templateView(q));
             }else if(page==1)report(q);
@@ -308,7 +313,7 @@ public class Practice extends Ui {
     void folder(){
         try{Desktop.getDesktop().open(dir(current).toFile());}catch(Exception x){alert("项目位置\n"+dir(current));}
     }
-    void alert(String s){JOptionPane.showMessageDialog(this,s,"Java 机考练习",JOptionPane.INFORMATION_MESSAGE);}
+    void alert(String s){JOptionPane.showMessageDialog(this,s,"ALG",JOptionPane.INFORMATION_MESSAGE);}
     void editor(){
         if(openEditor(this,dir(current)))status.setText("已请求打开 "+current.code()+"。在 Test.java 中补全后保存，再点 main 上方的 Run。");
     }
@@ -373,7 +378,7 @@ public class Practice extends Ui {
     static boolean confirmOne(Component parent,Engine.Task q,int examNumber){
         String scope=examNumber>0?"模拟考试第 "+examNumber+" 题":"日常练习";
         String detail=q.program()?
-            "请先保存并关闭本题的 VS Code 窗口。\n将备份本题已保存的项目，恢复空白代码和测试数据，清除本题运行结果。":
+            "请先保存并关闭本题的编辑窗口。\n将备份本题已保存的项目，恢复空白代码和测试数据，清除本题运行结果。":
             "将清除本题已选的答案，恢复为未作答。";
         String note=examNumber>0?"其他题和日常练习不受影响，考试继续计时。":"仅清除本题成绩，其他题和模拟考试记录不受影响。";
         if(!q.variant().isEmpty())note="只恢复当前解法，其他解法不受影响。\n"+note;
@@ -457,7 +462,7 @@ public class Practice extends Ui {
         if(g==null){
             String last=state.getProperty(q.id());
             pane.add(info(last==null?"本题尚未评分":"本题文件有变化，请重新运行并评分。上次得分为 "+last+" / 10"),BorderLayout.NORTH);
-            pane.add(scroll(text("1.  点击右上角“在 VS Code 打开”，只补全 Test.java 中的指定区域。\n\n2.  按 Ctrl+S，点击 Test.main 上方的 Run，等待 Result file 提示。\n\n3.  回到此窗口点击“读取结果并评分”。\n\n"+STYLE_RULE+"结果分单独计算。\n\n本题结果文件\n"+dir(q).resolve("output.dat"),16,false,true)));return;
+            pane.add(scroll(text("1.  点击右上角“内置作答”，补全指定区域。\n\n2.  按 F5 保存并运行，点击“查看评分”。\n\n3.  也可以在 VS Code 中运行 Test.main，再回到此窗口点击“读取评分”。\n\n"+STYLE_RULE+"结果分单独计算。\n\n本题结果文件\n"+dir(q).resolve("output.dat"),16,false,true)));return;
         }
         int n=q.expected().size();
         JPanel scores=box(new GridLayout(1,3),PALE);scores.setBorder(pad(15,18,15,12));
@@ -551,22 +556,30 @@ public class Practice extends Ui {
     public static void main(String[] args)throws Exception{
         Path jar=Path.of(Practice.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         Path dir=jar.getParent();
-        Path home=dir.getFileName().toString().equalsIgnoreCase("app") ? dir.getParent() : dir;
+        Path home=dir.getParent();
         SwingUtilities.invokeLater(()->{
             look();
             if(javax.tools.ToolProvider.getSystemJavaCompiler()==null){JOptionPane.showMessageDialog(null,"请安装完整 JDK 17 或更新版本后启动。");return;}
             try {
+                Files.createDirectories(home);
                 var channel=java.nio.channels.FileChannel.open(home.resolve(".practice.lock"),StandardOpenOption.CREATE,StandardOpenOption.WRITE);
                 lock=channel.tryLock();
                 if(lock==null){channel.close();JOptionPane.showMessageDialog(null,"当前目录的练习窗口已打开，请切换到已有窗口。");return;}
             }catch(IOException ex){JOptionPane.showMessageDialog(null,"无法在当前目录保存进度，请将软件放在可写目录。");return;}
             try{
+                if(Files.notExists(home.resolve("projects"))){
+                    Path staging=Files.createTempDirectory(home,".init-");
+                    try{
+                        PracticeFiles.initialize(staging.resolve("projects"));
+                        Files.move(staging.resolve("projects"),home.resolve("projects"));
+                    }finally{PracticeFiles.discard(staging);}
+                }
                 Path backup=PracticeFiles.upgrade(home);
                 if(backup!=null)JOptionPane.showMessageDialog(null,"课件版题库已更新。改版题请重新练习，其他题的有效成绩已重算。\n请从练习窗口重新打开项目。\n原文件备份在\n"+backup);
             }catch(Exception e){
                 JOptionPane.showMessageDialog(null,"题库升级未完成。请关闭旧项目后重试。\n"+e.getMessage());return;
             }
-            JFrame frame=new JFrame("数据结构与算法    |    Java 机考练习系统");
+            JFrame frame=new JFrame("ALG");
             List<Image> icons=new ArrayList<>();
             for(int px:new int[]{16,20,24,32,40,48,64,96,128,256})
                 icons.add(new ImageIcon(Practice.class.getResource("/assets/icon"+px+".png")).getImage());

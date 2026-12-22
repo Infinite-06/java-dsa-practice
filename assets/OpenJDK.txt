@@ -1,0 +1,9 @@
+ALG 1.5.0  |  随附运行环境
+Eclipse JustJ / Eclipse Temurin OpenJDK 25.0.5.1+2 for Windows x64
+保留的运行环境模块、许可与组件说明见 runtime/release、runtime/legal 和 runtime/org.eclipse.justj.properties。
+OpenJDK 源码和构建资料
+https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2
+https://github.com/adoptium/jdk25u
+https://github.com/adoptium/temurin-build
+https://projects.eclipse.org/projects/technology.justj
+ALG 源码和安装脚本在 app/Practice.jar 的 src 和 packaging 目录中，完整工程见 https://github.com/Infinite-06/java-dsa-practice 。

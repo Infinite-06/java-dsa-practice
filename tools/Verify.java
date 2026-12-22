@@ -328,6 +328,7 @@ public class Verify {
         for (var f: checks) count+=f.get();
         System.out.printf("OK: %d programs, %d test cases, %d choice items%n",programs.size(),count,choices.size());
         editorChecks(temp.toAbsolutePath());
+        EditorChecks.verify(temp);
         require(!ids.contains("P56")&&!ids.contains("P48"),"removed tasks");
         migrationChecks(temp);
         courseChecks(temp);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Collections.Generic;
@@ -6,10 +6,10 @@ using System.Windows.Forms;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyTitle("Java 机考练习")]
-[assembly: AssemblyProduct("Java 机考练习")]
-[assembly: AssemblyDescription("数据结构与算法 Java 机考练习系统")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyTitle("ALG")]
+[assembly: AssemblyProduct("ALG")]
+[assembly: AssemblyDescription("ALG")]
+[assembly: AssemblyVersion("1.5.0.0")]
 
 static class Launcher {
     static IEnumerable<string> JdkBins() {
@@ -57,7 +57,7 @@ static class Launcher {
             });
             return 0;
         } catch (Exception ex) {
-            if (!check) MessageBox.Show(ex.Message, "Java 机考练习", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (!check) MessageBox.Show(ex.Message, "ALG", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
     }

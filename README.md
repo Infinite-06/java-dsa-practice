@@ -1,18 +1,38 @@
-# 数据结构与算法 · Java 机考练习
+# ALG
 
-在 Windows 桌面端选题，用 VS Code 补全 Java 方法，运行后回到练习窗口查看逐项得分。所有作答、测试和评分都在本地完成。
+Windows 上的离线 Java 数据结构与算法练习软件。内置编辑器、编译器、逐题评分和计时模拟考试。作答和成绩保存在本机。
 
-**[下载 Windows 轻量版](https://github.com/Infinite-06/java-dsa-practice/releases/latest/download/java-dsa-practice-windows.zip)**　·　[查看版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[详细使用说明](assets/guide.txt)
-
-![Java 机考练习主窗口，当前题为冒泡排序](docs/practice.png)
+**[下载 ALG 1.5.0 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.5.0/ALG-Setup-1.5.0-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
 
 ## 第一次使用
 
-1. 安装完整的 **JDK 17 或更高版本**，设置 `JAVA_HOME` 或把 JDK 的 `bin` 目录加入 `PATH`。在 VS Code 中安装 Extension Pack for Java。
-2. 下载上面的 Windows 压缩包，完整解压到可写目录，双击 **Java机考练习.exe**。请让 `app` 和 `projects` 保持在程序旁边。
-3. 从 P01 开始。点击「在 VS Code 打开」，只在 `Test.java` 的 Begin 和 End 之间补全代码。部分题只需写方法体，其余题需写完整的方法声明和实现。
-4. 保存文件，在 `Test.main` 上方点击 **Run**。看到终端显示 `Result file` 后，回到练习窗口，点击「读取结果并评分」。
-5. 查看通过的测试点和结构特征。需要时再打开「参考答案与解析」。选择题支持按章节练习、随机抽题和错题复习。
+1. 运行安装包，从桌面或开始菜单打开 **ALG**。安装版自带 OpenJDK，无需另装 Java 或 VS Code。
+2. 选题并点击「内置作答」。左边是题目、框架和测试用例，右边是 `Test.java` 中 Begin 和 End 之间的作答区。P10 只写方法体，其他题按题面补全整个方法。
+3. 按 **F5** 保存并运行，成功后点「查看评分」。答完可单独打开「参考答案与解析」。代码以当前用户的权限执行，请只运行可信代码。
+4. 如需使用 VS Code，可通过「在 VS Code 打开」编辑同一项目，保存后再回到 ALG 运行。也可以配置本地 JDK 和 Java 扩展后直接运行 `Test.main`。避免在两处同时修改同一项目。
+
+[便携 ZIP](https://github.com/Infinite-06/java-dsa-practice/releases/latest/download/java-dsa-practice-windows.zip) 需要本机安装完整的 JDK 17 或更高版本，设置 `JAVA_HOME` 或把 JDK 的 `bin` 加入 `PATH`。完整解压到可写目录，双击 `ALG.exe`。
+
+## 内置编辑器
+
+![P11 作答示例，输入 node. 后显示 Node 的字段和可用方法](docs/editor.png)
+
+编辑器用 Java 编译器分析本题框架、当前作答和 Java 类型。输入 `.` 可查看自定义类的字段、方法和继承成员，也支持数组、泛型和链式调用。输入 `fori`、`foreach`、`if`、`while` 或 `sout` 后按 Tab 展开代码片段。补全不会读取参考答案。
+
+| 操作 | 快捷键 |
+| --- | --- |
+| 复制、剪切、粘贴 | Ctrl+C、Ctrl+X、Ctrl+V。未选中时复制或剪切整行 |
+| 撤销、重做 | Ctrl+Z、Ctrl+Y 或 Ctrl+Shift+Z |
+| 调出候选、查看签名 | Ctrl+Space 或 Alt+/、Ctrl+Shift+Space |
+| 选取、接受、取消提示 | ↑ 或 ↓、Tab 或 Enter、Esc |
+| 缩进、减少缩进、按代码块重新缩进 | Tab、Shift+Tab、Shift+Alt+F |
+| 行注释、移动行、复制行 | Ctrl+/、Alt+↑ 或 ↓、Shift+Alt+↑ 或 ↓ |
+| 查找、替换、跳转行号 | Ctrl+F、Ctrl+H、Ctrl+G |
+| 定位下一处错误、保存、保存并运行 | F8、Ctrl+S、F5 |
+
+分析范围为当前题目的 Java 文件。代码尚未写完整时，提示可能暂时缺失或出现错误标记。Ctrl+D 依次选中匹配项，编辑器不提供多光标、跨项目重构或断点调试。
+
+## 测试结果
 
 每种编程解法都有独立项目。例如 P01 的结果在 `projects/P01/output.dat`，同目录的 `output.check` 用于检测过期的结果。也可以在该题目录的终端运行以下命令。
 
@@ -25,10 +45,8 @@ java -cp . Test
 
 点击左下角的「模拟考试」开始。每场随机抽取 **10 道单选题 × 2 分** 和 **8 道编程题 × 10 分**，卷内不重复，满分 **100 分**。
 
-![模拟考试答题窗口](docs/exam.png)
-
 - 左上角显示已用时间。暂时离开后继续计时，再次进入可续考。没有倒计时，手动交卷后停止计时。
-- 单选题点击即保存，交卷前可以改选。编程题请从考试窗口打开 VS Code，保存并运行每题。每场使用独立的空白项目，结果文件在 `exams/考试目录/projects/题号/output.dat`。
+- 单选题点击即保存，交卷前可以改选。编程题请从考试窗口进入「内置作答」或打开 VS Code，保存并运行每题。每场使用独立的空白项目，结果文件在 `exams/考试目录/projects/题号/output.dat`。
 - 「已运行」表示有匹配的结果文件。缺失、过期或无法评分的结果按 0 分计。交卷时汇总未舍入的分数，保留两位小数。成绩总览可查看分项得分和解析。下次点击「模拟考试」可查历史成绩。
 
 ## 恢复本题和清空全部记录
@@ -52,13 +70,11 @@ java -cp . Test
 
 P42 最大子数组、P43 钢条切割、P46 深度优先搜索均可在题内切换解法。每种解法有独立的分数和「恢复此解法」按钮。考试每题只抽一种解法。
 
-v1.3.0 按课件调整了递归最大堆、栈与队列、链表迭代查找、BST 中序判定、原地地下城、最大子数组、钢条切割和 DFS 时间戳。Prim 与 Dijkstra 会在同一张图上换起点运行两次，检查初始化。
-
-![最大子数组分治与迭代切换](docs/maximum.png)
-
 ## 从旧版升级
 
-升级前保存作答并关闭软件和旧项目。只替换启动程序、`app` 和使用说明，保留原 `projects`、进度文件、备份和考试目录。首次启动时备份原项目和进度到 `backups/before-1.3-…`。改版题恢复为空白题，其他题保留作答，有效的练习成绩自动按新规则重算。已交卷成绩不变，续考遇到改版程序题时会先询问是否换题。
+保存作答并关闭 ALG。已安装的用户重新运行安装包即可沿用安装目录。安装器只更新程序，保留 `projects`、`progress.properties`、`backups` 和 `exams`。首次安装的默认目录是 `%LOCALAPPDATA%\Programs\ALG`。系统卸载后个人数据仍留在原目录。
+
+从早期便携版迁移时，先备份以上文件和目录。安装后在首次启动前将要迁移的个人数据复制到新目录，避免覆盖已有作答。首次从 1.3 之前的题库升级会备份旧项目，改版题恢复为空白题。
 
 题库清单首列是保存成绩和读取资源用的固定标识，末列是界面和 VS Code 使用的新编号。比如旧 P02 对应新 P10，旧 P03 对应新 P28。
 
@@ -80,16 +96,27 @@ v1.3.0 按课件调整了递归最大堆、栈与队列、链表迭代查找、B
 .\build.ps1 -Verify
 ```
 
-脚本会在独立目录编译并运行参考答案，检查所有测试输出与评分，核对单选题结构，验证组卷、计时、续考、评分与重置流程，再生成带图标的 Windows 启动程序及空白项目。终端最后一行给出 ZIP 路径。仅构建时可省略 `-Verify`。
+脚本会在独立目录编译并运行参考答案，检查所有测试输出与评分，核对单选题结构，验证组卷、计时、续考、评分与重置流程，再生成带图标的 Windows 启动程序及空白项目。还会检查编辑器的 Java 类型分析、剪贴板和快捷键。终端最后一行给出 ZIP 路径。仅构建时可省略 `-Verify`。
+
+构建安装包还需 `jpackage`、NSIS 3 和可再分发的 Windows x64 Java 运行环境，包含 `java.exe`、`javaw.exe`、`javac.exe`、编译器模块和许可文件。以下路径请替换为实际位置。随附版本及源码信息见 [OpenJDK.txt](assets/OpenJDK.txt)。
+
+```powershell
+.\build.ps1 -Verify -Installer -Runtime 'C:\Build\JustJ' -MakeNsis 'C:\Build\NSIS\Bin\makensis.exe'
+```
+
+两种构建均输出到独立的 `build` 子目录，不读取已安装软件中的个人进度。
 
 | 路径 | 用途 |
 | --- | --- |
 | [src/Practice.java](src/Practice.java) | Swing 桌面界面、练习进度、编辑器联动 |
 | [src/ExamPanel.java](src/ExamPanel.java) 和 [src/ExamSession.java](src/ExamSession.java) | 考试窗口、抽题、计时、交卷和历史成绩 |
 | [src/PracticeFiles.java](src/PracticeFiles.java) | 项目初始化、存档与恢复 |
+| [src/AnswerEditor.java](src/AnswerEditor.java) 和 [src/JavaPad.java](src/JavaPad.java) | 作答、编译运行与编辑操作 |
+| [src/JavaAssist.java](src/JavaAssist.java) 和 [src/PadSearch.java](src/PadSearch.java) | 类型提示、编译诊断与查找替换 |
+| [packaging/setup.nsi](packaging/setup.nsi) | 安装、快捷方式和卸载 |
 | [src/Engine.java](src/Engine.java) | 结果校验与结构相似度评分 |
 | [assets](assets) | 题目、代码模板、测试输入、标准结果和独立参考答案 |
 | [tools/Verify.java](tools/Verify.java) | 参考解编译、运行与评分回归检查 |
 | [tools/Launcher.cs](tools/Launcher.cs) | 查找本机 JDK 并启动桌面程序 |
 
-请在解压后的练习目录作答。仓库里的 `assets` 是出题模板，直接编辑会改变后续构建出的题库。
+请在软件生成的项目中作答。仓库里的 `assets` 是出题模板，直接编辑会改变后续构建出的题库。

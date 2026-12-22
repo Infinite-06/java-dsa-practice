@@ -1,0 +1,33 @@
+智能提示
+
+输入对象名和 . 查看字段、方法与参数。
+Ctrl+Space 或 Alt+/    手动调出提示
+Ctrl+Shift+Space    查看方法签名和重载
+↑ / ↓    选择候选项    Tab / Enter    采用
+Esc    关闭提示
+空行上调出提示可插入题面中的方法声明。
+fori、for、foreach、if、while、sout 后按 Tab 可展开片段。补全只使用题面、框架、作答与 Java 类型信息。
+
+编辑
+
+Ctrl+A    全选作答区
+Ctrl+C / X / V    复制、剪切、粘贴
+未选中时复制或剪切当前整行。
+Ctrl+Z    撤销    Ctrl+Y / Ctrl+Shift+Z    重做
+Tab / Shift+Tab    缩进、反缩进
+Shift+Alt+F    按代码块重新缩进
+Ctrl+/    切换行注释
+Alt+↑ / ↓    上移、下移
+Shift+Alt+↑ / ↓    向上、向下复制
+Ctrl+Shift+K    删除行
+Ctrl+Enter    在下方插入空行
+
+查找与运行
+
+Ctrl+F / Ctrl+H    查找、替换
+F3 / Shift+F3    查找下一处、上一处
+Ctrl+D    选中单词或下一处匹配
+Ctrl+G    跳到 Test.java 指定行
+F8    下一处编译错误
+Ctrl+滚轮    缩放    Ctrl+0    恢复字号
+Ctrl+S    保存    F5    保存并运行

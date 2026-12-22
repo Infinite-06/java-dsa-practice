@@ -26,7 +26,7 @@ final class ExamPanel extends Ui {
                 "单选题    10 道 × 2 分                  编程题    8 道 × 10 分                  共 100 分",
                 Practice.STYLE_RULE,
                 "随机抽题，同一套试卷内不重复。选择后自动保存，交卷前可修改。",
-                "编程题使用独立项目。请在本场考试中打开 VS Code，保存并运行每题。",
+                "编程题请点击“内置作答”，按 F5 保存并运行，交卷后查看得分。",
                 "只记录已用时间，关闭窗口后继续计时。手动交卷后查看成绩和解析。"," "));
         if(active!=null) lines.add("进行中    "+active.date()+"    已用时 "+active.elapsed(System.currentTimeMillis()));
         List<String> options=new ArrayList<>();
@@ -48,7 +48,7 @@ final class ExamPanel extends Ui {
             session=session.replaceRetired();
         }
         Window owner=SwingUtilities.getWindowAncestor(parent);
-        JDialog dialog=new JDialog(owner,"模拟考试    |    数据结构与算法    ·    "+session.date(),
+        JDialog dialog=new JDialog(owner,"ALG    |    模拟考试    |    "+session.date(),
                 Dialog.ModalityType.APPLICATION_MODAL);
         var panel=new ExamPanel(session);
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -117,7 +117,7 @@ final class ExamPanel extends Ui {
     void leave(){
         if(grading)return;
         if(!exam.finished()&&JOptionPane.showConfirmDialog(this,
-                "选择题已保存。请保存 VS Code 中的代码。\n离开期间继续计时，点击“模拟考试”可继续本场。",
+                "选择题已保存。请确认程序题作答已保存。\n离开期间继续计时，点击“模拟考试”可继续本场。",
                 "暂时离开",JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION)return;
         SwingUtilities.getWindowAncestor(this).dispose();
     }
@@ -261,7 +261,12 @@ final class ExamPanel extends Ui {
                 try{Desktop.getDesktop().open(exam.dir(q).toFile());}
                 catch(Exception e){JOptionPane.showMessageDialog(this,exam.dir(q).toString());}
             },0));
-            actions.add(button("在 VS Code 打开",()->Practice.openEditor(this,exam.dir(q)),1));
+            if(Practice.findEditor(System.getenv()).isPresent())
+                actions.add(button("VS Code",()->Practice.openEditor(this,exam.dir(q)),0));
+            actions.add(button("内置作答",()->{
+                AnswerEditor.open(this,q,exam.dir(q),()->exam.elapsed(System.currentTimeMillis()));
+                scan();
+            },1));
             var center=box(new GridBagLayout(),WHITE);center.add(actions);head.add(center,BorderLayout.EAST);
         }
         JPanel tabs=row(BAR);
@@ -297,7 +302,7 @@ final class ExamPanel extends Ui {
                 catch(IOException e){JOptionPane.showMessageDialog(this,"选项未保存。\n"+e.getMessage());render();}
             }));
         }
-        String hint=done?Practice.CAUTION:q.program()?"保存并运行 Test.main。“已运行”仅表示结果文件有效。":"选择后自动保存，交卷前可改选。";
+        String hint=done?Practice.CAUTION:q.program()?"在内置作答中按 F5 运行，交卷后评分。":"选择后自动保存，交卷前可改选。";
         JPanel bottom=box(new BorderLayout(),PALE);bottom.setBorder(pad(8,16,8,7));
         bottom.add(label(hint,13,false,GRAY));
         var turn=row(PALE);
