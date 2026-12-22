@@ -1,22 +1,24 @@
-int partition(int[] a, int l, int r) {
-    int i = l - 1, v = a[r];
-    for (int j = l; j < r; j++) {
-        if (a[j] > v)
-            continue;
-        i++;
-        int tmp = a[j];
-        a[j] = a[i];
-        a[i] = tmp;
+int partition(int[] a, int p, int r) {
+    int x = a[r];
+    int i = p - 1;
+    for (int j = p; j < r; j++) {
+        if (a[j] <= x) {
+            i++;
+            int tmp = a[i];
+            a[i] = a[j];
+            a[j] = tmp;
+        }
     }
-    a[r] = a[i + 1];
-    a[i + 1] = v;
+    int tmp = a[i + 1];
+    a[i + 1] = a[r];
+    a[r] = tmp;
     return i + 1;
 }
 
-void quickSort(int[] a, int l, int r) {
-    if (l >= r)
-        return;
-    int p = partition(a, l, r);
-    quickSort(a, l, p - 1);
-    quickSort(a, p + 1, r);
+void quickSort(int[] a, int p, int r) {
+    if (p < r) {
+        int q = partition(a, p, r);
+        quickSort(a, p, q - 1);
+        quickSort(a, q + 1, r);
+    }
 }

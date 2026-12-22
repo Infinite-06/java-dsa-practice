@@ -5,10 +5,17 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P06    降序归并排序
 --------------------------------------------------------------
-Use merge sort on the inclusive interval [l, r] in descending order.
-static void mergeSort(int[] p, int l, int r)
+Sort a[p..r] in descending order. Implement both methods.
+static void mergeSort(int[] a, int p, int r)
+static void merge(int[] a, int p, int q, int r)
 
-使用左右临时数组和哨兵递归归并，处理任意 int。 不调用库排序，_ 表示空数组。
+下标从 0 起。mergeSort 递归划分闭区间 [p, r]，再调用 merge。
+merge 使用左右临时数组和哨兵，合并有序段 [p, q] 与 [q+1, r]。
+区间外不变。允许任意 int，不调用库排序。
+普通输入排序整个数组，_ 表示空数组。以下两种输入只处理指定区间，
+竖线后为原数组，结果均输出整个数组。
+sort p r | 数组
+merge p q r | 数组
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -23,9 +30,19 @@ class Exam {
 
 public class Test {
     static String test(String line) throws Exception {
-        Exam e = new Exam();
-        int[] a = ints(line);
-        e.mergeSort(a, 0, a.length - 1);
+        String[] parts = line.split(" [|] ");
+        int[] a = ints(parts[parts.length - 1]);
+        if (parts.length == 1) {
+            Exam.mergeSort(a, 0, a.length - 1);
+        } else {
+            String[] t = parts[0].split(" ");
+            int p = Integer.parseInt(t[1]);
+            int r = Integer.parseInt(t[t.length - 1]);
+            if (t[0].equals("merge"))
+                Exam.merge(a, p, Integer.parseInt(t[2]), r);
+            else
+                Exam.mergeSort(a, p, r);
+        }
         return Arrays.toString(a);
     }
 

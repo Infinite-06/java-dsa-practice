@@ -1,16 +1,16 @@
 int[] countingSort(int a[]) {
     int k = 0;
-    for (int i = 0; i < a.length; i++)
-        k = Math.max(k, a[i]);
-    int c[] = new int[k + 1];
-    for (int v : a)
-        c[v]++;
-    for (int i = 1; i < c.length; i++)
-        c[i] = c[i - 1] + c[i];
-    int b[] = new int[a.length];
-    for (int i = a.length - 1; i >= 0; i--) {
-        b[c[a[i]] - 1] = a[i];
-        c[a[i]]--;
+    for (int j = 0; j < a.length; j++)
+        k = Math.max(k, a[j]);
+    int[] b = new int[a.length];
+    int[] c = new int[k + 1];
+    for (int j = 0; j < a.length; j++)
+        c[a[j]]++;
+    for (int i = 1; i <= k; i++)
+        c[i] += c[i - 1];
+    for (int j = a.length - 1; j >= 0; j--) {
+        b[c[a[j]] - 1] = a[j];
+        c[a[j]]--;
     }
     return b;
 }

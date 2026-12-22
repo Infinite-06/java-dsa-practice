@@ -5,10 +5,10 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P44    不同路径
 --------------------------------------------------------------
-Count paths from the top-left to bottom-right cell of an n by m grid.
-int uniquePaths(int n, int m)
+Count paths from the top-left to bottom-right cell of an m by n grid.
+int uniquePaths(int m, int n)
 
-使用二维动态规划，只允许向右或向下，每行 n m，1 ≤ n,m ≤ 15。
+使用二维动态规划，只允许向右或向下，每行 m n，1 ≤ n,m ≤ 15。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 

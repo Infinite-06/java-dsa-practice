@@ -20,12 +20,12 @@ class Exam {
 
     /********** End **********/
 
-    void travelByPostorder(TreeNode u) {
-        if (u == null)
+    void travelByPostorder(TreeNode root) {
+        if (root == null)
             return;
-        travelByPostorder(u.left);
-        travelByPostorder(u.right);
-        System.out.print(u.key + " ");
+        travelByPostorder(root.left);
+        travelByPostorder(root.right);
+        System.out.print(root.key + " ");
     }
 }
 

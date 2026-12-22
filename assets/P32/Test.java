@@ -5,8 +5,8 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P32    BST 插入
 --------------------------------------------------------------
-Insert x iteratively and maintain the parent links.
-void Insert(TreeNode x)
+Insert z iteratively and maintain the parent links.
+void Insert(TreeNode z)
 
 按顺序插入，重复键放右边，_ 表示空树。输出含空指针的前序编码，检查 parent。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。

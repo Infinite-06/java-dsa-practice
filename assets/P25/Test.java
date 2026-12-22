@@ -6,7 +6,7 @@ import java.util.*;
 【Programming Design】    Practice P25    循环队列
 --------------------------------------------------------------
 Implement a circular queue using all cells.
-public void Enqueue(double x) throws Exception
+public void Enqueue(double arg) throws Exception
 public double Dequeue() throws Exception
 
 首项为容量，数字表示加入，单独的 - 表示取出。满和空分别抛出消息为 Overflow、

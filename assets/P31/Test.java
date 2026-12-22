@@ -6,9 +6,9 @@ import java.util.*;
 【Programming Design】    Practice P31    三种递归遍历
 --------------------------------------------------------------
 Implement preorder, inorder and postorder traversal recursively.
-void travelByPreorder(TreeNode u)
-void travelByInorder(TreeNode u)
-void travelByPostorder(TreeNode u)
+void travelByPreorder(TreeNode root)
+void travelByInorder(TreeNode root)
+void travelByPostorder(TreeNode root)
 
 输入为前序;中序，键为互异的大写字母，_ 表示空串。每次访问 print 键和一个空格，
 不换行。框架分行调用三种遍历。

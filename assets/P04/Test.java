@@ -6,7 +6,7 @@ import java.util.*;
 【Programming Design】    Practice P04    字符串选择排序
 --------------------------------------------------------------
 Use selection sort to sort the strings in ascending lexicographic order.
-public static void SelectionSort(String[] p)
+public static void SelectionSort(String[] a)
 
 按 String.compareTo 的顺序原地排序，区分大小写。_ 表示空数组。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。

@@ -1,10 +1,10 @@
-int[] MaximumSubarray(int[] a, int l, int r) {
-    if (l == r)
-        return new int[] { l, r, a[l] };
-    int mid = l + r >> 1;
-    int leftInfo[] = MaximumSubarray(a, l, mid);
-    int rightInfo[] = MaximumSubarray(a, mid + 1, r);
-    int crossingInfo[] = MaximumCrossingSubarray(a, l, mid, r);
+int[] MaximumSubarray(int[] a, int low, int high) {
+    if (low == high)
+        return new int[] { low, high, a[low] };
+    int mid = (low + high) >>> 1;
+    int leftInfo[] = MaximumSubarray(a, low, mid);
+    int rightInfo[] = MaximumSubarray(a, mid + 1, high);
+    int crossingInfo[] = MaximumCrossingSubarray(a, low, mid, high);
     if (leftInfo[2] >= rightInfo[2] && leftInfo[2] >= crossingInfo[2])
         return leftInfo;
     else if (rightInfo[2] >= leftInfo[2] && rightInfo[2] >= crossingInfo[2])

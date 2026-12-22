@@ -6,9 +6,9 @@ import java.util.*;
 【Programming Design】    Practice P08    最大堆下沉
 --------------------------------------------------------------
 Implement recursive MAX-HEAPIFY.
-void maxHeapify(int[] a, int i, int n)
+void maxHeapify(int[] a, int i, int heapSize)
 
-堆的逻辑编号从 1 起，编号 i 对应 a[i−1]，堆大小为 n。递归恢复最大堆性质。
+堆的逻辑编号从 1 起，编号 i 对应 a[i−1]，堆大小为 heapSize。递归恢复最大堆性质。
 仅当孩子更大时交换。两个孩子同为最大且大于父结点时优先左孩子。
 框架自底向上建堆并输出数组。_ 表示空数组。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
@@ -22,9 +22,9 @@ class Exam {
 
     /********** End **********/
 
-    void buildMaxHeap(int[] a, int size) {
-        for (int i = size / 2; i > 0; i--)
-            maxHeapify(a, i, size);
+    void buildMaxHeap(int[] a, int heapSize) {
+        for (int i = heapSize / 2; i >= 1; i--)
+            maxHeapify(a, i, heapSize);
     }
 
     void swap(int[] a, int l, int r) {

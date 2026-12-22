@@ -575,6 +575,7 @@ public class Practice extends Ui {
                     }finally{PracticeFiles.discard(staging);}
                 }
                 Path backup=PracticeFiles.upgrade(home);
+                TemplateUpdate.refresh(home,Engine.tasks(true));
                 if(backup!=null)JOptionPane.showMessageDialog(null,"课件版题库已更新。改版题请重新练习，其他题的有效成绩已重算。\n请从练习窗口重新打开项目。\n原文件备份在\n"+backup);
             }catch(Exception e){
                 JOptionPane.showMessageDialog(null,"题库升级未完成。请关闭旧项目后重试。\n"+e.getMessage());return;

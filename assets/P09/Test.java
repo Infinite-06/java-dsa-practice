@@ -6,10 +6,10 @@ import java.util.*;
 【Programming Design】    Practice P09    最大堆排序
 --------------------------------------------------------------
 Build a max heap and sort the array in ascending order.
-void buildMaxHeap(int[] a, int size)
+void buildMaxHeap(int[] a, int heapSize)
 void heapSort(int[] a)
 
-按逻辑编号 1 到 size 自底向上建最大堆，再原地堆排序。已给递归下沉和交换。
+按逻辑编号 1 到 heapSize 自底向上建最大堆，再原地堆排序。已给递归下沉和交换。
 不得调用库排序。_ 表示空数组。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
@@ -22,18 +22,18 @@ class Exam {
 
     /********** End **********/
 
-    void maxHeapify(int[] a, int i, int n) {
+    void maxHeapify(int[] a, int i, int heapSize) {
         int l = 2 * i, r = 2 * i + 1;
         int largest;
-        if (l <= n && a[l - 1] > a[i - 1])
+        if (l <= heapSize && a[l - 1] > a[i - 1])
             largest = l;
         else
             largest = i;
-        if (r <= n && a[r - 1] > a[largest - 1])
+        if (r <= heapSize && a[r - 1] > a[largest - 1])
             largest = r;
         if (largest != i) {
             swap(a, i, largest);
-            maxHeapify(a, largest, n);
+            maxHeapify(a, largest, heapSize);
         }
     }
 

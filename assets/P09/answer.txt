@@ -1,6 +1,6 @@
-void buildMaxHeap(int[] a, int size) {
-    for (int i = size / 2; i >= 1; i--)
-        maxHeapify(a, i, size);
+void buildMaxHeap(int[] a, int heapSize) {
+    for (int i = heapSize / 2; i >= 1; i--)
+        maxHeapify(a, i, heapSize);
 }
 
 void heapSort(int[] a) {

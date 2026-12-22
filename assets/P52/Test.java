@@ -23,37 +23,35 @@ class Exam {
 
     private TreeNode root;
 
-    void Insert(TreeNode x) {
+    void Insert(TreeNode z) {
         TreeNode y = null;
-        TreeNode cur = root;
-        while (cur != null) {
-            y = cur;
-            if (x.key < cur.key)
-                cur = cur.left;
-            else
-                cur = cur.right;
-        }
-
-        x.parent = y;
-        if (y == null)
-            root = x;
-        else if (x.key < y.key)
-            y.left = x;
-        else
-            y.right = x;
-    }
-
-    TreeNode Search(int key) {
         TreeNode x = root;
         while (x != null) {
-            if (key == x.key)
-                return x;
-            if (key < x.key)
+            y = x;
+            if (z.key < x.key)
                 x = x.left;
             else
                 x = x.right;
         }
-        return null;
+
+        z.parent = y;
+        if (y == null)
+            root = z;
+        else if (z.key < y.key)
+            y.left = z;
+        else
+            y.right = z;
+    }
+
+    TreeNode Search(int k) {
+        TreeNode x = root;
+        while (x != null && k != x.key) {
+            if (k < x.key)
+                x = x.left;
+            else
+                x = x.right;
+        }
+        return x;
     }
 
     TreeNode Tree_Minimum(TreeNode x) {

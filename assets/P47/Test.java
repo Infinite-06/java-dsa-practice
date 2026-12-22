@@ -7,10 +7,10 @@ import java.util.*;
 --------------------------------------------------------------
 Use divide and conquer to return the left index, right index and sum of a
 best subarray.
-int[] MaximumSubarray(int[] a, int l, int r)
+int[] MaximumSubarray(int[] a, int low, int high)
 
 下标从 0 起，区间闭合。输入非空。最优和并列时依次优先左段、右段、跨中点段。
-框架已给跨中点函数。
+框架已给 MaximumCrossingSubarray(a, low, mid, high)。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -22,25 +22,25 @@ class Exam {
 
     /********** End **********/
 
-    int[] MaximumCrossingSubarray(int[] a, int l, int mid, int r) {
-        int leftsum = Integer.MIN_VALUE, sum = 0, maxleft = mid;
-        for (int i = mid; i >= l; i--) {
+    int[] MaximumCrossingSubarray(int[] a, int low, int mid, int high) {
+        int leftSum = Integer.MIN_VALUE, sum = 0, maxLeft = mid;
+        for (int i = mid; i >= low; i--) {
             sum += a[i];
-            if (sum > leftsum) {
-                leftsum = sum;
-                maxleft = i;
+            if (sum > leftSum) {
+                leftSum = sum;
+                maxLeft = i;
             }
         }
         sum = 0;
-        int rightsum = Integer.MIN_VALUE, maxright = mid + 1;
-        for (int i = mid + 1; i <= r; i++) {
-            sum += a[i];
-            if (sum > rightsum) {
-                rightsum = sum;
-                maxright = i;
+        int rightSum = Integer.MIN_VALUE, maxRight = mid + 1;
+        for (int j = mid + 1; j <= high; j++) {
+            sum += a[j];
+            if (sum > rightSum) {
+                rightSum = sum;
+                maxRight = j;
             }
         }
-        return new int[] { maxleft, maxright, leftsum + rightsum };
+        return new int[] { maxLeft, maxRight, leftSum + rightSum };
     }
 }
 

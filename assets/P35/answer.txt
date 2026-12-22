@@ -1,9 +1,9 @@
-TreeNode Predecessor(TreeNode x) {
-    if (x.left != null)
-        return Tree_Maximum(x.left);
-    TreeNode parent = x.parent;
-    while (parent != null && x != parent.right) {
-        x = parent;
+TreeNode Predecessor(TreeNode node) {
+    if (node.left != null)
+        return Tree_Maximum(node.left);
+    TreeNode parent = node.parent;
+    while (parent != null && node != parent.right) {
+        node = parent;
         parent = parent.parent;
     }
     return parent;

@@ -1,12 +1,10 @@
-TreeNode Search(int key) {
+TreeNode Search(int k) {
     TreeNode x = root;
-    while (x != null) {
-        if (key == x.key)
-            return x;
-        if (key < x.key)
+    while (x != null && k != x.key) {
+        if (k < x.key)
             x = x.left;
         else
             x = x.right;
     }
-    return null;
+    return x;
 }

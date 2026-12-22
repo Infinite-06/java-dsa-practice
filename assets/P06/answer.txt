@@ -1,22 +1,31 @@
-static void mergeSort(int[] p, int l, int r) {
-    if (l >= r)
-        return;
-    int mid = l + r >> 1;
-    mergeSort(p, l, mid);
-    mergeSort(p, mid + 1, r);
+static void mergeSort(int[] a, int p, int r) {
+    if (p < r) {
+        int q = (p + r) >>> 1;
+        mergeSort(a, p, q);
+        mergeSort(a, q + 1, r);
+        merge(a, p, q, r);
+    }
+}
 
-    long[] L = new long[mid - l + 2], R = new long[r - mid + 1];
-    for (int i = 0; i < L.length - 1; i++)
-        L[i] = p[l + i];
-    for (int i = 0; i < R.length - 1; i++)
-        R[i] = p[mid + 1 + i];
-    L[L.length - 1] = Long.MIN_VALUE;
-    R[R.length - 1] = Long.MIN_VALUE;
-
-    for (int i = l, j = 0, k = 0; i <= r; i++) {
-        if (L[j] >= R[k])
-            p[i] = (int) L[j++];
-        else
-            p[i] = (int) R[k++];
+static void merge(int[] a, int p, int q, int r) {
+    int n1 = q - p + 1;
+    int n2 = r - q;
+    long[] L = new long[n1 + 1];
+    long[] R = new long[n2 + 1];
+    for (int i = 0; i < n1; i++)
+        L[i] = a[p + i];
+    for (int j = 0; j < n2; j++)
+        R[j] = a[q + 1 + j];
+    L[n1] = Long.MIN_VALUE;
+    R[n2] = Long.MIN_VALUE;
+    int i = 0, j = 0;
+    for (int k = p; k <= r; k++) {
+        if (L[i] >= R[j]) {
+            a[k] = (int) L[i];
+            i++;
+        } else {
+            a[k] = (int) R[j];
+            j++;
+        }
     }
 }

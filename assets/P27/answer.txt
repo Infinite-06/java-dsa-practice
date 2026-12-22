@@ -1,6 +1,6 @@
 public Node search(int key) {
-    Node x = head;
-    while (x != null && x.key != key)
-        x = x.next;
-    return x;
+    Node currentNode = head;
+    while (currentNode != null && currentNode.key != key)
+        currentNode = currentNode.next;
+    return currentNode;
 }

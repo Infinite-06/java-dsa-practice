@@ -6,7 +6,7 @@ import java.util.*;
 【Programming Design】    Practice P33    BST 迭代查找
 --------------------------------------------------------------
 Return the matching node or null by following the BST search path.
-TreeNode Search(int key)
+TreeNode Search(int k)
 
 输入首项为查询键，余下互异键按顺序建树。输出命中结点的键和父键，空用 #。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
@@ -22,24 +22,24 @@ class Exam {
 
     private TreeNode root;
 
-    void Insert(TreeNode x) {
+    void Insert(TreeNode z) {
         TreeNode y = null;
-        TreeNode cur = root;
-        while (cur != null) {
-            y = cur;
-            if (x.key < cur.key)
-                cur = cur.left;
+        TreeNode x = root;
+        while (x != null) {
+            y = x;
+            if (z.key < x.key)
+                x = x.left;
             else
-                cur = cur.right;
+                x = x.right;
         }
 
-        x.parent = y;
+        z.parent = y;
         if (y == null)
-            root = x;
-        else if (x.key < y.key)
-            y.left = x;
+            root = z;
+        else if (z.key < y.key)
+            y.left = z;
         else
-            y.right = x;
+            y.right = z;
     }
 }
 

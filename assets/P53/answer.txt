@@ -1,12 +1,12 @@
 void Enqueue(int x) {
-    A.push(x);
+    Inbox.push(x);
 }
 
 int Dequeue() {
-    if (B.isEmpty())
-        while (!A.isEmpty())
-            B.push(A.pop());
-    if (B.isEmpty())
+    if (Outbox.isEmpty())
+        while (!Inbox.isEmpty())
+            Outbox.push(Inbox.pop());
+    if (Outbox.isEmpty())
         throw new NoSuchElementException("Underflow");
-    return B.pop();
+    return Outbox.pop();
 }

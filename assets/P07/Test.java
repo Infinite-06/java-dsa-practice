@@ -6,8 +6,8 @@ import java.util.*;
 【Programming Design】    Practice P07    快速排序与划分
 --------------------------------------------------------------
 Implement partition and recursive quicksort. Use the last item as pivot.
-int partition(int[] a, int l, int r)
-void quickSort(int[] a, int l, int r)
+int partition(int[] a, int p, int r)
+void quickSort(int[] a, int p, int r)
 
 按末元素划分闭区间，左段 ≤ 主元，右段 > 主元。递归升序排序。 不调用库排序，
 _ 表示空数组。

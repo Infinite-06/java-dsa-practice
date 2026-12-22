@@ -1,19 +1,19 @@
-void Insert(TreeNode x) {
+void Insert(TreeNode z) {
     TreeNode y = null;
-    TreeNode cur = root;
-    while (cur != null) {
-        y = cur;
-        if (x.key < cur.key)
-            cur = cur.left;
+    TreeNode x = root;
+    while (x != null) {
+        y = x;
+        if (z.key < x.key)
+            x = x.left;
         else
-            cur = cur.right;
+            x = x.right;
     }
 
-    x.parent = y;
+    z.parent = y;
     if (y == null)
-        root = x;
-    else if (x.key < y.key)
-        y.left = x;
+        root = z;
+    else if (z.key < y.key)
+        y.left = z;
     else
-        y.right = x;
+        y.right = z;
 }

@@ -47,6 +47,12 @@ final class ExamPanel extends Ui {
                     !=JOptionPane.OK_OPTION)return;
             session=session.replaceRetired();
         }
+        if(!session.finished()){
+            try{
+                if(TemplateUpdate.refresh(session.root,session.paper)!=null)
+                    JOptionPane.showMessageDialog(parent,"已更新本场的旧题面并保留作答。请重新运行标有“待检查”的项目。");
+            }catch(Exception e){throw new IOException("更新试卷项目失败。"+e.getMessage(),e);}
+        }
         Window owner=SwingUtilities.getWindowAncestor(parent);
         JDialog dialog=new JDialog(owner,"ALG    |    模拟考试    |    "+session.date(),
                 Dialog.ModalityType.APPLICATION_MODAL);

@@ -5,10 +5,10 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P23    二分查找
 --------------------------------------------------------------
-Use binary search to return the zero-based index of x, or -1.
-int binarySearch(int[] a, int x)
+Use binary search to return the zero-based index of key, or -1.
+int binarySearch(int[] array, int key)
 
-首项为 x，其余为严格递增数组。使用闭区间和迭代。
+首项为 key，其余为严格递增数组。使用闭区间和迭代。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 

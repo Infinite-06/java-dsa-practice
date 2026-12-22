@@ -6,7 +6,7 @@ import java.util.*;
 【Programming Design】    Practice P05    降序插入排序
 --------------------------------------------------------------
 Implement insertion sort in descending order.
-static void insertionSort(int[] p)
+static void insertionSort(int[] a)
 
 原地排成非升序。 不调用库排序，_ 表示空数组。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。

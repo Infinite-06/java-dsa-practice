@@ -1,8 +1,8 @@
-public void push(double x) throws Exception {
+public void push(double arg) throws Exception {
     if (topIndex >= size - 1)
         throw new Exception("Overflow");
     topIndex++;
-    elements[topIndex] = x;
+    elements[topIndex] = arg;
 }
 
 public double pop() throws Exception {

@@ -1,7 +1,7 @@
-public void Enqueue(double x) throws Exception {
+public void Enqueue(double arg) throws Exception {
     if (tail == head)
         throw new Exception("Overflow");
-    array[tail] = x;
+    array[tail] = arg;
     if (head == -1)
         head = tail;
     if (tail + 1 == size)

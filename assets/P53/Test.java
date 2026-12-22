@@ -10,7 +10,7 @@ is empty.
 void Enqueue(int x)
 int Dequeue()
 
-只使用 A、B 的 push、pop 和 isEmpty。整数入队，- 出队。空队列抛出
+使用 Inbox、Outbox 的 push、pop 和 isEmpty。整数入队，- 出队。空队列抛出
 NoSuchElementException("Underflow")。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
@@ -23,7 +23,9 @@ class Exam {
 
     /********** End **********/
 
-    Deque<Integer> A = new ArrayDeque<>(), B = new ArrayDeque<>();
+    Deque<Integer> Inbox = new ArrayDeque<>(), Outbox = new ArrayDeque<>();
+    // Retain aliases for submissions saved before 1.5.2.
+    Deque<Integer> A = Inbox, B = Outbox;
 }
 
 public class Test {

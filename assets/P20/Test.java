@@ -5,8 +5,8 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P20    汉诺塔移动序列
 --------------------------------------------------------------
-Move n disks from a to c using b. Print one move per line.
-void HanoiTower(int n, char a, char b, char c)
+Move n disks from the source to the destination using the auxiliary peg. Print one move per line.
+void HanoiTower(int n, char from, char aux, char to)
 
 n ≥ 0。输出格式为 move 1 from a to c，每步一行，框架用 / 连接。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。

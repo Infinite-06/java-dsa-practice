@@ -327,6 +327,19 @@ public class Verify {
         int count=0;
         for (var f: checks) count+=f.get();
         System.out.printf("OK: %d programs, %d test cases, %d choice items%n",programs.size(),count,choices.size());
+        var merge=programs.stream().filter(q->q.code().equals("P04")).findFirst().orElseThrow();
+        var features=Engine.features(merge,merge.answer());
+        require(features.containsKey("mergeSort · CALL merge")&&features.containsKey("merge · READ"),"grade both merge procedures");
+        require(merge.cases().stream().filter(c->c.startsWith("merge ")).count()>=2,"independent merge cases");
+        try{
+            Engine.features(merge,merge.answer().split("static void merge\\(")[0]);
+            throw new AssertionError("missing merge");
+        }catch(java.io.IOException expected){require(expected.getMessage().contains("merge"),"missing method message");}
+        var hints=new JavaAssist(merge);
+        require(hints.headers.get("mergeSort").equals("static void mergeSort(int[] a, int p, int r)")&&
+                hints.headers.get("merge").equals("static void merge(int[] a, int p, int q, int r)"),"course parameter names");
+        require(TemplateUpdate.refresh(temp,programs)==null,"absent project root");
+        System.out.println("OK: mergeSort and merge grading, calls, standalone cases and signatures");
         editorChecks(temp.toAbsolutePath());
         EditorChecks.verify(temp);
         require(!ids.contains("P56")&&!ids.contains("P48"),"removed tasks");

@@ -1,23 +1,23 @@
-void travelByPreorder(TreeNode u) {
-    if (u == null)
+void travelByPreorder(TreeNode root) {
+    if (root == null)
         return;
-    System.out.print(u.key + " ");
-    travelByPreorder(u.left);
-    travelByPreorder(u.right);
+    System.out.print(root.key + " ");
+    travelByPreorder(root.left);
+    travelByPreorder(root.right);
 }
 
-void travelByInorder(TreeNode u) {
-    if (u == null)
+void travelByInorder(TreeNode root) {
+    if (root == null)
         return;
-    travelByInorder(u.left);
-    System.out.print(u.key + " ");
-    travelByInorder(u.right);
+    travelByInorder(root.left);
+    System.out.print(root.key + " ");
+    travelByInorder(root.right);
 }
 
-void travelByPostorder(TreeNode u) {
-    if (u == null)
+void travelByPostorder(TreeNode root) {
+    if (root == null)
         return;
-    travelByPostorder(u.left);
-    travelByPostorder(u.right);
-    System.out.print(u.key + " ");
+    travelByPostorder(root.left);
+    travelByPostorder(root.right);
+    System.out.print(root.key + " ");
 }

@@ -2,7 +2,7 @@
 
 Windows 上的离线 Java 数据结构与算法练习软件。内置编辑器、编译器、逐题评分和计时模拟考试。作答和成绩保存在本机。
 
-**[下载 ALG 1.5.1 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.5.1/ALG-Setup-1.5.1-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
+**[下载 ALG 1.5.2 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.5.2/ALG-Setup-1.5.2-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
 
 ## 第一次使用
 
@@ -59,7 +59,7 @@ java -cp . Test
 
 ## 题库
 
-共 **50 道编程题、54 个独立项目、442 个测试点和 88 道单选题**。左侧只显示大类，编程题和单选题分别顺序编号。筛选后仍显示题库中的固定题号。选择「模拟测试」可以集中查看 P01、P10、P28。
+共 **50 道编程题、54 个独立项目、445 个测试点和 88 道单选题**。左侧只显示大类，编程题和单选题分别顺序编号。筛选后仍显示题库中的固定题号。选择「模拟测试」可以集中查看 P01、P10、P28。
 
 | 分类 | 编程题 | 单选题 | 主要内容 |
 | --- | --- | --- | --- |
@@ -72,7 +72,16 @@ java -cp . Test
 
 P42 最大子数组、P43 钢条切割、P46 深度优先搜索均可在题内切换解法。每种解法有独立的分数和「恢复此解法」按钮。考试每题只抽一种解法。
 
+## 1.5.2 的编程题调整
+
+P04 要求同时补全 `mergeSort(int[] a, int p, int r)` 和 `merge(int[] a, int p, int q, int r)`。沿用降序要求，下标从 0 起。新增指定区间排序、独立归并和整数极值测试。两个方法分别提取结构特征，汇总后按原规则评分。
+
+其他非图论题对照课程示例调整了部分参数、局部变量和解析。P06 的下沉、P08 的按位计数排序、P42-A 的跨中点查找仍由框架提供。P45–P50 的图论实现不变。
+
 ## 从旧版升级
+
+1.5.2 首次启动会备份并更新可识别的旧框架。已有作答保留，P04 旧作答需要补齐两个方法并重新运行。若自行改过题面或框架，请先备份，再用「恢复本题」获取新模板。已交卷报告不受影响。
+
 
 保存作答并关闭 ALG。已安装的用户重新运行安装包即可沿用安装目录。安装器只更新程序，保留 `projects`、`progress.properties`、`backups` 和 `exams`。首次安装的默认目录是 `%LOCALAPPDATA%\Programs\ALG`。系统卸载后个人数据仍留在原目录。
 
