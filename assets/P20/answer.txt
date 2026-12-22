@@ -1,0 +1,7 @@
+void HanoiTower(int n, char a, char b, char c) {
+    if (n <= 0)
+        return;
+    HanoiTower(n - 1, a, c, b);
+    System.out.println("move " + n + " from " + a + " to " + c);
+    HanoiTower(n - 1, b, a, c);
+}

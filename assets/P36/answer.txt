@@ -1,0 +1,9 @@
+boolean isBST_Fast(TreeNode x) {
+    return checkHelper(x, Long.MIN_VALUE, Long.MAX_VALUE);
+}
+
+boolean checkHelper(TreeNode x, long l, long r) {
+    if (x == null) return true;
+    if (x.key < l || x.key >= r) return false;
+    return checkHelper(x.left, l, x.key) && checkHelper(x.right, x.key, r);
+}

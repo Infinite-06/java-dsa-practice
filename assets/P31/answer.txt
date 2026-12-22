@@ -1,0 +1,23 @@
+void travelByPreorder(TreeNode u) {
+    if (u == null)
+        return;
+    System.out.print(u.key + " ");
+    travelByPreorder(u.left);
+    travelByPreorder(u.right);
+}
+
+void travelByInorder(TreeNode u) {
+    if (u == null)
+        return;
+    travelByInorder(u.left);
+    System.out.print(u.key + " ");
+    travelByInorder(u.right);
+}
+
+void travelByPostorder(TreeNode u) {
+    if (u == null)
+        return;
+    travelByPostorder(u.left);
+    travelByPostorder(u.right);
+    System.out.print(u.key + " ");
+}

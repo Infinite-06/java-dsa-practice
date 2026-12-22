@@ -1,0 +1,16 @@
+TreeNode buildTreeByInorderAndPreorder(String pre, String in) {
+    if (pre.length() <= 0)
+        return null;
+    char rt = pre.charAt(0);
+    int idx = in.indexOf(rt);
+    String leftIn = in.substring(0, idx);
+    String rightIn = in.substring(idx + 1);
+    String leftPre = pre.substring(1, 1 + leftIn.length());
+    String rightPre = pre.substring(1 + leftIn.length());
+    TreeNode Ltree = buildTreeByInorderAndPreorder(leftPre, leftIn);
+    TreeNode Rtree = buildTreeByInorderAndPreorder(rightPre, rightIn);
+    TreeNode root = new TreeNode(rt);
+    root.left = Ltree;
+    root.right = Rtree;
+    return root;
+}

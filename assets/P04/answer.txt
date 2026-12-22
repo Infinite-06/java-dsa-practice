@@ -1,0 +1,12 @@
+public static void SelectionSort(String[] p) {
+    int n = p.length;
+    for (int i = 0; i < n - 1; i++) {
+        int id = i;
+        for (int j = i; j < n; j++)
+            if (p[id].compareTo(p[j]) > 0)
+                id = j;
+        String tmp = p[id];
+        p[id] = p[i];
+        p[i] = tmp;
+    }
+}

@@ -1,0 +1,5 @@
+move 1 from a to b / move 2 from a to c / move 1 from b to c
+
+move 1 from a to c
+move 1 from a to c / move 2 from a to b / move 1 from c to b / move 3 from a to c / move 1 from b to a / move 2 from b to c / move 1 from a to c
+move 1 from a to b / move 2 from a to c / move 1 from b to c / move 3 from a to b / move 1 from c to a / move 2 from c to b / move 1 from a to b / move 4 from a to c / move 1 from b to c / move 2 from b to a / move 1 from c to a / move 3 from b to c / move 1 from a to b / move 2 from a to c / move 1 from b to c

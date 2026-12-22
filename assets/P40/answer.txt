@@ -1,0 +1,10 @@
+void Dfs(Map<Vertex, ArrayList<Vertex>> G, Vertex u, LinkedList<Vertex> ls) {
+    u.col = Color.GRAY;
+    for (Vertex v : G.get(u)) {
+        if (v.col == Color.WHITE) {
+            Dfs(G, v, ls);
+        }
+    }
+    ls.push(u);
+    u.col = Color.BLACK;
+}

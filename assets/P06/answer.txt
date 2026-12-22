@@ -1,0 +1,22 @@
+static void mergeSort(int[] p, int l, int r) {
+    if (l >= r)
+        return;
+    int mid = l + r >> 1;
+    mergeSort(p, l, mid);
+    mergeSort(p, mid + 1, r);
+
+    long[] L = new long[mid - l + 2], R = new long[r - mid + 1];
+    for (int i = 0; i < L.length - 1; i++)
+        L[i] = p[l + i];
+    for (int i = 0; i < R.length - 1; i++)
+        R[i] = p[mid + 1 + i];
+    L[L.length - 1] = Long.MIN_VALUE;
+    R[R.length - 1] = Long.MIN_VALUE;
+
+    for (int i = l, j = 0, k = 0; i <= r; i++) {
+        if (L[j] >= R[k])
+            p[i] = (int) L[j++];
+        else
+            p[i] = (int) R[k++];
+    }
+}

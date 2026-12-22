@@ -1,0 +1,10 @@
+TreeNode Successor(TreeNode x) {
+    if (x.right != null)
+        return Tree_Minimum(x.right);
+    TreeNode parent = x.parent;
+    while (parent != null && x != parent.left) {
+        x = parent;
+        parent = parent.parent;
+    }
+    return parent;
+}

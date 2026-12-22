@@ -1,0 +1,22 @@
+void BFS(Map<Vertex, ArrayList<Vertex>> G, Vertex s) {
+    init(G);
+    Queue<Vertex> q = new LinkedList<>();
+    q.add(s);
+    s.col = Color.GRAY;
+    s.d = 0;
+    s.pi = null;
+    while (!q.isEmpty()) {
+        Vertex u = q.remove();
+        System.out.print(u.key + " ");
+        for (Vertex v : G.get(u)) {
+            if (v.col != Color.WHITE)
+                continue;
+            q.add(v);
+            v.col = Color.GRAY;
+            v.d = u.d + 1;
+            v.pi = u;
+        }
+        u.col = Color.BLACK;
+    }
+    System.out.println();
+}

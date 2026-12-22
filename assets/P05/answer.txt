@@ -1,0 +1,9 @@
+static void insertionSort(int[] p) {
+    int n = p.length;
+    for (int i = 1; i < n; i++) {
+        int tmp = p[i], j = i;
+        while (j > 0 && p[j - 1] < tmp)
+            p[j] = p[--j];
+        p[j] = tmp;
+    }
+}

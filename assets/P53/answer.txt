@@ -1,0 +1,12 @@
+void Enqueue(int x) {
+    A.push(x);
+}
+
+int Dequeue() {
+    if (B.isEmpty())
+        while (!A.isEmpty())
+            B.push(A.pop());
+    if (B.isEmpty())
+        throw new NoSuchElementException("Underflow");
+    return B.pop();
+}

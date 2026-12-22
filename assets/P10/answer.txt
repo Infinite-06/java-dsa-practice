@@ -1,0 +1,5 @@
+void offer(Heap q, int k, int num) {
+    q.push(num);
+    if (q.size() > k)
+        q.pop();
+}

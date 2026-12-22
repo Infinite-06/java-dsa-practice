@@ -1,0 +1,3 @@
+int Fac(int n) {
+    return n > 0 ? n * Fac(n - 1) : 1;
+}

@@ -1,0 +1,5 @@
+CNode node = nil.next;
+while (node != nil && node.key != x) {
+    node = node.next;
+}
+return node;

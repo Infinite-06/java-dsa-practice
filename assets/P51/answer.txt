@@ -1,0 +1,14 @@
+void DFS(Map<Vertex, ArrayList<Vertex>> G, Vertex s) {
+    init(G);
+    Deque<Vertex> stk = new LinkedList<>();
+    stk.push(s);
+    while (!stk.isEmpty()) {
+        Vertex u = stk.pop();
+        if (u.col != Color.WHITE)
+            continue;
+        u.col = Color.BLACK;
+        System.out.print(u.key + " ");
+        for (Vertex v : G.get(u))
+            stk.push(v);
+    }
+}

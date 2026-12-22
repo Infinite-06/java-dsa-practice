@@ -1,0 +1,19 @@
+void Prim(Map<Vertex, Map<Vertex, Integer>> G, Vertex R) {
+    PriorityQueue<Vertex> pq = new PriorityQueue<>((Vertex o1, Vertex o2) -> {
+        return o1.key - o2.key;
+    });
+    R.key = 0;
+    for (Vertex x : G.keySet())
+        pq.add(x);
+
+    while (!pq.isEmpty()) {
+        Vertex u = pq.poll();
+        for (Vertex v : G.get(u).keySet()) {
+            if (G.get(u).get(v) < v.key && pq.remove(v)) {
+                v.key = G.get(u).get(v);
+                v.pi = u;
+                pq.add(v);
+            }
+        }
+    }
+}

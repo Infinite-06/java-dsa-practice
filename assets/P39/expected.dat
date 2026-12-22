@@ -1,0 +1,8 @@
+A B D E F G C / A:0:- B:1:A C:1:A D:2:B E:3:D F:3:D G:4:F
+A / A:0:-
+C A B D / A:1:C B:2:A C:0:- D:1:C
+A B D E C / A:0:- B:1:A C:1:A D:2:B E:3:D
+B A C / A:1:B B:0:- C:1:B
+D A B C / A:1:D B:1:D C:1:D D:0:-
+A B C / A:0:- B:1:A C:2:B
+A B C D / A:0:- B:1:A C:1:A D:1:A

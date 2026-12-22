@@ -1,0 +1,11 @@
+void radixSort(int a[]) {
+    int k = 0;
+    for (int i = 0; i < a.length; i++)
+        k = Math.max(k, a[i]);
+    int d = k == 0 ? 1 : (int) Math.log10(k) + 1;
+    for (int i = 0; i < d; i++) {
+        int b[] = countingSort(a, i);
+        for (int j = 0; j < a.length; j++)
+            a[j] = b[j];
+    }
+}

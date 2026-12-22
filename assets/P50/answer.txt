@@ -1,0 +1,8 @@
+int calcu(int n, int a[], int r[]) {
+    if (r[n - 1] != Integer.MIN_VALUE)
+        return r[n - 1];
+    r[n - 1] = a[n - 1];
+    for (int i = 1; i <= n - 1; i++)
+        r[n - 1] = Math.max(r[n - 1], a[i - 1] + calcu(n - i, a, r));
+    return r[n - 1];
+}

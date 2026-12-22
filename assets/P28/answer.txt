@@ -1,0 +1,12 @@
+public void push(int x) {
+    insert(new Node2(x));
+}
+
+public int pop() {
+    if (empty()) throw new NoSuchElementException("Underflow");
+    return take();
+}
+
+public boolean empty() {
+    return nil.nxt == nil;
+}

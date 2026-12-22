@@ -1,0 +1,5 @@
+private Node searchHelper(int key, Node now) {
+    if (now == nil || now.key == key)
+        return now;
+    return searchHelper(key, now.nxt);
+}

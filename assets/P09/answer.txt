@@ -1,0 +1,15 @@
+void buildMinheap(int[] a, int size) {
+    for (int i = size / 2; i > 0; i--)
+        heapify(a, i, size);
+}
+
+void heapSort(int[] a) {
+    int heapSize = a.length;
+    buildMinheap(a, heapSize);
+    // System.out.println(Arrays.toString(a));
+    while (heapSize > 0) {
+        swap(a, heapSize, 1);
+        heapSize--;
+        heapify(a, 1, heapSize);
+    }
+}

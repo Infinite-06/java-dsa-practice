@@ -1,0 +1,3 @@
+int productOdd(int[] a, int n) {
+    return n > 0 ? ((a[n - 1] % 2 == 1) ? a[n - 1] : 1) * productOdd(a, n - 1) : 1;
+}

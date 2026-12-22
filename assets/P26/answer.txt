@@ -1,0 +1,13 @@
+public void insert(Node x) {
+    x.nxt = nil.nxt;
+    x.pre = nil;
+    nil.nxt.pre = x;
+    nil.nxt = x;
+}
+
+public void delete(Node x) {
+    if (x == nil)
+        return;
+    x.nxt.pre = x.pre;
+    x.pre.nxt = x.nxt;
+}

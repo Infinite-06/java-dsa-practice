@@ -1,0 +1,17 @@
+void Delete(TreeNode z) {
+    if (z.left == null)
+        transplant(z, z.right);
+    else if (z.right == null)
+        transplant(z, z.left);
+    else {
+        TreeNode y = Tree_Minimum(z.right);
+        if (y.parent != z) {
+            transplant(y, y.right);
+            y.right = z.right;
+            y.right.parent = y;
+        }
+        transplant(z, y);
+        y.left = z.left;
+        y.left.parent = y;
+    }
+}

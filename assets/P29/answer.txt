@@ -1,0 +1,12 @@
+public void Enqueue(int x) {
+    insert(new Node2(x), nil.pre);
+}
+
+public int Dequeue() {
+    if (empty()) throw new NoSuchElementException("Underflow");
+    return take();
+}
+
+public boolean empty() {
+    return nil.nxt == nil;
+}

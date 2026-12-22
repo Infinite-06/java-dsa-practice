@@ -1,0 +1,13 @@
+void heapify(int[] a, int i, int n) {
+    while (true) {
+        int j = i, l = 2 * i, r = 2 * i + 1;
+        if (l <= n && a[l - 1] < a[j - 1])
+            j = l;
+        if (r <= n && a[r - 1] < a[j - 1])
+            j = r;
+        if (j == i)
+            break;
+        swap(a, i, j);
+        i = j;
+    }
+}
