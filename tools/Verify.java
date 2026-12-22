@@ -433,6 +433,7 @@ public class Verify {
         migrationChecks(temp);
         courseChecks(temp);
         singleChecks(temp);
+        LanguageChecks.verify(temp);
         oldPaperChecks(temp);
         examChecks(temp);
         try (var files=Files.walk(temp)) {

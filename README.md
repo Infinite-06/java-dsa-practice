@@ -2,7 +2,7 @@
 
 Windows 上的离线 Java 数据结构与算法练习软件。内置编辑器、编译器、逐题评分和计时模拟考试。作答和成绩保存在本机。
 
-**[下载 ALG 1.5.9 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.5.9/ALG-Setup-1.5.9-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
+**[下载 ALG 1.6.0 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.6.0/ALG-Setup-1.6.0-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
 
 ## 第一次使用
 
@@ -75,6 +75,10 @@ java -cp . Test
 | 图论 | P45–P50 | Q72–Q88 | BFS、DFS、拓扑排序、最小生成树与最短路 |
 
 P10 哨兵链表查找、P15 循环队列、P18 最大堆下沉、P27 判定 BST、P42 最大子数组、P43 钢条切割、P46 深度优先搜索均可在题内切换解法。每种解法有独立的分数和「恢复此解法」按钮。考试每题只抽一种解法。
+
+## v1.6.0 中英文选择题
+
+88 道单选题均可用右上角的「English」或「中文」切换题名、题干、四个选项和解析。练习、模拟考试和交卷复习共用语言偏好，重启后继续沿用。切换时保留当前选项、答题记录和计时。两种语言共用题号、选项顺序和答案，支持按中英文题名搜索。
 
 ## v1.5.9 循环队列与二叉搜索树
 

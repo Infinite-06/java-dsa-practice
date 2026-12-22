@@ -109,7 +109,7 @@ final class TemplateUpdate {
             if(backup==null){
                 Path backups=Files.createDirectories(home.resolve("backups"));
                 if(!Files.isDirectory(backups,LinkOption.NOFOLLOW_LINKS))throw new IOException("请检查备份目录");
-                backup=Files.createTempDirectory(backups,"before-1.5.9-");
+                backup=Files.createTempDirectory(backups,"before-1.6.0-");
             }
             Path out=Files.createDirectory(backup.resolve(q.code()));
             Files.copy(file,out.resolve("Test.java"));

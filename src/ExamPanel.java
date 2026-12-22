@@ -8,6 +8,7 @@ import javax.swing.border.*;
 
 final class ExamPanel extends Ui {
     final ExamSession exam;
+    final ChoiceText language;
     final JPanel nav=box(new BorderLayout(),WHITE), main=box(new BorderLayout(),WHITE);
     final JLabel clock=label("",27,true,BLUE), progress=label("",13,false,GRAY);
     final JButton[] numbers=new JButton[ExamSession.CHOICES+ExamSession.PROGRAMS];
@@ -56,7 +57,7 @@ final class ExamPanel extends Ui {
         Window owner=SwingUtilities.getWindowAncestor(parent);
         JDialog dialog=new JDialog(owner,"ALG    |    模拟考试    |    "+session.date(),
                 Dialog.ModalityType.DOCUMENT_MODAL);
-        var panel=new ExamPanel(session);
+        var panel=new ExamPanel(session,parent.language);
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         dialog.addWindowListener(new WindowAdapter(){
             public void windowClosing(WindowEvent e){panel.leave();}
@@ -65,12 +66,13 @@ final class ExamPanel extends Ui {
         dialog.setSize(owner.getSize());dialog.setMinimumSize(owner.getMinimumSize());
         dialog.setLocationRelativeTo(owner);
         if(!session.finished()) panel.timer.start();
-        try{dialog.setVisible(true);}finally{panel.timer.stop();dialog.dispose();}
+        try{dialog.setVisible(true);}finally{panel.timer.stop();dialog.dispose();if(!parent.program)parent.render();}
     }
 
-    ExamPanel(ExamSession session){
+    ExamPanel(ExamSession session){this(session,new ChoiceText(new java.util.Properties(),()->{}));}
+    ExamPanel(ExamSession session,ChoiceText language){
         super(new BorderLayout());
-        exam=session;
+        exam=session;this.language=language;
         nav.setPreferredSize(new Dimension(285,10));
         nav.setBorder(new MatteBorder(0,0,0,1,LINE));
         add(nav,BorderLayout.WEST);add(main);
@@ -233,7 +235,7 @@ final class ExamPanel extends Ui {
                 detail=(a<0?"未作答":"已选 "+ "ABCD".charAt(a))+"     正确 "+ "ABCD".charAt(q.correct());
             }else detail=exam.breakdown(q);
             var line=box(new BorderLayout(12,0),i%2==0?PALE:WHITE);
-            var link=button((i+1)+".   "+q.name(),()->{select(k);tab=q.program()?2:1;render();},0);
+            var link=button((i+1)+".   "+language.view(q).name(),()->{select(k);tab=q.program()?2:1;render();},0);
             link.setHorizontalAlignment(SwingConstants.LEFT);link.setPreferredSize(new Dimension(235,32));
             link.setBorder(pad(4,8,4,8));line.add(link,BorderLayout.WEST);
             line.add(label(detail,13,false,GRAY));
@@ -249,17 +251,23 @@ final class ExamPanel extends Ui {
 
     void item(Engine.Task q){
         boolean done=exam.finished();
+        boolean en=!q.program()&&language.english();
+        var shown=language.view(q);
         var head=box(new BorderLayout(8,0),WHITE);head.setBorder(pad(12,18,12,10));
         var words=box(new GridLayout(2,1,0,3),WHITE);
-        words.add(label("第 "+(index+1)+" 题    "+q.name(),18,true,INK));
-        words.add(label(q.category()+"    /    "+(q.program()?"编程题    10 分":"单项选择题    2 分")+
-                (done?"     本题得分    "+exam.score(q):""),13,false,GRAY));
+        words.add(label((en?"Question "+(index+1)+"    ":"第 "+(index+1)+" 题    ")+shown.name(),18,true,INK));
+        words.add(label(shown.category()+"    /    "+(q.program()?"编程题    10 分":en?"Single choice    2 points":"单项选择题    2 分")+
+                (done?(en?"     Score    ":"     本题得分    ")+exam.score(q):""),13,false,GRAY));
         head.add(words);
         if(q.retired()){
             main.add(head,BorderLayout.NORTH);
             main.add(scroll(text("这道题已改版或移除。以下为交卷时保存的评分报告。\n\n"+exam.report(q),16,true,true)));
             main.add(Practice.info("历史分数保持不变。请通过左侧题号切换题目。"),BorderLayout.SOUTH);
             return;
+        }
+        if(!q.program()){
+            var center=box(new GridBagLayout(),WHITE);
+            center.add(language.toggle(this::render));head.add(center,BorderLayout.EAST);
         }
         if(q.program()&&!done){
             var actions=row(WHITE);
@@ -275,11 +283,11 @@ final class ExamPanel extends Ui {
             var center=box(new GridBagLayout(),WHITE);center.add(actions);head.add(center,BorderLayout.EAST);
         }
         JPanel tabs=row(BAR);
-        var pages=new ArrayList<String>();pages.add("试题要求");
+        var pages=new ArrayList<String>();pages.add(en?"Question":"试题要求");
         if(q.program())pages.add("测试用例");
         if(done){
             if(q.program())pages.add("评分报告");
-            pages.add("参考答案与解析");
+            pages.add(en?"Answer & explanation":"参考答案与解析");
         }
         for(int i=0;i<pages.size();i++){
             int k=i;
@@ -295,19 +303,20 @@ final class ExamPanel extends Ui {
             });
         }else if(done){
             int a=exam.answer(q);
-            StringBuilder s=new StringBuilder(q.data()[3]+"\n\n");
-            for(int j=0;j<4;j++)s.append("ABCD".charAt(j)).append(".    ").append(q.data()[4+j]).append("\n\n");
-            s.append("我的答案    ").append(a<0?"未作答":"ABCD".charAt(a));
-            if(tab==1)s.append("        正确选项    ").append("ABCD".charAt(q.correct())).append("\n\n【解析】\n\n").append(q.explanation());
-            main.add(scroll(text(s.toString(),17,false,true)));
+            StringBuilder s=new StringBuilder(ChoiceText.formatOptions(shown));
+            s.append(en?"Your answer    ":"我的答案    ").append(a<0?(en?"Unanswered":"未作答"):"ABCD".charAt(a));
+            if(tab==1)s.append(en?"        Correct answer    ":"        正确选项    ").append("ABCD".charAt(q.correct()))
+                    .append(en?"\n\nExplanation\n\n":"\n\n【解析】\n\n").append(shown.explanation());
+            var review=text(s.toString(),17,false,true);review.setWrapStyleWord(en);
+            main.add(scroll(review));
         }else{
-            main.add(Practice.question(q,-1,exam.answer(q),k->{
+            main.add(Practice.question(shown,en,-1,exam.answer(q),k->{
                 if(grading)return;
                 try{exam.choose(q,k);scan();}
                 catch(IOException e){JOptionPane.showMessageDialog(this,"选项未保存。\n"+e.getMessage());render();}
             }));
         }
-        String hint=done?Practice.CAUTION:q.program()?"在内置作答中按 F5 运行，交卷后评分。":"选择后自动保存，交卷前可改选。";
+        String hint=done?Practice.CAUTION:q.program()?"在内置作答中按 F5 运行，交卷后评分。":en?"Selections are saved automatically.":"选择后自动保存，交卷前可改选。";
         JPanel bottom=box(new BorderLayout(),PALE);bottom.setBorder(pad(8,16,8,7));
         bottom.add(label(hint,13,false,GRAY));
         var turn=row(PALE);

@@ -32,6 +32,7 @@ public class Practice extends Ui {
     final JPanel variants=row(PALE);
     final Path home;
     final Properties state=new Properties();
+    final ChoiceText language=new ChoiceText(state,this::save);
     final HashMap<String,Engine.Grade> grades=new HashMap<>();
     final DefaultListModel<Engine.Task> visible=new DefaultListModel<>();
     final JList<Engine.Task> list=new JList<>(visible);
@@ -69,6 +70,7 @@ public class Practice extends Ui {
         side.add(navTop,BorderLayout.NORTH);
         list.setFixedCellHeight(-1);list.setFixedCellWidth(245);list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setCellRenderer((l,q,i,selected,focused)->{
+            var shown=language.view(q);
             Color bg=selected?BAR:WHITE;
             boolean heading=i==0||(i>0&&!q.category().equals(l.getModel().getElementAt(i-1).category()));
             int offset=heading?29:0;
@@ -81,21 +83,21 @@ public class Practice extends Ui {
                     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                     if(heading){
                         g.setColor(PALE);g.fillRect(0,0,getWidth(),offset);
-                        g.setColor(BLUE);g.setFont(font(13,true));g.drawString(q.category(),10,20);
+                        g.setColor(BLUE);g.setFont(font(13,true));g.drawString(shown.category(),10,20);
                     }
                     int y=offset+23;
                     g.setFont(font(13,true));g.setColor(selected?WHITE:GRAY);g.drawString(q.number(),12,y);
                     g.setColor(selected?WHITE:INK);g.setFont(font(14,false));
-                    if(g.getFontMetrics().stringWidth(q.title())>getWidth()-99)g.setFont(font(13,false));
-                    g.drawString(q.title(),51,y);
+                    if(g.getFontMetrics().stringWidth(shown.title())>getWidth()-99)g.setFont(font(13,false));
+                    g.drawString(shown.title(),51,y);
                     g.setColor(selected?WHITE:f==0?GRAY:f==1?BAD:OK);g.setFont(font(12,true));
                     g.drawString(v,getWidth()-10-g.getFontMetrics().stringWidth(v),y);
                     g.dispose();
                 }
             };
             r.setPreferredSize(new Dimension(245,37+offset));
-            r.getAccessibleContext().setAccessibleName(q.toString()+" "+v);
-            r.setToolTipText(q.number()+"  "+q.title());return r;
+            r.getAccessibleContext().setAccessibleName(shown.toString()+" "+v);
+            r.setToolTipText(q.number()+"  "+shown.title());return r;
         });
         side.add(scroll(list));JPanel utility=box(new GridLayout(2,2,6,7),PALE);utility.setBorder(pad(10,10,10,10));
         utility.add(button("模拟考试",this::exam,1));utility.add(button("清空全部记录",this::restore,0));
@@ -212,7 +214,7 @@ public class Practice extends Ui {
                 if("模拟测试".equals(group)?!q.sample():!q.category().equals(group))continue;
             }
             if(!matchesState(q))continue;
-            String keywords=q+" "+q.topic()+(q.sample()?" 模拟测试":"")+
+            String keywords=q+" "+q.topic()+(q.program()?"":" "+ChoiceText.translated(q).name()+" "+ChoiceText.translated(q).category())+(q.sample()?" 模拟测试":"")+
                     (q.category().contains("动态规划")?" DP":"")+(q.title().equals("深度优先搜索")?" DFS":"");
             if(!keywords.toLowerCase(Locale.ROOT).contains(term))continue;
             if(!seen.add(q.number()))continue;
@@ -266,7 +268,8 @@ public class Practice extends Ui {
         }
     }
     void render(){
-        var q=current;
+        var q=language.view(current);
+        boolean en=!program&&language.english();
         renderVariants(q);
         retry.setText(q!=null&&solutions(q).size()>1?"恢复此解法":"恢复本题");
         retry.setVisible(q!=null);retry.setEnabled(!loading&&q!=null);
@@ -277,8 +280,8 @@ public class Practice extends Ui {
             revalidate();repaint();return;
         }
         title.setText(q.number()+"   "+q.title());
-        sub.setText(q.category()+"     /     "+(program?(q.data()[6].equals("body")?"完整方法体":"完整方法")+"    10 分":"单项选择    1 分"));
-        String[] names=program?new String[]{"试题要求","评分报告","测试用例","参考答案与解析"}:new String[]{"试题要求","参考答案与解析"};
+        sub.setText(q.category()+"     /     "+(program?(q.data()[6].equals("body")?"完整方法体":"完整方法")+"    10 分":en?"Single choice    1 point":"单项选择    1 分"));
+        String[] names=program?new String[]{"试题要求","评分报告","测试用例","参考答案与解析"}:en?new String[]{"Question","Answer & explanation"}:new String[]{"试题要求","参考答案与解析"};
         for(int k=0;k<names.length;k++){
             int ix=k;JButton b=button(names[k],()->tab(ix),page==k?1:2);tabs.add(b);
         }
@@ -297,7 +300,8 @@ public class Practice extends Ui {
             else if(page==2)cases(q);
             else solution(q);
         }else{
-            status.setText("选择后提交。点击“恢复本题”可清除本题作答。");
+            actions.add(language.toggle(this::render));
+            status.setText(en?"Select one option, then submit.":"选择后提交。点击“恢复本题”可清除本题作答。");
             quiz(q);
         }
         if(!message.isEmpty()){status.setText(message);message="";}
@@ -503,35 +507,43 @@ public class Practice extends Ui {
         pane.add(scroll(text(s,16,true,true)));
     }
     void quiz(Engine.Task q){
-        String[] d=q.data();int ans=Integer.parseInt(state.getProperty(q.id(),"-1"));
+        boolean en=language.english();
+        int ans=Integer.parseInt(state.getProperty(q.id(),"-1"));
         if(page==1){
-            String a="ABCD".substring(q.correct(),q.correct()+1);
-            pane.add(info("正确选项    "+a+"     "+d[4+q.correct()]),BorderLayout.NORTH);
-            pane.add(scroll(text("【题目】\n\n"+d[3]+"\n\n【解析】\n\n"+q.explanation()+
-                (ans<0?"":"\n\n【我的答案】    "+"ABCD".charAt(ans)+"     "+d[4+ans]),17,false,true)));
-            actions.add(button("返回题目",()->tab(0),0));return;
+            char a="ABCD".charAt(q.correct());
+            pane.add(info((en?"Correct answer    ":"正确选项    ")+a),BorderLayout.NORTH);
+            String details=ChoiceText.formatOptions(q)+(en?"Explanation\n\n":"【解析】\n\n")+q.explanation()+
+                (ans<0?"":(en?"\n\nYour answer    ":"\n\n【我的答案】    ")+"ABCD".charAt(ans)+"     "+q.data()[4+ans]);
+            var review=text(details,17,false,true);review.setWrapStyleWord(en);
+            pane.add(scroll(review));
+            actions.add(button(en?"Back":"返回题目",()->tab(0),0));return;
         }
-        JButton submit=button("提交答案",()->{
-            if(pick<0){alert("请先选择一个选项。");return;}
+        JButton submit=button(en?"Submit":"提交答案",()->{
+            if(pick<0){alert(en?"Select an option first.":"请先选择一个选项。");return;}
             state.setProperty(q.id(),""+pick);save();render();
         },1);
         if(ans<0)actions.add(submit);
-        pane.add(question(q,ans,pick,k->{if(ans<0)pick=k;else render();}));
+        pane.add(question(q,en,ans,pick,k->{if(ans<0)pick=k;else render();}));
     }
-    static JScrollPane question(Engine.Task q,int ans,int pick,java.util.function.IntConsumer choose){
+    static JScrollPane question(Engine.Task q,boolean en,int ans,int pick,java.util.function.IntConsumer choose){
         String[] d=q.data();
         JPanel pageBox=box(new BorderLayout(),WHITE);
         JPanel block=box(new GridBagLayout(),WHITE);block.setBorder(pad(25,32,15,26));
         GridBagConstraints con=new GridBagConstraints();
         con.gridx=0;con.gridy=0;con.fill=GridBagConstraints.HORIZONTAL;con.weightx=1;con.insets=new Insets(0,0,20,0);
-        block.add(label("【单项选择题】    请选择一个正确答案",15,true,BLUE),con);
-        JTextArea stem=text(d[3],19,false,true);stem.setBorder(pad(3,5,10,0));stem.setRows(Math.max(2,(d[3].length()+29)/30));
+        block.add(label(en?"Select one answer.":"【单项选择题】    请选择一个正确答案",15,true,BLUE),con);
+        JTextArea stem=text(d[3],19,false,true);stem.setBorder(pad(3,5,10,0));stem.setWrapStyleWord(en);
+        stem.setRows(Math.max(2,en?(d[3].length()+46)/47:(d[3].length()+29)/30));
         block.add(stem,withRow(con,1));
         ButtonGroup group=new ButtonGroup();
         for(int j=0;j<4;j++){
             int k=j;
             JRadioButton b=new JRadioButton("   "+"ABCD".charAt(j)+".    "+d[4+j]);
             b.setBackground(WHITE);b.setForeground(INK);b.setFont(readable(b.getText(),16,false));b.setBorder(pad(5,8,5,5));
+            if(en&&b.getFontMetrics(b.getFont()).stringWidth(b.getText())>525){
+                String safe=b.getText().strip().replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
+                b.setText("<html><div style='width:360px'>"+safe+"</div></html>");
+            }
             b.setSelected(j==(ans<0?pick:ans));group.add(b);
             b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             if(ans>=0){
@@ -541,7 +553,7 @@ public class Practice extends Ui {
             b.addActionListener(e->choose.accept(k));
             block.add(b,withRow(con,2+j));
         }
-        if(ans>=0)block.add(label(ans==q.correct()?"回答正确    1 / 1 分":"回答错误    0 / 1 分。可点“恢复本题”重答，或查看解析。",16,true,ans==q.correct()?OK:BAD),withRow(con,6));
+        if(ans>=0)block.add(label(en?(ans==q.correct()?"Correct    1 / 1":"Incorrect    0 / 1"):ans==q.correct()?"回答正确    1 / 1 分":"回答错误    0 / 1 分。可点“恢复本题”重答，或查看解析。",16,true,ans==q.correct()?OK:BAD),withRow(con,6));
         pageBox.add(block,BorderLayout.NORTH);return scroll(pageBox);
     }
     static GridBagConstraints withRow(GridBagConstraints c,int i){c.gridy=i;return c;}
