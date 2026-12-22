@@ -11,7 +11,7 @@ try {
     $app = Join-Path $package 'app'
     $exe = Join-Path $package 'Java机考练习.exe'
     New-Item -ItemType Directory -Path $app, $classes -Force | Out-Null
-    javac --release 17 -encoding UTF-8 -d $classes src/Practice.java src/Engine.java
+    javac --release 17 -encoding UTF-8 -d $classes src/Practice.java src/Engine.java src/Ui.java src/ExamPanel.java src/ExamSession.java src/PracticeFiles.java
     Assert-ToolExit
     $jar = Join-Path $app 'Practice.jar'
     jar --create --file $jar --main-class Practice -C $classes . -C . assets -C . src

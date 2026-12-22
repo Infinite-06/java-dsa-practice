@@ -35,13 +35,20 @@ final class Engine {
             .map(s->new Task(s.split("\t",-1))).toList();
     }
     static final String BEGIN="/**********Begin**********/",END="/********** End **********/";
+    // VS Code can insert spaces on either side of Begin and End when formatting.
+    static String markers(String code){
+        return code.replaceAll("/\\*{10}\\h*Begin\\h*\\*{10}/",BEGIN)
+                   .replaceAll("/\\*{10}\\h*End\\h*\\*{10}/",END);
+    }
     static String extract(String code) {
+        code=markers(code);
         int a=code.indexOf(BEGIN),b=code.indexOf(END);
         if(a<0||b<a+BEGIN.length()||a!=code.lastIndexOf(BEGIN)||b!=code.lastIndexOf(END))
             throw new IllegalArgumentException("请保留一对原始 Begin 和 End 注释。可在试题要求页对照。");
         return code.substring(a+BEGIN.length(),b).stripIndent().strip();
     }
     static String outer(String code) {
+        code=markers(code);
         return (code.substring(0,code.indexOf(BEGIN))+code.substring(code.indexOf(END))).replaceAll("(?m)^\\s*import\\s+[^;]+;","").replaceAll("\\s+","");
     }
     static String hash(Path path) throws Exception {

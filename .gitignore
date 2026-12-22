@@ -2,6 +2,9 @@
 /dist/
 /projects/
 /backups/
+/exams/
+/.restore-*/
+.practice.lock
 progress.properties
 progress.tmp
 output.dat

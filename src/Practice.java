@@ -2,7 +2,6 @@ import java.awt.*;
 import java.awt.event.*;
 import java.awt.geom.*;
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.List;
@@ -11,49 +10,7 @@ import javax.swing.border.*;
 import javax.swing.event.*;
 import javax.swing.text.*;
 
-public class Practice extends JPanel {
-    static final Color BLUE=c(0x2468AC),BAR=c(0x357FC2),HOVER=c(0xE5F1FE),INK=c(0x172838),GRAY=c(0x526678),
-        LINE=c(0xC9D5E0),PALE=c(0xF2F6FA),WHITE=Color.WHITE,OK=c(0x117151),BAD=c(0xB33A26);
-    static Color c(int rgb){return new Color(rgb);}
-    static final String SANS="Microsoft YaHei UI";
-    static Font font(int size,boolean bold){return new Font(SANS,bold?1:0,size);}
-    static Font readable(String s,int sz,boolean bold) {
-        Font f=font(sz,bold);return f.canDisplayUpTo(s)<0?f:new Font(Font.DIALOG,bold?1:0,sz);
-    }
-    static String num(double x){return String.format(Locale.ROOT,"%.2f",x);}
-    static Border pad(int t,int l,int b,int r){return new EmptyBorder(t,l,b,r);}
-    static JPanel box(LayoutManager layout,Color bg){JPanel p=new JPanel(layout);p.setBackground(bg);return p;}
-    static JPanel row(Color bg){return box(new FlowLayout(FlowLayout.LEFT,6,0),bg);}
-    static JLabel label(String s,int sz,boolean bold,Color col){
-        JLabel x=new JLabel(s);x.setFont(readable(s,sz,bold));x.setForeground(col);return x;
-    }
-    static JButton button(String name,Runnable action,int kind){
-        JButton b=new JButton(name);
-        b.setFont(font(14,kind==1));b.setFocusable(true);b.setFocusPainted(false);
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        b.setForeground(kind==0?BLUE:WHITE);b.setOpaque(true);
-        b.setContentAreaFilled(false);b.setOpaque(true);
-        Color bg=kind==0?WHITE:kind==1?BLUE:BAR;
-        b.setBackground(bg);
-        Border inner=pad(6,13,7,13);
-        b.setBorder(kind==0?new CompoundBorder(new LineBorder(c(0xACC4DB)),inner):pad(7,15,8,15));
-        b.getModel().addChangeListener(e->{if(b.isEnabled())b.setBackground(b.getModel().isRollover()||b.isFocusOwner()?(kind==0?HOVER:bg.darker()):bg);});
-        b.addActionListener(e->action.run());
-        return b;
-    }
-    static JScrollPane scroll(JComponent item){
-        JScrollPane sc=new JScrollPane(item);sc.setBorder(null);sc.getViewport().setBackground(WHITE);
-        sc.getVerticalScrollBar().setUnitIncrement(23);sc.getHorizontalScrollBar().setUnitIncrement(24);
-        return sc;
-    }
-    static JTextArea text(String s,int size,boolean mono,boolean wrap){
-        JTextArea a=new JTextArea(s);
-        a.setEditable(false);a.setLineWrap(wrap);a.setWrapStyleWord(false);
-        a.setFont(mono?new Font(Font.MONOSPACED,Font.PLAIN,size):readable(s,size,false));
-        a.setForeground(INK);a.setBackground(WHITE);a.setSelectionColor(c(0xC9E2FA));
-        a.setBorder(pad(16,22,20,20));a.setCaretPosition(0);a.setTabSize(4);
-        return a;
-    }
+public class Practice extends Ui {
     static JLabel avatar(){
         return new JLabel(new Icon(){
             public int getIconWidth(){return 54;}
@@ -130,7 +87,8 @@ public class Practice extends JPanel {
             r.getAccessibleContext().setAccessibleName(q.toString()+" "+v);
             r.setToolTipText(q.topic()+"  /  "+q.name());return r;
         });
-        side.add(scroll(list));JPanel utility=box(new GridLayout(1,2,6,0),PALE);utility.setBorder(pad(10,10,10,10));
+        side.add(scroll(list));JPanel utility=box(new GridLayout(2,2,6,7),PALE);utility.setBorder(pad(10,10,10,10));
+        utility.add(button("模拟考试",this::exam,1));utility.add(button("恢复初始状态",this::restore,0));
         utility.add(button("使用说明",this::help,0));utility.add(button("随机一题",this::random,0));side.add(utility,BorderLayout.SOUTH);add(side,BorderLayout.WEST);
         JPanel heading=box(new BorderLayout(10,0),WHITE);heading.setBorder(pad(13,19,13,12));
         JPanel words=box(new GridLayout(2,1,0,2),WHITE);words.add(title);words.add(sub);heading.add(words);
@@ -151,11 +109,30 @@ public class Practice extends JPanel {
     }
     Path dir(Engine.Task q){return home.resolve("projects").resolve(q.id());}
     void save(){
-        try{
-            Path part=home.resolve("progress.tmp");
-            try(var out=Files.newOutputStream(part)){state.store(out,"Local practice");}
-            Files.move(part,home.resolve("progress.properties"),StandardCopyOption.REPLACE_EXISTING);
-        }catch(Exception x){status.setText("进度未保存，目录无法写入。");}
+        try{PracticeFiles.store(home.resolve("progress.properties"),state);}
+        catch(Exception x){status.setText("进度未保存，目录无法写入。");}
+    }
+    void exam(){
+        if(loading){alert("请等待本题评分完成。");return;}
+        try { ExamPanel.open(this); }
+        catch(Exception ex){alert("无法打开模拟考试。\n"+ex.getMessage());}
+    }
+    void restore(){
+        if(loading){alert("请等待本题评分完成。");return;}
+        var input=new JTextField();
+        var prompt=new Object[]{
+            "恢复后将清空练习进度、所有作答、测试结果、重练备份和全部模拟考试记录。",
+            "projects、backups 和 exams 中的文件都会删除，随后会重建 56 个空白项目。",
+            "请先关闭相关 VS Code 窗口，将需要保留的文件复制到其他位置。",
+            "此操作无法撤销。请输入“清空”后点击确定。",input};
+        if(JOptionPane.showConfirmDialog(this,prompt,"恢复初始状态",JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.WARNING_MESSAGE)!=JOptionPane.OK_OPTION)return;
+        if(!input.getText().strip().equals("清空")){alert("未输入“清空”，所有作答已保留。");return;}
+        try {
+            Path remaining=PracticeFiles.restore(home);
+            state.clear();grades.clear();message="";mode(true);
+            alert(remaining==null?"已恢复初始状态。":"已重建空白项目。以下旧文件未能完全清除，请检查文件占用。\n"+remaining);
+        }catch(Exception ex){alert("恢复未完成，请检查文件占用和写入权限。\n"+ex.getMessage());}
     }
     int flag(Engine.Task q){
         String s=state.getProperty(q.id());
@@ -228,11 +205,7 @@ public class Practice extends JPanel {
             JButton go=button(loading?"评分中…":"读取结果并评分",this::grade,1);go.setEnabled(!loading);actions.add(go);
             status.setText(page==0?"在 Begin 和 End 之间作答，保存并运行 Test.main。":CAUTION);
             if(page==0){
-                String s=q.template();
-                JTextArea a=text(s,16,true,true);
-                try{a.getHighlighter().addHighlight(s.indexOf(Engine.BEGIN),s.indexOf(Engine.END)+Engine.END.length(),
-                            new DefaultHighlighter.DefaultHighlightPainter(c(0xEAF4FF)));}catch(Exception ignored){}
-                pane.add(scroll(a));
+                pane.add(templateView(q));
             }else if(page==1)report(q);
             else if(page==2)cases(q);
             else solution(q);
@@ -243,12 +216,21 @@ public class Practice extends JPanel {
         if(!message.isEmpty()){status.setText(message);message="";}
         revalidate();repaint();
     }
+    static JScrollPane templateView(Engine.Task q){
+        String s=q.template();
+        JTextArea a=text(s,16,true,true);
+        try{a.getHighlighter().addHighlight(s.indexOf(Engine.BEGIN),s.indexOf(Engine.END)+Engine.END.length(),
+                new DefaultHighlighter.DefaultHighlightPainter(c(0xEAF4FF)));}catch(Exception ignored){}
+        return scroll(a);
+    }
     void folder(){
         try{Desktop.getDesktop().open(dir(current).toFile());}catch(Exception x){alert("项目位置\n"+dir(current));}
     }
     void alert(String s){JOptionPane.showMessageDialog(this,s,"Java 机考练习",JOptionPane.INFORMATION_MESSAGE);}
     void editor(){
-        var d=dir(current);
+        if(openEditor(this,dir(current)))status.setText("已请求打开 "+current.id()+"。在 Test.java 中补全后保存，再点 main 上方的 Run。");
+    }
+    static boolean openEditor(Component parent,Path d){
         try{
             var paths=new ArrayList<Path>();
             for(String part:System.getenv().getOrDefault("PATH","").split(File.pathSeparator)){
@@ -260,10 +242,10 @@ public class Practice extends JPanel {
                 paths.add(Path.of(root,"Microsoft VS Code","Code.exe"));
             for(Path p:paths)if(Files.isRegularFile(p)){
                 new ProcessBuilder(p.toString(),"-n",d.toString(),d.resolve("Test.java").toString()).directory(d.toFile()).start();
-                status.setText("已请求打开 "+current.id()+"。在 Test.java 中补全后保存，再点 main 上方的 Run。");return;
+                return true;
             }
             throw new IOException("找不到 Code.exe");
-        }catch(Exception x){alert("未能自动打开 VS Code。请在 VS Code 中选择“打开文件夹”\n"+d+"\n"+x.getMessage());}
+        }catch(Exception x){JOptionPane.showMessageDialog(parent,"未能自动打开 VS Code。请在 VS Code 中选择“打开文件夹”\n"+d+"\n"+x.getMessage());return false;}
     }
     void help(){
         JDialog d=new JDialog(SwingUtilities.getWindowAncestor(this),"使用说明与评分方法",Dialog.ModalityType.APPLICATION_MODAL);
@@ -332,10 +314,14 @@ public class Practice extends JPanel {
     static JPanel info(String s){
         JPanel p=box(new BorderLayout(),PALE);p.setBorder(pad(11,18,11,14));p.add(label(s,14,true,BLUE));return p;
     }
-    String show(String s){return s.isEmpty()?"（空行）":s;}
+    static String show(String s){return s.isEmpty()?"（空行）":s;}
     void cases(Engine.Task q){
-        var in=q.cases();var out=q.expected();var g=active(q);
+        var in=q.cases();var g=active(q);
         pane.add(info("测试用例    "+in.size()+" 组      /      每组对应 input.dat 和 output.dat 的一行"),BorderLayout.NORTH);
+        pane.add(scroll(text(caseText(q,g),16,true,true)));
+    }
+    static String caseText(Engine.Task q,Engine.Grade g){
+        var in=q.cases();var out=q.expected();
         var b=new StringBuilder();
         for(int i=0;i<in.size();i++){
             b.append("【测试点 ").append(i+1).append("】");
@@ -344,7 +330,7 @@ public class Practice extends JPanel {
             if(g!=null)b.append("\n实际    ").append(show(g.got().get(i)));
             b.append("\n\n");
         }
-        pane.add(scroll(text(b.toString(),16,true,true)));
+        return b.toString();
     }
     void report(Engine.Task q){
         Engine.Grade g=active(q);
@@ -353,17 +339,21 @@ public class Practice extends JPanel {
             pane.add(info(last==null?"本题尚未评分":"本题文件有变化，请重新运行并评分。上次得分为 "+last+" / 10"),BorderLayout.NORTH);
             pane.add(scroll(text("1.  点击右上角“在 VS Code 打开”，只补全 Test.java 中的指定区域。\n\n2.  按 Ctrl+S，点击 Test.main 上方的 Run，等待 Result file 提示。\n\n3.  回到此窗口点击“读取结果并评分”。\n\n本题结果文件\n"+dir(q).resolve("output.dat"),16,false,true)));return;
         }
-        var ex=q.expected();int n=ex.size();
+        int n=q.expected().size();
         JPanel scores=box(new GridLayout(1,3),PALE);scores.setBorder(pad(15,18,15,12));
         scores.add(label("结果分    "+num(g.result())+" / "+(10-q.weight()),17,true,g.passed()==n?OK:BAD));
         scores.add(label("代码相似度分    "+num(g.style())+" / "+q.weight(),17,true,BLUE));
         scores.add(label("总分    "+num(g.total())+" / 10",18,true,INK));
         pane.add(scores,BorderLayout.NORTH);
+        pane.add(scroll(text(reportText(q,g,"projects/"),16,true,true)));
+    }
+    static String reportText(Engine.Task q,Engine.Grade g,String dir){
+        var ex=q.expected();int n=ex.size();
         StringBuilder s=new StringBuilder("【评分报告】\n\n");
         s.append("结果检测     ").append(g.passed()).append(" / ").append(n).append(" 通过    ·    按测试点等分\n");
         s.append("代码相似度   ").append(num(g.sim())).append("%    ·    参考特征命中 ").append(g.hits()).append(" / ").append(g.count()).append("\n");
         s.append("计分方法     结果占 ").append(100-10*q.weight()).append("%，代码占 ").append(q.weight()*10).append("%，两项均线性计分。\n");
-        s.append("结果文件     projects/").append(q.id()).append("/output.dat\n");
+        s.append("结果文件     ").append(dir).append(q.id()).append("/output.dat\n");
         if(g.passed()!=n){
             s.append("\n【未通过的测试点】\n");
             for(int i=0;i<n;i++)if(!ex.get(i).equals(g.got().get(i)))
@@ -373,11 +363,14 @@ public class Practice extends JPanel {
         s.append("\n\n【结构特征】    命中次数 / 参考次数，减号表示有缺失\n\n");
         g.details().forEach(t->s.append(t).append("\n"));
         s.append("\n结构相似不保证算法正确。参考代码与思路在单独的“参考答案与解析”页。\n").append(CAUTION);
-        pane.add(scroll(text(s.toString(),16,true,true)));
+        return s.toString();
+    }
+    static String reference(Engine.Task q){
+        return "【参考代码】\n\n"+q.answer()+"\n\n【简要解析】\n\n"+q.explanation()+"\n\n【依据】  "+q.data()[3];
     }
     void solution(Engine.Task q){
         var g=active(q);
-        String s="【参考代码】\n\n"+q.answer()+"\n\n【简要解析】\n\n"+q.explanation()+"\n\n【依据】  "+q.data()[3];
+        String s=reference(q);
         if(g!=null)s+="\n\n======================================\n\n【考生代码】\n\n"+g.snippet()+"\n\n代码相似度    "+num(g.sim())+"%       总分    "+num(g.total())+" / 10";
         pane.add(info(q.id().compareTo("P03")<=0?"模拟评分图片中的参考写法    /    测试点为本地编制":"课程练习参考写法    /    依据作业或课件整理，正式考试参考代码未知"),BorderLayout.NORTH);
         pane.add(scroll(text(s,16,true,true)));
@@ -397,6 +390,10 @@ public class Practice extends JPanel {
         },1);
         if(ans<0)actions.add(submit);
         else actions.add(button("重新作答",()->{state.remove(q.id());pick=-1;save();render();},0));
+        pane.add(question(q,ans,pick,k->{if(ans<0)pick=k;else render();}));
+    }
+    static JScrollPane question(Engine.Task q,int ans,int pick,java.util.function.IntConsumer choose){
+        String[] d=q.data();
         JPanel pageBox=box(new BorderLayout(),WHITE);
         JPanel block=box(new GridBagLayout(),WHITE);block.setBorder(pad(25,32,15,26));
         GridBagConstraints con=new GridBagConstraints();
@@ -414,12 +411,12 @@ public class Practice extends JPanel {
             if(ans>=0){
                 b.setFocusable(false);b.setCursor(Cursor.getDefaultCursor());
                 if(j==ans){b.setBackground(ans==q.correct()?c(0xE5F5EC):c(0xFCEDEB));b.setForeground(ans==q.correct()?OK:BAD);}
-                b.addActionListener(e->render());
-            }else b.addActionListener(e->pick=k);
+            }
+            b.addActionListener(e->choose.accept(k));
             block.add(b,withRow(con,2+j));
         }
         if(ans>=0)block.add(label(ans==q.correct()?"回答正确    1 / 1 分":"回答错误    0 / 1 分。可重新作答，或打开参考答案与解析。",16,true,ans==q.correct()?OK:BAD),withRow(con,6));
-        pageBox.add(block,BorderLayout.NORTH);pane.add(scroll(pageBox));
+        pageBox.add(block,BorderLayout.NORTH);return scroll(pageBox);
     }
     static GridBagConstraints withRow(GridBagConstraints c,int i){c.gridy=i;return c;}
     static void look(){
@@ -430,6 +427,7 @@ public class Practice extends JPanel {
         UIManager.put("ComboBox.selectionForeground",WHITE);
         UIManager.put("ScrollBar.width",15);
     }
+    private static java.nio.channels.FileLock lock;
     public static void main(String[] args)throws Exception{
         Path jar=Path.of(Practice.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         Path dir=jar.getParent();
@@ -437,6 +435,11 @@ public class Practice extends JPanel {
         SwingUtilities.invokeLater(()->{
             look();
             if(javax.tools.ToolProvider.getSystemJavaCompiler()==null){JOptionPane.showMessageDialog(null,"请安装完整 JDK 17 或更新版本后启动。");return;}
+            try {
+                var channel=java.nio.channels.FileChannel.open(home.resolve(".practice.lock"),StandardOpenOption.CREATE,StandardOpenOption.WRITE);
+                lock=channel.tryLock();
+                if(lock==null){channel.close();JOptionPane.showMessageDialog(null,"当前目录的练习窗口已打开，请切换到已有窗口。");return;}
+            }catch(IOException ex){JOptionPane.showMessageDialog(null,"无法在当前目录保存进度，请将软件放在可写目录。");return;}
             JFrame frame=new JFrame("数据结构与算法    |    Java 机考练习系统");
             List<Image> icons=new ArrayList<>();
             for(int px:new int[]{16,20,24,32,40,48,64,96,128,256})
