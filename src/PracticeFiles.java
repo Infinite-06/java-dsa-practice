@@ -32,6 +32,47 @@ final class PracticeFiles {
         } finally { Files.deleteIfExists(tmp); }
     }
 
+    /** Commit the new record only after the selected project has been replaced. */
+    static Path restoreOne(Path base,Engine.Task q,String record,Properties next) throws IOException {
+        next.remove(q.id());
+        next.remove(q.id()+".stamp");
+        if(!q.program()){
+            store(base.resolve(record),next);
+            return null;
+        }
+        Path projects=base.resolve("projects"),backups=base.resolve("backups");
+        for(Path dir:List.of(projects,backups)){
+            Files.createDirectories(dir);
+            var attr=Files.readAttributes(dir,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+            if(!attr.isDirectory()||attr.isOther()||attr.isSymbolicLink())
+                throw new IOException("请检查项目和备份目录中的链接\n"+dir);
+        }
+        Path current=projects.resolve(q.id());
+        boolean exists=Files.exists(current,LinkOption.NOFOLLOW_LINKS);
+        if(exists)visit(current,false);
+        Path fresh=Files.createTempDirectory(projects,".restore-"+q.id()+"-");
+        Path backup=backups.resolve(q.id()+"-"+System.currentTimeMillis());
+        boolean moved=false,installed=false;
+        try{
+            blank(fresh,q);
+            if(exists){Files.move(current,backup);moved=true;}
+            Files.move(fresh,current);
+            installed=true;
+            store(base.resolve(record),next);
+            return moved?backup:null;
+        }catch(Exception failure){
+            try{
+                if(installed)Files.move(current,fresh);
+                if(moved)Files.move(backup,current);
+                discard(fresh);
+            }catch(IOException rollback){
+                failure.addSuppressed(rollback);
+                throw new IOException("恢复中断，请保留并检查以下目录\n"+current+"\n"+backup+"\n"+fresh,failure);
+            }
+            throw failure;
+        }
+    }
+
     // Reject links and Windows junctions before descending into a managed directory.
     private static void visit(Path root, boolean remove) throws IOException {
         Files.walkFileTree(root,new SimpleFileVisitor<Path>() {

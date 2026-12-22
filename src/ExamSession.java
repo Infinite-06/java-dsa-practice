@@ -7,6 +7,8 @@ import java.util.*;
 /** A paper, its isolated Java projects, and a permanent report after submission. */
 final class ExamSession {
     static final int CHOICES=10, PROGRAMS=8, CHOICE_POINTS=2;
+    // Only used while reading older reports. Never part of either question bank.
+    static final Engine.Task RETIRED=new Engine.Task(new String[]{"P56","历史试卷","已移除的试题"});
     static final String FILE="exam.properties";
     final Path root;
     final List<Engine.Task> paper;
@@ -57,6 +59,7 @@ final class ExamSession {
         var bank=new HashMap<String,Engine.Task>();
         for(boolean coding:new boolean[]{false,true})
             for(var q:Engine.tasks(coding)) bank.put(q.id(),q);
+        bank.put(RETIRED.id(),RETIRED);
         try(var dirs=Files.newDirectoryStream(dir,"exam-*")){
             for(Path root:dirs){
                 var p=new Properties();
@@ -72,6 +75,30 @@ final class ExamSession {
         }
         result.sort(Comparator.comparingLong((ExamSession s)->s.start).reversed());
         return result;
+    }
+
+    ExamSession replaceRetired()throws IOException{
+        int i=paper.indexOf(RETIRED);
+        if(finished()||i<0)return this;
+        var unused=new ArrayList<>(Engine.tasks(true));
+        unused.removeIf(q->paper.stream().anyMatch(old->old.id().equals(q.id()))||
+                Files.exists(dir(q),LinkOption.NOFOLLOW_LINKS));
+        if(unused.isEmpty())throw new IOException("没有可用的替换题。");
+        Collections.shuffle(unused);
+        var replacement=unused.get(0);
+        var updated=new ArrayList<>(paper);
+        updated.set(i,replacement);
+        Path d=Files.createDirectory(dir(replacement));
+        try{
+            PracticeFiles.blank(d,replacement);
+            Properties next=(Properties)data.clone();
+            next.setProperty("paper",String.join(",",updated.stream().map(Engine.Task::id).toList()));
+            PracticeFiles.store(root.resolve(FILE),next);
+            return new ExamSession(root,updated,next);
+        }catch(IOException e){
+            PracticeFiles.discard(d);
+            throw e;
+        }
     }
 
     Path dir(Engine.Task q){return root.resolve("projects").resolve(q.id());}
@@ -103,6 +130,14 @@ final class ExamSession {
         Properties next=(Properties)data.clone();
         next.setProperty(q.id(),Integer.toString(index));
         commit(next);
+    }
+
+    Path reset(Engine.Task q)throws IOException {
+        if(finished()||!paper.contains(q))throw new IllegalStateException("本题无法恢复。");
+        Properties next=(Properties)data.clone();
+        Path backup=PracticeFiles.restoreOne(root,q,FILE,next);
+        data=next;
+        return backup;
     }
 
     // This only checks that a run corresponds to the saved files. No answer is revealed.

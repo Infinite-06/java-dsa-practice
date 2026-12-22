@@ -47,6 +47,90 @@ public class Verify {
         require(Practice.findEditor(Map.of()).isEmpty(),"missing VS Code");
         System.out.println("OK: VS Code Path, PATH, path, custom install, fallback and missing editor");
     }
+    static void singleChecks(Path temp)throws Exception{
+        for(boolean coding:new boolean[]{true,false}){
+            var bank=Engine.tasks(coding);
+            Set<String> categories=new HashSet<>(),topics=new HashSet<>();
+            String prev="",prevTopic="";
+            for(var q:bank){
+                if(!q.category().equals(prev))require(categories.add(q.category()),"split category "+q.id());
+                if(!q.topic().equals(prevTopic))require(topics.add(q.topic()),"split topic "+q.id());
+                prev=q.category();prevTopic=q.topic();
+            }
+        }
+        Path home=Files.createDirectory(temp.resolve("one"));
+        var task=Engine.tasks(true).get(0);
+        Path dir=Files.createDirectories(home.resolve("projects/P01"));
+        for(String f:List.of("Test.java","input.dat","output.dat","output.check"))
+            Files.copy(temp.resolve("P01").resolve(f),dir.resolve(f));
+        Path other=Files.writeString(Files.createDirectories(home.resolve("projects/P02")).resolve("Test.java"),"other");
+        var g=Engine.grade(task,dir);
+        Files.writeString(home.resolve("progress.properties"),"P01=10.00\nP01.stamp="+g.stamp()+"\nP02=7.00\nQ01=1\nQ02=2\n");
+        javax.swing.SwingUtilities.invokeAndWait(()->{
+            try{
+                Practice.look();
+                var p=new Practice(home);
+                p.topics.setSelectedItem("排序算法");
+                require(p.visible.size()==9&&p.visible.lastElement().id().equals("P13"),"sorting group");
+                p.filter.setSelectedIndex(3);
+                p.tab(1);
+                require(p.grades.containsKey("P01"),"report before reset");
+                Path backup=p.reset(p.current);
+                require(p.current.id().equals("P01") && p.page==0 && p.flag(p.current)==0 &&
+                        p.grades.isEmpty()&&!p.state.containsKey("P01.stamp"),"reset current program");
+                require(Files.readString(dir.resolve("Test.java")).equals(task.template())&&
+                        Files.isRegularFile(dir.resolve(".vscode/launch.json"))&&
+                        Files.notExists(dir.resolve("output.dat"))&&Files.notExists(dir.resolve("output.check"))&&
+                        Engine.grade(task,backup).total()==10,"backup and fresh project");
+                p.topics.setSelectedItem("模拟测试");
+                require(p.visible.size()==3,"sample filter");
+                p.topics.setSelectedItem("全部分类");
+                p.search.setText("dp");
+                require(p.visible.size()==8,"DP search");
+                p.topics.setSelectedItem("数据结构");p.mode(false);
+                require(p.visible.size()==24,"switch question type with category");
+                p.topics.setSelectedItem("全部分类");p.search.setText("Q01");
+                p.tab(1);p.reset(p.current);
+                require(p.retry.isVisible()&&p.page==0&&p.flag(p.current)==0,"clear choice");
+                p.pick=2;p.reset(p.current);
+                require(p.pick==-1,"pending choice");
+                var again=new Practice(home);
+                require(!again.state.containsKey("P01")&&!again.state.containsKey("Q01")&&
+                        "7.00".equals(again.state.getProperty("P02"))&&"2".equals(again.state.getProperty("Q02"))&&
+                        Files.readString(other).equals("other"),"single reset persists and preserves neighbors");
+            }catch(Exception e){throw new AssertionError(e);}
+        });
+        Files.createDirectory(home.resolve("blocked"));
+        Files.writeString(dir.resolve("Test.java"),"before failure");
+        try{
+            PracticeFiles.restoreOne(home,task,"blocked",new Properties());
+            throw new AssertionError("expected store failure");
+        }catch(java.io.IOException expected){}
+        require(Files.readString(dir.resolve("Test.java")).equals("before failure"),"rollback");
+        System.out.println("OK: grouped bank, search, single reset, backup, isolation, rollback, persistence");
+    }
+    static void oldPaperChecks(Path temp)throws Exception{
+        Path home=Files.createDirectory(temp.resolve("legacy"));
+        var session=ExamSession.begin(home);
+        var q=session.paper.get(0);
+        session.choose(q,2);
+        Path record=session.root.resolve(ExamSession.FILE);
+        var data=new Properties();
+        try(var in=Files.newInputStream(record)){data.load(in);}
+        data.setProperty("paper",data.getProperty("paper").replace(session.paper.get(10).id(),"P56"));
+        PracticeFiles.store(record,data);
+        var saved=Files.writeString(Files.createDirectory(session.root.resolve("projects/P56")).resolve("Test.java"),"old");
+        var resumed=ExamSession.history(home).get(0).replaceRetired();
+        require(!resumed.paper.contains(ExamSession.RETIRED)&&resumed.paper.stream().map(Engine.Task::id).distinct().count()==18&&
+                resumed.answer(resumed.paper.get(0))==2&&resumed.start==session.start&&
+                Files.readString(saved).equals("old")&&resumed.status(resumed.paper.get(10)).equals("未答"),"old exam resume");
+        data.setProperty("end",Long.toString(session.start+1000));data.setProperty("total","71.00");
+        PracticeFiles.store(record,data);
+        var old=ExamSession.history(home).get(0).replaceRetired();
+        require(old.paper.contains(ExamSession.RETIRED)&&old.total().equals("71.00"),"old report");
+        javax.swing.SwingUtilities.invokeAndWait(()->new ExamPanel(old).select(10));
+    }
+
     static void examChecks(Path temp)throws Exception{
         Path home=Files.createDirectory(temp.resolve("practice"));
         Path keep=Files.writeString(home.resolve("original.txt"),"keep");
@@ -71,6 +155,17 @@ public class Verify {
                 require(exam.status(q).equals("已运行"),"saved run");
             }
         }
+        var first=exam.paper.get(0);
+        var program=exam.paper.get(10);
+        exam.reset(first);
+        Path backup=exam.reset(program);
+        var savedExam=ExamSession.history(home).get(0);
+        require(savedExam.answer(savedExam.paper.get(0))==-1 &&
+                savedExam.status(savedExam.paper.get(10)).equals("未答") &&
+                Engine.grade(program,backup).total()==10 &&
+                savedExam.start==exam.start && Files.readString(saved).equals("practice work"),"exam single reset");
+        exam.choose(first,first.correct());
+        referenceRun(temp,exam,program);
         var resumed=ExamSession.history(home).get(0);
         require(!resumed.finished()&&resumed.start==exam.start&&resumed.paper.toString().equals(exam.paper.toString()),"resume");
         resumed.submit(exam.start+7262000);
@@ -83,6 +178,10 @@ public class Verify {
         try{
             frozen.choose(frozen.paper.get(0),1);
             throw new AssertionError("editing submitted exam");
+        }catch(IllegalStateException expected){}
+        try{
+            frozen.reset(frozen.paper.get(10));
+            throw new AssertionError("reset submitted exam");
         }catch(IllegalStateException expected){}
         var mixed=ExamSession.begin(home);
         var correct=mixed.paper.get(0);
@@ -146,6 +245,9 @@ public class Verify {
         for (var f: checks) count+=f.get();
         System.out.printf("OK: %d programs, %d test cases, %d choice items%n",programs.size(),count,choices.size());
         editorChecks(temp.toAbsolutePath());
+        require(!ids.contains("P56"),"removed task");
+        singleChecks(temp);
+        oldPaperChecks(temp);
         examChecks(temp);
         try (var files=Files.walk(temp)) {
             for (Path p:files.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);

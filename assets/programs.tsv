@@ -1,56 +1,55 @@
-P01	模拟测试	冒泡排序	模拟图 1、4 · HW1/Q1.java	按评分图保留 a.length 和内联交换。每轮从左向右比较相邻项，最大者移到未排序段末尾。最后一轮内层为空。时间 Θ(n²)，额外空间 Θ(1)。	sort	method
-P02	模拟测试	哨兵链表查找	模拟图 2、6 · HW8/Q1.java	从 nil.next 开始，同时检查哨兵和键。不能返回 null 或另造同值结点。时间 O(n)。	Search	body
-P03	模拟测试	递归求数组最小值	模拟图 3、5 · HW3/Recursion.java	评分图使用独立的 if 基例。先求前 n−1 项的最小值，再与 a[n−1] 比较。时间与递归栈空间均为 Θ(n)。	min	method
-P04	排序与堆	字符串选择排序	HW1/Q1.java	每轮记录最小字符串的下标 id，内层循环结束后仅交换一次。共 Θ(n²) 次比较。	SelectionSort	method
-P05	排序与堆	降序插入排序	HW2/InsertionSort.java	暂存 p[i]，将较小元素右移，最后填回空位。p[j] = p[--j] 利用 Java 先求左侧下标的规则。最好 Θ(n)，最坏 Θ(n²)。	insertionSort	method
-P06	排序与堆	降序归并排序	HW2/MergeSort.java	闭区间分治，优先取较大者。修正原作业中 Integer.MIN_VALUE 可能与实值相撞的问题，临时数组用 long，哨兵严格小于所有 int。Θ(n log n)。	mergeSort	method
-P07	排序与堆	快速排序与划分	HW4/QS.java	i 跟踪 ≤ v 区间的右端，扫描后主元归位到 i+1。两次递归都要排除主元。平均 Θ(n log n)，最坏 Θ(n²)。	partition,quickSort	method
-P08	排序与堆	最小堆下沉	HW5/Heapsort.java	始终让 j 指向当前结点和两个孩子中最小的一个。交换后沿 j 继续下沉。单次 O(log n)，整次自底向上建堆 Θ(n)。	heapify	method
-P09	排序与堆	最小堆排序	HW5/Heapsort.java	从 size/2 到 1 建堆。每轮将最小值放到末尾，再缩小堆并下沉，最终降序。Θ(n log n)。	buildMinheap,heapSort	method
-P10	排序与堆	数据流最小 k 项	HW5/Maintain.java	使用作业中自写的大根堆。插入后移除超额的最大值即可。每步 O(log(k+1))。	offer	method
-P11	排序与堆	计数排序	HW6/CountingSort.java	累计频数给出每个键的结束位置。逆序扫描并递减计数，使相同键保持原顺序。时间与空间均为 Θ(n+k)。	countingSort	method
-P12	排序与堆	十进制基数排序	HW6/RadixSort.java	作业原循环会多取一位。这里仅处理 d 位，避免十位数时 10¹⁰ 强转 int 失真。全零按一位处理。每一趟必须稳定。	radixSort	method
-P13	排序与堆	二进制基数排序	HW6/Radix2Sort.java	按第 k 位把元素依次放入两个表，先 0 后 1 合并。保留作业的 32 趟写法，未对负数的符号位做处理。	radix2Sort	method
-P14	递归与数组	递归阶乘	HW3/Recursion.java	以 0! = 1 终止。限制上界避免 int 溢出。	Fac	method
-P15	递归与数组	奇数位数字乘积	HW3/Recursion.java	作业截图给出整数，代码接收数组。这里先拆位，再按原方法处理每个 0 到 9 的数字。	productOdd	method
-P16	递归与数组	递归平均数	HW3/Recursion.java	先前 n−1 项均值乘 n−1 恢复总和，再加当前项并除以 n。	Mean	method
-P17	递归与数组	递归查找	HW3/Recursion.java	依次检查最后一项并向前递归，短路或运算在命中后停止递归。	findValue	method
-P18	递归与数组	递归判断回文	HW3/Recursion.java	初次 n 等于长度，比较 n−1 和 length−n，向中心递进。	isPalindrome	method
-P19	递归与数组	递归反转字符串	HW3/Recursion.java	取末字符拼在剩余前缀的逆序结果之前。不可变字符串逐层拼接总耗时 Θ(n²)。	Reverse	method
-P20	递归与数组	汉诺塔移动序列	HW3/Recursion.java	先将上面 n−1 片移到辅助柱，再移动最大盘，最后把辅助柱上的盘移到目标柱。共 2ⁿ−1 步。	HanoiTower	method
-P21	递归与数组	回文数	HW4/isPalindrome.cpp · Java 改写	由 C++ 改写。逐位取余并反转，使用 long 容纳逆序值，避免十位整数溢出。	isPalindrome	method
-P22	递归与数组	有序数组原地去重	HW4/removeDuplicates.cpp · Java 改写	沿用双指针交换写法。原 C++ 对空数组返回 1，补上空数组分支。j 始终指向已去重前缀的末项。	removeDuplicates	method
-P23	递归与数组	二分查找	课件 Ch10 · Binary Search	闭区间只剩一项时仍须检查。每次排除 mid 和一侧区间，时间 O(log n)。	binarySearch	method
-P24	栈、队列与链表	数组栈	HW7/Q1_Stack.java	top 从 −1 起，压入先自增，弹出先取值再自减。单次 O(1)。	push,pop,empty	method
-P25	栈、队列与链表	循环队列	HW7/Q2_Queue.java	head 指向队首，tail 指向下一个空位。留空一格后，tail 再前进一格等于 head 即满。单次 O(1)。	Enqueue,Dequeue	method
-P26	栈、队列与链表	哨兵链表插入与删除	HW8/Q1.java	插入时先保存并连接原首结点，最后再修改 nil.nxt。删除时让前驱和后继互指。两种操作均为 O(1)。	insert,delete	method
-P27	栈、队列与链表	链表递归查找	HW8/Q1.java	命中或到达哨兵就返回当前结点。其余情况通过 nxt 递归。与 P02 的迭代法对照。	searchHelper	method
-P28	栈、队列与链表	链式栈	HW8/Q2.java	头插头取实现后进先出。修正原空表弹出会返回哨兵键 0 的问题。	push,pop,empty	method
-P29	栈、队列与链表	链式队列	HW8/Q2.java	在 nil.pre 后插入，头部取出，保持先进先出。空表必须先判断，不能读出哨兵的 0。	Enqueue,Dequeue,empty	method
-P30	二叉树与 BST	重建二叉树	HW9/BinaryTree.java	前序首项给出根。在中序中定位根，左边长度也就是前序里左子树的长度。空串返回 null，字符串切片版本最坏 Θ(n²)。	buildTreeByInorderAndPreorder	method
-P31	二叉树与 BST	三种递归遍历	HW9/BinaryTree.java	访问根的位置相对左右递归分别在之前、中间和之后。每种 Θ(n) 时间，栈深取决于树高。	travelByPreorder,travelByInorder,travelByPostorder	method
-P32	二叉树与 BST	BST 插入	HW10/Q1.java	y 追踪上一个非空结点。沿搜索路径走到 null，接到 y 的一侧，空树则直接更新根。一次 O(h+1)。	Insert	method
-P33	二叉树与 BST	BST 迭代查找	HW10/Q1.java	键相等立即返回，较小走左，否则走右。一次只沿一条根到叶路径。	Search	method
-P34	二叉树与 BST	BST 后继	HW10/Q1.java	有右子树时取右子树最小值，否则上行到首次从左侧进入的祖先。	Successor	method
-P35	二叉树与 BST	BST 前驱	HW10/Q1.java	修正原作业中 Predecessor(x.left) 的错误。有左子树时应取左子树最大值，例如 15 的前驱是 13。没有左子树时向上寻找首次从右侧进入的祖先。	Predecessor	method
-P36	二叉树与 BST	线性时间判定 BST	HW10/Q1.java	原快速版只检查中序非降，不能排除左边的等值结点。改传左闭右开范围，long 上界可以容纳 Integer.MAX_VALUE。每个结点只访问一次。	isBST_Fast,checkHelper	method
-P37	图算法	广度优先搜索	HW11/Q1.java	队列按层出队。发现时置灰，第一次到达即取得最少边数。 初始化已修正为遍历全部键，覆盖无入边的顶点。	BFS	method
-P38	图算法	DFS 入栈时标记	HW11/Q1.java	沿用 HW11 入栈即置灰，最后压入的邻居最先弹出。截图伪代码在出栈时标记，与本题约定可能产生不同序列。 初始化已修正为遍历全部键，覆盖无入边的顶点。	DFS	method
-P39	图算法	递归深度优先搜索	HW11/Q1.java	先访问当前点，再逐个递归访问白色邻居。递归返回时置黑。 初始化已修正为遍历全部键，覆盖无入边的顶点。	recursionHelper	method
-P40	图算法	DFS 拓扑排序	HW12/TopoSort.java	仅递归白色邻居，退出时头插，得到完成时间逆序。题目保证无环，因此无需额外判环。	Dfs	method
-P41	图算法	Kruskal 最小生成树	HW12/MST.java	按权重升序选边，跨集合才接纳，并把合入集合的每个成员重新映射到新集合。显式集合合并不能套用高效并查集的复杂度。	Kruskal	method
-P42	图算法	Prim 最小生成树	HW13/MST.java	只比较连接边的权。仅当 v 尚在队列中才允许更新。 Java PriorityQueue 修改键时应先移除再加入，remove(Object) 是线性的。	Prim	method
-P43	图算法	Dijkstra 最短路径	HW13/ShortestPath.java	比较 u.key 加边权，遇到最小距离为无穷时退出。保留原方法名 Dijktra。 Java PriorityQueue 修改键时应先移除再加入，remove(Object) 是线性的。	Dijktra	method
-P44	动态规划与分治	不同路径	HW14/UniquePaths.java	将原 main 中的常量改为参数。首行首列只有一种走法，内部路径数等于上方与左方之和。Θ(nm)。	uniquePaths	method
-P45	动态规划与分治	地下城游戏	HW14/DungeonGame.java	从终点逆推，dp[i][j] 表示进入此格前至少需要的生命值。选择需求较小的下一格，扣掉本格增益并与 1 取大。时间和空间 Θ(nm)。	calculateMinimumHP	method
-P46	动态规划与分治	最大子数组 · 迭代	HW14/MaximumSubarrayByDP.java	以每个位置结尾的最优和等于当前前缀和减去此前的最小前缀和。必须先更新 minSum 再累加，避免把空段当作候选。Θ(n)。	MaximumSubarray	method
-P47	动态规划与分治	最大子数组 · 分治	HW14/MaximumSubarrayByRecurrsion.java	HW14 递归文件实际采用分治。最优非空段只会在左侧、右侧或跨中点三者之一。比较三者的和。Θ(n log n)。	MaximumSubarray	method
-P48	动态规划与分治	最大子数组 · 记忆化	HW14 截图 · 补充实现	补足作业截图中的自顶向下动态规划要求。与分治不同，这里缓存每个终点的最优和。每个状态只求一次，时间和空间均为 Θ(n)。	end,MaximumSubarray	method
-P49	动态规划与分治	钢条切割 · 迭代	HW14/RodCutingByDP.java	先考虑整段出售，再枚举第一段长度，以该段售价加剩余最优收益更新。按长度由小到大填表。时间 Θ(n²)，辅助空间 Θ(n)。	calcu	method
-P50	动态规划与分治	钢条切割 · 记忆化	HW14/RodCutingByMemorySearch.java	先考虑整段出售，再枚举第一段长度，以该段售价加剩余最优收益更新。首次求值后保存在 r[n−1]。时间 Θ(n²)，辅助空间 Θ(n)。	calcu	method
-P51	图算法	DFS 出栈时标记	HW11 截图 · 迭代伪代码	按作业图的伪代码在出栈时检查，栈内允许同一顶点有多个副本。末例 A→B,C,D 且 D→B，此版输出 A D B C，入栈即标记的 P38 则是 A D C B。	DFS	method
-P52	二叉树与 BST	BST 结点删除	课件 Ch12 · HW10/Q1.java	单侧为空时直接移接。两侧均在时，先摘下后继再接回两棵子树。后继恰为右孩子时不要把它挂到自己下面。	Delete	method
-P53	栈、队列与链表	用两个栈实现队列	课件 Ch10.1 · Stacks and queues	A 中新元素在上，倒入 B 后旧元素在上。B 非空时不能继续转移。每项至多转移一次，操作均摊 Θ(1)。	Enqueue,Dequeue	method
-P54	动态规划与分治	爬楼梯	课件 Ch15 · Climbing Stairs	按最后一步分两类，两类互斥且覆盖所有方案。处理好 n=0 时数组只有一个位置的情况。	climbStairs	method
-P55	动态规划与分治	最少硬币数	课件 Ch15 · The Min Num of Coins Required	枚举最后一枚硬币。正面额保证可达解至多用 n 枚，n+1 可安全标记不可达。面额 1、3、4 和金额 6 可检验错误的贪心写法。	minCoins	method
-P56	排序与堆	桶排序	课件 Ch8 · Bucket Sort	区间 [0,1) 使桶号在 0 到 n−1 之间。将元素按序插入对应桶再依次连接。均匀独立输入下期望 Θ(n)，全部落入同一桶时最坏 Θ(n²)。	bucketSort	method
+P01	排序算法 · 比较排序	冒泡排序	模拟图 1、4 · HW1/Q1.java	按评分图保留 a.length 和内联交换。每轮从左向右比较相邻项，最大者移到未排序段末尾。最后一轮内层为空。时间 Θ(n²)，额外空间 Θ(1)。	sort	method
+P04	排序算法 · 比较排序	字符串选择排序	HW1/Q1.java	每轮记录最小字符串的下标 id，内层循环结束后仅交换一次。共 Θ(n²) 次比较。	SelectionSort	method
+P05	排序算法 · 比较排序	降序插入排序	HW2/InsertionSort.java	暂存 p[i]，将较小元素右移，最后填回空位。p[j] = p[--j] 利用 Java 先求左侧下标的规则。最好 Θ(n)，最坏 Θ(n²)。	insertionSort	method
+P06	排序算法 · 比较排序	降序归并排序	HW2/MergeSort.java	闭区间分治，优先取较大者。修正原作业中 Integer.MIN_VALUE 可能与实值相撞的问题，临时数组用 long，哨兵严格小于所有 int。Θ(n log n)。	mergeSort	method
+P07	排序算法 · 比较排序	快速排序与划分	HW4/QS.java	i 跟踪 ≤ v 区间的右端，扫描后主元归位到 i+1。两次递归都要排除主元。平均 Θ(n log n)，最坏 Θ(n²)。	partition,quickSort	method
+P09	排序算法 · 比较排序	最小堆排序	HW5/Heapsort.java	从 size/2 到 1 建堆。每轮将最小值放到末尾，再缩小堆并下沉，最终降序。Θ(n log n)。	buildMinheap,heapSort	method
+P11	排序算法 · 计数与基数排序	计数排序	HW6/CountingSort.java	累计频数给出每个键的结束位置。逆序扫描并递减计数，使相同键保持原顺序。时间与空间均为 Θ(n+k)。	countingSort	method
+P12	排序算法 · 计数与基数排序	十进制基数排序	HW6/RadixSort.java	作业原循环会多取一位。这里仅处理 d 位，避免十位数时 10¹⁰ 强转 int 失真。全零按一位处理。每一趟必须稳定。	radixSort	method
+P13	排序算法 · 计数与基数排序	二进制基数排序	HW6/Radix2Sort.java	按第 k 位把元素依次放入两个表，先 0 后 1 合并。保留作业的 32 趟写法，未对负数的符号位做处理。	radix2Sort	method
+P02	数据结构 · 链表	哨兵链表查找	模拟图 2、6 · HW8/Q1.java	从 nil.next 开始，同时检查哨兵和键。不能返回 null 或另造同值结点。时间 O(n)。	Search	body
+P26	数据结构 · 链表	哨兵链表插入与删除	HW8/Q1.java	插入时先保存并连接原首结点，最后再修改 nil.nxt。删除时让前驱和后继互指。两种操作均为 O(1)。	insert,delete	method
+P27	数据结构 · 链表	链表递归查找	HW8/Q1.java	命中或到达哨兵就返回当前结点。其余情况通过 nxt 递归。与 P02 的迭代法对照。	searchHelper	method
+P24	数据结构 · 栈与队列	数组栈	HW7/Q1_Stack.java	top 从 −1 起，压入先自增，弹出先取值再自减。单次 O(1)。	push,pop,empty	method
+P28	数据结构 · 栈与队列	链式栈	HW8/Q2.java	头插头取实现后进先出。修正原空表弹出会返回哨兵键 0 的问题。	push,pop,empty	method
+P25	数据结构 · 栈与队列	循环队列	HW7/Q2_Queue.java	head 指向队首，tail 指向下一个空位。留空一格后，tail 再前进一格等于 head 即满。单次 O(1)。	Enqueue,Dequeue	method
+P29	数据结构 · 栈与队列	链式队列	HW8/Q2.java	在 nil.pre 后插入，头部取出，保持先进先出。空表必须先判断，不能读出哨兵的 0。	Enqueue,Dequeue,empty	method
+P53	数据结构 · 栈与队列	用两个栈实现队列	课件 Ch10.1 · Stacks and queues	A 中新元素在上，倒入 B 后旧元素在上。B 非空时不能继续转移。每项至多转移一次，操作均摊 Θ(1)。	Enqueue,Dequeue	method
+P08	数据结构 · 集合、堆与优先队列	最小堆下沉	HW5/Heapsort.java	始终让 j 指向当前结点和两个孩子中最小的一个。交换后沿 j 继续下沉。单次 O(log n)，整次自底向上建堆 Θ(n)。	heapify	method
+P10	数据结构 · 集合、堆与优先队列	数据流最小 k 项	HW5/Maintain.java	使用作业中自写的大根堆。插入后移除超额的最大值即可。每步 O(log(k+1))。	offer	method
+P30	数据结构 · 二叉树与遍历	重建二叉树	HW9/BinaryTree.java	前序首项给出根。在中序中定位根，左边长度也就是前序里左子树的长度。空串返回 null，字符串切片版本最坏 Θ(n²)。	buildTreeByInorderAndPreorder	method
+P31	数据结构 · 二叉树与遍历	三种递归遍历	HW9/BinaryTree.java	访问根的位置相对左右递归分别在之前、中间和之后。每种 Θ(n) 时间，栈深取决于树高。	travelByPreorder,travelByInorder,travelByPostorder	method
+P32	数据结构 · 二叉搜索树	BST 插入	HW10/Q1.java	y 追踪上一个非空结点。沿搜索路径走到 null，接到 y 的一侧，空树则直接更新根。一次 O(h+1)。	Insert	method
+P33	数据结构 · 二叉搜索树	BST 迭代查找	HW10/Q1.java	键相等立即返回，较小走左，否则走右。一次只沿一条根到叶路径。	Search	method
+P34	数据结构 · 二叉搜索树	BST 后继	HW10/Q1.java	有右子树时取右子树最小值，否则上行到首次从左侧进入的祖先。	Successor	method
+P35	数据结构 · 二叉搜索树	BST 前驱	HW10/Q1.java	修正原作业中 Predecessor(x.left) 的错误。有左子树时应取左子树最大值，例如 15 的前驱是 13。没有左子树时向上寻找首次从右侧进入的祖先。	Predecessor	method
+P52	数据结构 · 二叉搜索树	BST 结点删除	课件 Ch12 · HW10/Q1.java	单侧为空时直接移接。两侧均在时，先摘下后继再接回两棵子树。后继恰为右孩子时不要把它挂到自己下面。	Delete	method
+P36	数据结构 · 二叉搜索树	线性时间判定 BST	HW10/Q1.java	原快速版只检查中序非降，不能排除左边的等值结点。改传左闭右开范围，long 上界可以容纳 Integer.MAX_VALUE。每个结点只访问一次。	isBST_Fast,checkHelper	method
+P03	递归与分治 · 递归基础	递归求数组最小值	模拟图 3、5 · HW3/Recursion.java	评分图使用独立的 if 基例。先求前 n−1 项的最小值，再与 a[n−1] 比较。时间与递归栈空间均为 Θ(n)。	min	method
+P14	递归与分治 · 递归基础	递归阶乘	HW3/Recursion.java	以 0! = 1 终止。限制上界避免 int 溢出。	Fac	method
+P15	递归与分治 · 递归基础	奇数位数字乘积	HW3/Recursion.java	作业截图给出整数，代码接收数组。这里先拆位，再按原方法处理每个 0 到 9 的数字。	productOdd	method
+P16	递归与分治 · 递归基础	递归平均数	HW3/Recursion.java	先前 n−1 项均值乘 n−1 恢复总和，再加当前项并除以 n。	Mean	method
+P17	递归与分治 · 递归基础	递归查找	HW3/Recursion.java	依次检查最后一项并向前递归，短路或运算在命中后停止递归。	findValue	method
+P18	递归与分治 · 递归基础	递归判断回文	HW3/Recursion.java	初次 n 等于长度，比较 n−1 和 length−n，向中心递进。	isPalindrome	method
+P19	递归与分治 · 递归基础	递归反转字符串	HW3/Recursion.java	取末字符拼在剩余前缀的逆序结果之前。不可变字符串逐层拼接总耗时 Θ(n²)。	Reverse	method
+P20	递归与分治 · 递归基础	汉诺塔移动序列	HW3/Recursion.java	先将上面 n−1 片移到辅助柱，再移动最大盘，最后把辅助柱上的盘移到目标柱。共 2ⁿ−1 步。	HanoiTower	method
+P47	递归与分治 · 最大子数组	最大子数组 · 分治	HW14/MaximumSubarrayByRecurrsion.java	HW14 递归文件实际采用分治。最优非空段只会在左侧、右侧或跨中点三者之一。比较三者的和。Θ(n log n)。	MaximumSubarray	method
+P21	基础算法 · 数组、数值与查找	回文数	HW4/isPalindrome.cpp · Java 改写	由 C++ 改写。逐位取余并反转，使用 long 容纳逆序值，避免十位整数溢出。	isPalindrome	method
+P22	基础算法 · 数组、数值与查找	有序数组原地去重	HW4/removeDuplicates.cpp · Java 改写	沿用双指针交换写法。原 C++ 对空数组返回 1，补上空数组分支。j 始终指向已去重前缀的末项。	removeDuplicates	method
+P23	基础算法 · 数组、数值与查找	二分查找	课件 Ch10 · Binary Search	闭区间只剩一项时仍须检查。每次排除 mid 和一侧区间，时间 O(log n)。	binarySearch	method
+P54	动态规划（DP） · 基础与网格	爬楼梯	课件 Ch15 · Climbing Stairs	按最后一步分两类，两类互斥且覆盖所有方案。处理好 n=0 时数组只有一个位置的情况。	climbStairs	method
+P44	动态规划（DP） · 基础与网格	不同路径	HW14/UniquePaths.java	将原 main 中的常量改为参数。首行首列只有一种走法，内部路径数等于上方与左方之和。Θ(nm)。	uniquePaths	method
+P45	动态规划（DP） · 基础与网格	地下城游戏	HW14/DungeonGame.java	从终点逆推，dp[i][j] 表示进入此格前至少需要的生命值。选择需求较小的下一格，扣掉本格增益并与 1 取大。时间和空间 Θ(nm)。	calculateMinimumHP	method
+P46	动态规划（DP） · 最大子数组	最大子数组 · 迭代	HW14/MaximumSubarrayByDP.java	以每个位置结尾的最优和等于当前前缀和减去此前的最小前缀和。必须先更新 minSum 再累加，避免把空段当作候选。Θ(n)。	MaximumSubarray	method
+P48	动态规划（DP） · 最大子数组	最大子数组 · 记忆化	HW14 截图 · 补充实现	补足作业截图中的自顶向下动态规划要求。与分治不同，这里缓存每个终点的最优和。每个状态只求一次，时间和空间均为 Θ(n)。	end,MaximumSubarray	method
+P49	动态规划（DP） · 钢条与硬币	钢条切割 · 迭代	HW14/RodCutingByDP.java	先考虑整段出售，再枚举第一段长度，以该段售价加剩余最优收益更新。按长度由小到大填表。时间 Θ(n²)，辅助空间 Θ(n)。	calcu	method
+P50	动态规划（DP） · 钢条与硬币	钢条切割 · 记忆化	HW14/RodCutingByMemorySearch.java	先考虑整段出售，再枚举第一段长度，以该段售价加剩余最优收益更新。首次求值后保存在 r[n−1]。时间 Θ(n²)，辅助空间 Θ(n)。	calcu	method
+P55	动态规划（DP） · 钢条与硬币	最少硬币数	课件 Ch15 · The Min Num of Coins Required	枚举最后一枚硬币。正面额保证可达解至多用 n 枚，n+1 可安全标记不可达。面额 1、3、4 和金额 6 可检验错误的贪心写法。	minCoins	method
+P37	图论 · 存储与遍历	广度优先搜索	HW11/Q1.java	队列按层出队。发现时置灰，第一次到达即取得最少边数。 初始化已修正为遍历全部键，覆盖无入边的顶点。	BFS	method
+P38	图论 · 存储与遍历	DFS 入栈时标记	HW11/Q1.java	沿用 HW11 入栈即置灰，最后压入的邻居最先弹出。截图伪代码在出栈时标记，与本题约定可能产生不同序列。 初始化已修正为遍历全部键，覆盖无入边的顶点。	DFS	method
+P51	图论 · 存储与遍历	DFS 出栈时标记	HW11 截图 · 迭代伪代码	按作业图的伪代码在出栈时检查，栈内允许同一顶点有多个副本。末例 A→B,C,D 且 D→B，此版输出 A D B C，入栈即标记的 P38 则是 A D C B。	DFS	method
+P39	图论 · 存储与遍历	递归深度优先搜索	HW11/Q1.java	先访问当前点，再逐个递归访问白色邻居。递归返回时置黑。 初始化已修正为遍历全部键，覆盖无入边的顶点。	recursionHelper	method
+P40	图论 · 拓扑排序与连通性	DFS 拓扑排序	HW12/TopoSort.java	仅递归白色邻居，退出时头插，得到完成时间逆序。题目保证无环，因此无需额外判环。	Dfs	method
+P41	图论 · 最小生成树	Kruskal 最小生成树	HW12/MST.java	按权重升序选边，跨集合才接纳，并把合入集合的每个成员重新映射到新集合。显式集合合并不能套用高效并查集的复杂度。	Kruskal	method
+P42	图论 · 最小生成树	Prim 最小生成树	HW13/MST.java	只比较连接边的权。仅当 v 尚在队列中才允许更新。 Java PriorityQueue 修改键时应先移除再加入，remove(Object) 是线性的。	Prim	method
+P43	图论 · 最短路与旅行商	Dijkstra 最短路径	HW13/ShortestPath.java	比较 u.key 加边权，遇到最小距离为无穷时退出。保留原方法名 Dijktra。 Java PriorityQueue 修改键时应先移除再加入，remove(Object) 是线性的。	Dijktra	method

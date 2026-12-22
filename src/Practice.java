@@ -37,7 +37,7 @@ public class Practice extends Ui {
     final JTextField search=new JTextField();
     final JPanel main=box(new BorderLayout(),WHITE),pane=box(new BorderLayout(),WHITE),tabs=row(BAR),actions=row(WHITE),modebar=box(new GridLayout(1,2,1,0),LINE);
     final JLabel title=label("",18,true,INK),sub=label("",13,false,GRAY),progress=label("",13,false,GRAY),status=label("",13,false,GRAY);
-    final JButton retry=button("重练本题",this::retry,0);
+    final JButton retry=button("恢复本题",this::retry,0);
     final JButton prev=button("上一题",()->move(-1),0),next=button("下一题",()->move(1),0);
     Engine.Task current;
     boolean program=true,changing,loading;
@@ -59,14 +59,16 @@ public class Practice extends Ui {
         JPanel filters=box(new BorderLayout(5,0),PALE);filters.add(topics);filters.add(filter,BorderLayout.EAST);
         tools.add(filters,BorderLayout.NORTH);
         JPanel sr=box(new BorderLayout(6,0),PALE);sr.add(label("搜索",13,false,GRAY),BorderLayout.WEST);
-        search.setPreferredSize(new Dimension(140,29));search.setToolTipText("输入题号或标题，清空可显示全部");
+        search.setPreferredSize(new Dimension(140,29));search.setToolTipText("输入题号、标题或知识点，如 DP、链表、模拟测试");
         sr.add(search);tools.add(sr);
         JPanel navTop=box(new BorderLayout(),WHITE);
         navTop.add(head,BorderLayout.NORTH);navTop.add(modebar);navTop.add(tools,BorderLayout.SOUTH);
         side.add(navTop,BorderLayout.NORTH);
-        list.setFixedCellHeight(37);list.setFixedCellWidth(245);list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        list.setFixedCellHeight(-1);list.setFixedCellWidth(245);list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setCellRenderer((l,q,i,selected,focused)->{
             Color bg=selected?BAR:WHITE;
+            boolean heading=i==0||(i>0&&!q.topic().equals(l.getModel().getElementAt(i-1).topic()));
+            int offset=heading?29:0;
 
             int f=flag(q);String v=f==0?"":q.program()?state.getProperty(q.id(),""):f==1?"错":"对";
             JLabel r=new JLabel(){
@@ -74,7 +76,11 @@ public class Practice extends Ui {
                     Graphics2D g=(Graphics2D)raw.create();
                     g.setColor(bg);g.fillRect(0,0,getWidth(),getHeight());
                     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                    int y=getHeight()/2+5;
+                    if(heading){
+                        g.setColor(PALE);g.fillRect(0,0,getWidth(),offset);
+                        g.setColor(BLUE);g.setFont(font(13,true));g.drawString(q.topic(),10,20);
+                    }
+                    int y=offset+23;
                     g.setFont(font(13,true));g.setColor(selected?WHITE:GRAY);g.drawString(q.id(),12,y);
                     g.setColor(selected?WHITE:INK);g.setFont(font(14,false));
                     if(g.getFontMetrics().stringWidth(q.name())>getWidth()-99)g.setFont(font(13,false));
@@ -84,11 +90,12 @@ public class Practice extends Ui {
                     g.dispose();
                 }
             };
+            r.setPreferredSize(new Dimension(245,37+offset));
             r.getAccessibleContext().setAccessibleName(q.toString()+" "+v);
             r.setToolTipText(q.topic()+"  /  "+q.name());return r;
         });
         side.add(scroll(list));JPanel utility=box(new GridLayout(2,2,6,7),PALE);utility.setBorder(pad(10,10,10,10));
-        utility.add(button("模拟考试",this::exam,1));utility.add(button("恢复初始状态",this::restore,0));
+        utility.add(button("模拟考试",this::exam,1));utility.add(button("清空全部记录",this::restore,0));
         utility.add(button("使用说明",this::help,0));utility.add(button("随机一题",this::random,0));side.add(utility,BorderLayout.SOUTH);add(side,BorderLayout.WEST);
         JPanel heading=box(new BorderLayout(10,0),WHITE);heading.setBorder(pad(13,19,13,12));
         JPanel words=box(new GridLayout(2,1,0,2),WHITE);words.add(title);words.add(sub);heading.add(words);
@@ -122,15 +129,15 @@ public class Practice extends Ui {
         var input=new JTextField();
         var prompt=new Object[]{
             "恢复后将清空练习进度、所有作答、测试结果、重练备份和全部模拟考试记录。",
-            "projects、backups 和 exams 中的文件都会删除，随后会重建 56 个空白项目。",
+            "projects、backups 和 exams 中的文件都会删除，随后会重建 "+programs.size()+" 个空白项目。",
             "请先关闭相关 VS Code 窗口，将需要保留的文件复制到其他位置。",
             "此操作无法撤销。请输入“清空”后点击确定。",input};
-        if(JOptionPane.showConfirmDialog(this,prompt,"恢复初始状态",JOptionPane.OK_CANCEL_OPTION,
+        if(JOptionPane.showConfirmDialog(this,prompt,"清空全部练习和考试记录",JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.WARNING_MESSAGE)!=JOptionPane.OK_OPTION)return;
         if(!input.getText().strip().equals("清空")){alert("未输入“清空”，所有作答已保留。");return;}
         try {
             Path remaining=PracticeFiles.restore(home);
-            state.clear();grades.clear();message="";mode(true);
+            state.clear();grades.clear();message="";changing=true;topics.setSelectedIndex(0);mode(true);
             alert(remaining==null?"已恢复初始状态。":"已重建空白项目。以下旧文件未能完全清除，请检查文件占用。\n"+remaining);
         }catch(Exception ex){alert("恢复未完成，请检查文件占用和写入权限。\n"+ex.getMessage());}
     }
@@ -146,11 +153,14 @@ public class Practice extends Ui {
         list.repaint();
     }
     void mode(boolean coding){
+        String previous=(String)topics.getSelectedItem();
         changing=true;program=coding;modebar.removeAll();
         modebar.add(button("编程题  "+programs.size(),()->mode(true),program?1:0));
         modebar.add(button("单选题  "+choices.size(),()->mode(false),!program?1:0));
-        topics.removeAllItems();topics.addItem("全部章节");
-        (program?programs:choices).stream().map(Engine.Task::topic).distinct().forEach(topics::addItem);
+        topics.removeAllItems();topics.addItem("全部分类");
+        (program?programs:choices).stream().map(Engine.Task::category).distinct().forEach(topics::addItem);
+        if(program)topics.addItem("模拟测试");
+        if(previous!=null)topics.setSelectedItem(previous);
         filter.setSelectedIndex(0);search.setText("");
         String id=state.getProperty(program?"lastP":"lastQ","");
         current=(program?programs:choices).stream().filter(q->q.id().equals(id)).findFirst().orElse(null);
@@ -160,9 +170,13 @@ public class Practice extends Ui {
         if(changing)return;
         changing=true;visible.clear();String term=search.getText().strip().toLowerCase(Locale.ROOT);
         for(var q:(program?programs:choices)){
-            if(topics.getSelectedIndex()>0&&!q.topic().equals(topics.getSelectedItem()))continue;
+            if(topics.getSelectedIndex()>0){
+                Object group=topics.getSelectedItem();
+                if("模拟测试".equals(group)?!q.sample():!q.category().equals(group))continue;
+            }
             if(filter.getSelectedIndex()>0&&flag(q)!=filter.getSelectedIndex()-1)continue;
-            if(!q.toString().toLowerCase(Locale.ROOT).contains(term))continue;
+            String keywords=q+" "+q.topic()+(q.sample()?" 模拟测试":"");
+            if(!keywords.toLowerCase(Locale.ROOT).contains(term))continue;
             visible.addElement(q);
         }
         int i=Math.max(0,visible.indexOf(current));
@@ -188,7 +202,7 @@ public class Practice extends Ui {
     }
     void tab(int n){page=n;render();}
     void render(){
-        var q=current;retry.setVisible(program&&q!=null);retry.setEnabled(!loading);stats();tabs.removeAll();pane.removeAll();actions.removeAll();
+        var q=current;retry.setVisible(q!=null);retry.setEnabled(!loading&&q!=null);stats();tabs.removeAll();pane.removeAll();actions.removeAll();
         int i=list.getSelectedIndex();prev.setEnabled(i>0);next.setEnabled(i>=0&&i+1<visible.size());
         if(q==null){
             title.setText("没有符合条件的试题");sub.setText("请更换筛选条件或清空搜索内容");status.setText("");
@@ -210,7 +224,7 @@ public class Practice extends Ui {
             else if(page==2)cases(q);
             else solution(q);
         }else{
-            status.setText("选择一个选项后提交。左侧显示最近一次成绩，选择“待复习”可筛出错题。");
+            status.setText("选择后提交。点击“恢复本题”可清除本题作答。");
             quiz(q);
         }
         if(!message.isEmpty()){status.setText(message);message="";}
@@ -288,33 +302,35 @@ public class Practice extends Ui {
         d.setSize(760,570);d.setLocationRelativeTo(this);d.setVisible(true);
     }
 
+    static boolean confirmOne(Component parent,Engine.Task q,int examNumber){
+        String scope=examNumber>0?"模拟考试第 "+examNumber+" 题":"日常练习";
+        String detail=q.program()?
+            "请先保存并关闭本题的 VS Code 窗口。\n将备份本题已保存的项目，恢复空白代码和测试数据，清除本题运行结果。":
+            "将清除本题已选的答案，恢复为未作答。";
+        String note=examNumber>0?"其他题和日常练习不受影响，考试继续计时。":"仅清除本题成绩，其他题和模拟考试记录不受影响。";
+        String[] options={"恢复本题","取消"};
+        return JOptionPane.showOptionDialog(parent,scope+"    "+q.id()+"  "+q.name()+"\n\n"+detail+"\n"+note,
+            "恢复本题初始状态",JOptionPane.DEFAULT_OPTION,JOptionPane.QUESTION_MESSAGE,null,options,options[1])==0;
+    }
     void retry(){
         var q=current;
-        if(q==null||!q.program()||loading)return;
-        int confirm=JOptionPane.showConfirmDialog(this,
-            "请先在 VS Code 中保存本题并关闭相应编辑窗口。\n"+
-            "继续后将备份本题已保存的源码、数据和结果，恢复空白项目，并清除本题成绩。\n"+
-            "备份保存在 backups 文件夹，未保存的编辑不会备份。","重练 "+q.id(),
-            JOptionPane.OK_CANCEL_OPTION,JOptionPane.QUESTION_MESSAGE);
-        if(confirm!=JOptionPane.OK_OPTION)return;
+        if(q==null||loading||!confirmOne(this,q,0))return;
         try{
-            Path dest=home.resolve("backups").resolve(q.id()+"-"+System.currentTimeMillis());
-            reset(q,dest);
-            alert("已恢复 "+q.id()+"，原作答备份在\n"+dest);
-        }catch(Exception x){alert("重练未完成，请检查文件占用和写入权限。\n"+x.getMessage());}
+            Path backup=reset(q);
+            if(backup!=null)alert("已恢复 "+q.id()+"，原项目备份在\n"+backup);
+        }catch(Exception x){alert("本题恢复未完成，请检查文件占用和写入权限。\n"+x.getMessage());}
     }
-    void reset(Engine.Task q,Path dest)throws Exception {
-        Path d=dir(q);Files.createDirectories(d);Files.createDirectories(dest);
-        for(String f:List.of("Test.java","input.dat","output.dat","output.check")){
-            Path original=d.resolve(f);
-            if(Files.isSymbolicLink(original))throw new IOException("不能重置符号链接");
-            if(Files.isRegularFile(original))Files.copy(original,dest.resolve(f+".txt"));
-        }
-        Files.deleteIfExists(d.resolve("output.check"));
-        Files.deleteIfExists(d.resolve("output.dat"));
-        Files.writeString(d.resolve("Test.java"),q.template());
-        Files.writeString(d.resolve("input.dat"),q.get("input.dat"));
-        grades.remove(q.id());state.remove(q.id());state.remove(q.id()+".stamp");save();tab(0);
+    Path reset(Engine.Task q)throws IOException {
+        if(q!=current||loading)throw new IllegalStateException("请在当前题目评分完成后操作。");
+        Properties next=(Properties)state.clone();
+        Path backup=PracticeFiles.restoreOne(home,q,"progress.properties",next);
+        state.clear();state.putAll(next);grades.remove(q.id());
+        pick=-1;page=0;
+        message=q.id()+" 已恢复初始状态。";
+        // Keep the same question selected when it leaves the review/completed filter.
+        if(filter.getSelectedIndex()>1)filter.setSelectedIndex(0);
+        else render();
+        return backup;
     }
     void grade(){
         if(loading||current==null||!program)return;
@@ -407,7 +423,7 @@ public class Practice extends Ui {
         var g=active(q);
         String s=reference(q);
         if(g!=null)s+="\n\n======================================\n\n【考生代码】\n\n"+g.snippet()+"\n\n代码相似度    "+num(g.sim())+"%       总分    "+num(g.total())+" / 10";
-        pane.add(info(q.id().compareTo("P03")<=0?"模拟评分图片中的参考写法    /    测试点为本地编制":"课程练习参考写法    /    依据作业或课件整理，正式考试参考代码未知"),BorderLayout.NORTH);
+        pane.add(info(q.sample()?"模拟评分图片中的参考写法    /    测试点为本地编制":"课程练习参考写法    /    依据作业或课件整理，正式考试参考代码未知"),BorderLayout.NORTH);
         pane.add(scroll(text(s,16,true,true)));
     }
     void quiz(Engine.Task q){
@@ -424,7 +440,6 @@ public class Practice extends Ui {
             state.setProperty(q.id(),""+pick);save();render();
         },1);
         if(ans<0)actions.add(submit);
-        else actions.add(button("重新作答",()->{state.remove(q.id());pick=-1;save();render();},0));
         pane.add(question(q,ans,pick,k->{if(ans<0)pick=k;else render();}));
     }
     static JScrollPane question(Engine.Task q,int ans,int pick,java.util.function.IntConsumer choose){
@@ -450,7 +465,7 @@ public class Practice extends Ui {
             b.addActionListener(e->choose.accept(k));
             block.add(b,withRow(con,2+j));
         }
-        if(ans>=0)block.add(label(ans==q.correct()?"回答正确    1 / 1 分":"回答错误    0 / 1 分。可重新作答，或打开参考答案与解析。",16,true,ans==q.correct()?OK:BAD),withRow(con,6));
+        if(ans>=0)block.add(label(ans==q.correct()?"回答正确    1 / 1 分":"回答错误    0 / 1 分。可点“恢复本题”重答，或查看解析。",16,true,ans==q.correct()?OK:BAD),withRow(con,6));
         pageBox.add(block,BorderLayout.NORTH);return scroll(pageBox);
     }
     static GridBagConstraints withRow(GridBagConstraints c,int i){c.gridy=i;return c;}

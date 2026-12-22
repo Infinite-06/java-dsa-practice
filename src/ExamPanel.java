@@ -39,6 +39,13 @@ final class ExamPanel extends Ui {
         if(result<0||result==options.size()-1)return;
         ExamSession session=result==1?(ExamSession)reports.getSelectedItem():
             active!=null?active:ExamSession.begin(parent.home);
+        if(!session.finished()&&session.paper.contains(ExamSession.RETIRED)){
+            int number=session.paper.indexOf(ExamSession.RETIRED)+1;
+            if(JOptionPane.showConfirmDialog(parent,"旧试卷第 "+number+" 题已移出题库。继续考试会随机替换这一题。\n"+
+                    "原项目保留在考试目录中，其他作答和计时不变。","继续旧试卷",JOptionPane.OK_CANCEL_OPTION)
+                    !=JOptionPane.OK_OPTION)return;
+            session=session.replaceRetired();
+        }
         Window owner=SwingUtilities.getWindowAncestor(parent);
         JDialog dialog=new JDialog(owner,"模拟考试    |    数据结构与算法    ·    "+session.date(),
                 Dialog.ModalityType.APPLICATION_MODAL);
@@ -156,6 +163,18 @@ final class ExamPanel extends Ui {
         index=i;tab=0;styleNav();render();
         if(i>=0)numbers[i].scrollRectToVisible(new Rectangle(numbers[i].getSize()));
     }
+    void resetCurrent(){
+        if(grading||exam.finished()||index<0)return;
+        var q=exam.paper.get(index);
+        if(!Practice.confirmOne(this,q,index+1))return;
+        try{
+            var backup=exam.reset(q);
+            scan();select(index);
+            if(backup!=null)JOptionPane.showMessageDialog(this,"已恢复本题，原项目备份在\n"+backup);
+        }catch(IOException ex){
+            JOptionPane.showMessageDialog(this,"本题恢复未完成，请检查文件占用和写入权限。\n"+ex.getMessage());
+        }
+    }
     void submit(){
         if(grading||exam.finished())return;
         scan();
@@ -229,6 +248,12 @@ final class ExamPanel extends Ui {
         words.add(label(q.topic()+"    /    "+(q.program()?"编程题    10 分":"单项选择题    2 分")+
                 (done?"     本题得分    "+exam.score(q):""),13,false,GRAY));
         head.add(words);
+        if(q==ExamSession.RETIRED){
+            main.add(head,BorderLayout.NORTH);
+            main.add(scroll(text("这道题已从题库移除。以下为交卷时保存的评分报告。\n\n"+exam.report(q),16,true,true)));
+            main.add(Practice.info("历史分数保持不变。请通过左侧题号切换题目。"),BorderLayout.SOUTH);
+            return;
+        }
         if(q.program()&&!done){
             var actions=row(WHITE);
             actions.add(button("本题目录",()->{
@@ -275,6 +300,7 @@ final class ExamPanel extends Ui {
         JPanel bottom=box(new BorderLayout(),PALE);bottom.setBorder(pad(8,16,8,7));
         bottom.add(label(hint,13,false,GRAY));
         var turn=row(PALE);
+        if(!done)turn.add(button("恢复本题",this::resetCurrent,0));
         var prev=button("上一题",()->select(index-1),0);prev.setEnabled(index>0);turn.add(prev);
         var next=button("下一题",()->select(index+1),0);next.setEnabled(index+1<numbers.length);turn.add(next);
         bottom.add(turn,BorderLayout.EAST);main.add(bottom,BorderLayout.SOUTH);

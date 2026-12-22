@@ -18,6 +18,11 @@ final class Engine {
     record Task(String[] data) {
         String id(){return data[0];}
         String topic(){return data[1];}
+        String category(){
+            int i=topic().indexOf(" · ");
+            return i<0?topic():topic().substring(0,i);
+        }
+        boolean sample(){return id().equals("P01")||id().equals("P02")||id().equals("P03");}
         String name(){return data[2];}
         boolean program(){return id().startsWith("P");}
         int correct(){return Integer.parseInt(data[8]);}
