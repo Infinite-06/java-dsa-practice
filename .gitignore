@@ -6,6 +6,7 @@
 /.restore-*/
 .practice.lock
 progress.properties
+editor.properties
 progress.tmp
 output.dat
 output.check

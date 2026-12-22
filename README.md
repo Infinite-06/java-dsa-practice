@@ -2,7 +2,7 @@
 
 Windows 上的离线 Java 数据结构与算法练习软件。内置编辑器、编译器、逐题评分和计时模拟考试。作答和成绩保存在本机。
 
-**[下载 ALG 1.5.0 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.5.0/ALG-Setup-1.5.0-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
+**[下载 ALG 1.5.1 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.5.1/ALG-Setup-1.5.1-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
 
 ## 第一次使用
 
@@ -25,10 +25,12 @@ Windows 上的离线 Java 数据结构与算法练习软件。内置编辑器、
 | 撤销、重做 | Ctrl+Z、Ctrl+Y 或 Ctrl+Shift+Z |
 | 调出候选、查看签名 | Ctrl+Space 或 Alt+/、Ctrl+Shift+Space |
 | 选取、接受、取消提示 | ↑ 或 ↓、Tab 或 Enter、Esc |
-| 缩进、减少缩进、按代码块重新缩进 | Tab、Shift+Tab、Shift+Alt+F |
+| 缩进、减少缩进、格式化整个作答区 | Tab、Shift+Tab、Shift+Alt+F |
 | 行注释、移动行、复制行 | Ctrl+/、Alt+↑ 或 ↓、Shift+Alt+↑ 或 ↓ |
 | 查找、替换、跳转行号 | Ctrl+F、Ctrl+H、Ctrl+G |
 | 定位下一处错误、保存、保存并运行 | F8、Ctrl+S、F5 |
+
+在「快捷键」页勾选 **Ctrl+S 保存时格式化整个作答区**，按 Ctrl+S、按 F5 或返回时选择保存，都会自动整理缩进、空格和换行。默认关闭，设置保存在本机的 `editor.properties` 中，练习和考试共用。格式化只作用于当前题的可编辑部分，可按 Ctrl+Z 撤销。含文本块、Unicode 转义或超过 60000 个字符的作答会原样保留。
 
 分析范围为当前题目的 Java 文件。代码尚未写完整时，提示可能暂时缺失或出现错误标记。Ctrl+D 依次选中匹配项，编辑器不提供多光标、跨项目重构或断点调试。
 
@@ -106,13 +108,21 @@ P42 最大子数组、P43 钢条切割、P46 深度优先搜索均可在题内�
 
 两种构建均输出到独立的 `build` 子目录，不读取已安装软件中的个人进度。
 
+如需复现编辑器压力测试，在仓库根目录执行以下命令。测试使用固定随机种子、独立剪贴板和内存画布，逐步核对撤销、重做后的文本及排版范围。连续 15 秒没有进展时，测试进程会打印界面线程栈并退出。
+
+```powershell
+New-Item -ItemType Directory -Force build/stress
+javac --release 17 -encoding UTF-8 -d build/stress src/*.java tools/EditorStress.java
+java '-Djava.awt.headless=true' -Xmx256m -cp 'build/stress;.' EditorStress 1080
+```
+
 | 路径 | 用途 |
 | --- | --- |
 | [src/Practice.java](src/Practice.java) | Swing 桌面界面、练习进度、编辑器联动 |
 | [src/ExamPanel.java](src/ExamPanel.java) 和 [src/ExamSession.java](src/ExamSession.java) | 考试窗口、抽题、计时、交卷和历史成绩 |
 | [src/PracticeFiles.java](src/PracticeFiles.java) | 项目初始化、存档与恢复 |
 | [src/AnswerEditor.java](src/AnswerEditor.java) 和 [src/JavaPad.java](src/JavaPad.java) | 作答、编译运行与编辑操作 |
-| [src/JavaAssist.java](src/JavaAssist.java) 和 [src/PadSearch.java](src/PadSearch.java) | 类型提示、编译诊断与查找替换 |
+| [src/JavaAssist.java](src/JavaAssist.java)、[src/PadSearch.java](src/PadSearch.java)、[src/JavaFormat.java](src/JavaFormat.java) | 类型提示、编译诊断、查找替换与格式化 |
 | [packaging/setup.nsi](packaging/setup.nsi) | 安装、快捷方式和卸载 |
 | [src/Engine.java](src/Engine.java) | 结果校验与结构相似度评分 |
 | [assets](assets) | 题目、代码模板、测试输入、标准结果和独立参考答案 |

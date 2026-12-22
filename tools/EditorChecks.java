@@ -49,7 +49,64 @@ final class EditorChecks {
         check(a.analyze("void test(){ int n = 2; }",0,false).problems().isEmpty(),"ignore missing tasks outside answer");
         System.out.println("OK: 54 prompts, scope, custom and inherited members, static and private filtering, generic chains, overloads, errors");
     }
+    private static void key(JavaPad pad,String key){
+        Object action=pad.getInputMap().get(KeyStroke.getKeyStroke(key));
+        pad.getActionMap().get(action).actionPerformed(null);
+    }
+    private static void checkLayout(JavaPad pad){
+        pad.colorize();
+        var root=pad.getDocument().getDefaultRootElement();
+        int offset=0;
+        for(int i=0;i<root.getElementCount();i++){
+            var line=root.getElement(i);
+            for(int j=0;j<line.getElementCount();j++){
+                var leaf=line.getElement(j);
+                check(leaf.getStartOffset()==offset&&leaf.getEndOffset()>offset,"invalid text range");
+                offset=leaf.getEndOffset();
+            }
+        }
+        check(offset==pad.getDocument().getLength()+1,"invalid document end");
+        pad.getPreferredSize();
+    }
+    private static void repaintAfterUndo(){
+        var pad=new JavaPad(task("P03"),"void f(){\n    \n}",17);
+        try{
+            pad.setSize(700,480);
+            pad.setCaretPosition(pad.getText().indexOf("    ")+4);
+            String keys="int key = p[i];\nint j = i - 1;\nwhile (j >= 0 && p[j] < key) {";
+            var steps=new ArrayList<String>();
+            steps.add(pad.getText());
+            for(char c:keys.toCharArray()){
+                if(c=='\n')pad.newline();else pad.type(c);
+                if(steps.size()%5==0)checkLayout(pad);
+                if(!pad.getText().equals(steps.get(steps.size()-1)))steps.add(pad.getText());
+            }
+            for(int i=steps.size()-2;i>=0;i--){
+                key(pad,"control Z");checkLayout(pad);
+                check(pad.getText().equals(steps.get(i)),"undo "+i);
+            }
+            for(int i=1;i<steps.size();i++){
+                key(pad,"control Y");checkLayout(pad);
+                check(pad.getText().equals(steps.get(i)),"redo "+i);
+            }
+            String raw="void f(){for(int i=0;i<a.length;i++){a[i]=-1;}}";
+            pad.setText(raw);pad.setCaretPosition(raw.indexOf("length"));
+            pad.reindent();
+            check(pad.getText().equals("void f() {\n    for (int i = 0; i < a.length; i++) {\n        a[i] = -1;\n    }\n}"),"format code");
+            check(pad.getCaretPosition()==pad.getText().indexOf("length"),"format caret");
+            checkLayout(pad);key(pad,"control Z");checkLayout(pad);
+            check(pad.getText().equals(raw),"undo format");
+            String sample="String s=\"{a=1;}\"; // keep   comment\nchar c=';';";
+            check(JavaFormat.format(sample).equals("String s = \"{a=1;}\"; // keep   comment\nchar c = ';';"),"format literals");
+            for(var q:Engine.tasks(true)){
+                String formatted=JavaFormat.format(q.answer());
+                check(formatted.equals(JavaFormat.format(formatted)),"format twice "+q.code());
+            }
+        }finally{pad.dispose();}
+        System.out.println("OK: styled undo, redo, layout, formatting, cursor and all task variants");
+    }
     private static void keys(){
+        repaintAfterUndo();
         var editor=new JavaPad(task("P01"),"",20);
         try{
             var cb=new Clipboard("private test");
@@ -70,7 +127,7 @@ final class EditorChecks {
             check(editor.getText().equals("// one\n// one"),"bulk editing");
             editor.block(0);check(editor.getText().equals("one\none"),"uncomment");
             editor.setText("void f(){\nString s=\"}\";\n}");
-            editor.reindent();check(editor.getText().equals("void f(){\n    String s=\"}\";\n}"),"reindent");
+            editor.reindent();check(editor.getText().equals("void f() {\n    String s = \"}\";\n}"),"reindent");
             editor.setText("fori");editor.setCaretPosition(4);
             var ranked=JavaAssist.rank(new JavaAssist(task("P01")).quick("fori",4),"fori");
             editor.apply(ranked.get(0));editor.type('5');editor.tab(false);

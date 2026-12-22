@@ -20,6 +20,7 @@ final class AnswerEditor extends Ui {
     private final JButton save=button("保存  Ctrl+S",this::save,0);
     private final JButton run=button("保存并运行  F5",this::run,1);
     private final JButton back;
+    private final JCheckBox formatSave=new JCheckBox("Ctrl+S 保存时格式化整个作答区");
     private final RunJob job=new RunJob();
     private String disk;
     private int start,end,firstLine;
@@ -92,7 +93,36 @@ final class AnswerEditor extends Ui {
         notes.addTab("题目要求",scroll(text(prompt,15,true,true)));
         notes.addTab("完整框架",Practice.templateView(q));
         notes.addTab("测试用例",scroll(text(Practice.caseText(q,null),15,true,true)));
-        notes.addTab("快捷键",scroll(text(Engine.resource("shortcuts.txt"),15,false,true)));
+        var shortcuts=box(new BorderLayout(),WHITE);
+        var settings=box(new BorderLayout(0,4),PALE);
+        settings.setBorder(pad(9,10,9,8));
+        formatSave.setFont(font(14,true));formatSave.setForeground(BLUE);formatSave.setOpaque(false);
+        formatSave.setToolTipText("仅整理当前题的可编辑代码，练习和考试共用此设置。");
+        Path base=dir.getParent().getParent();
+        Path prefs=(exam?base.getParent().getParent():base).resolve("editor.properties");
+        Properties config=new Properties();
+        if(Files.isRegularFile(prefs)){
+            try(var in=Files.newInputStream(prefs)){config.load(in);}
+            catch(IOException|IllegalArgumentException ignored){config.clear();}
+        }
+        formatSave.setSelected(Boolean.parseBoolean(config.getProperty("formatOnSave","false")));
+        formatSave.addActionListener(e->{
+            boolean on=formatSave.isSelected();
+            config.setProperty("formatOnSave",Boolean.toString(on));
+            try{
+                PracticeFiles.store(prefs,config);
+                status.setText("保存时自动格式化已"+(on?"开启":"关闭")+"    ·    练习与考试共用");
+            }catch(IOException ex){
+                formatSave.setSelected(!on);
+                status.setText("无法保存设置，已恢复原选项。");
+            }
+            code.requestFocusInWindow();
+        });
+        settings.add(formatSave);
+        settings.add(label("整理缩进、空格和换行，保留题目框架。",12,false,GRAY),BorderLayout.SOUTH);
+        shortcuts.add(settings,BorderLayout.NORTH);
+        shortcuts.add(scroll(text(Engine.resource("shortcuts.txt"),15,false,true)));
+        notes.addTab("快捷键",shortcuts);
         var vertical=new JSplitPane(JSplitPane.VERTICAL_SPLIT,workspace,scroll(console));
         workspace.setMinimumSize(new Dimension(280,155));
         vertical.setResizeWeight(.73);vertical.setBorder(null);
@@ -136,6 +166,7 @@ final class AnswerEditor extends Ui {
         try{
             Path src=dir.resolve("Test.java");
             if(!Files.readString(src).equals(disk))throw new IOException("文件已在其他编辑器中更改。请复制当前作答后重新打开，避免覆盖。");
+            if(formatSave.isSelected())code.reindent();
             if(dirty){
                 String s=code.getText();
                 String insert="\n"+(s.isBlank()?"    // TODO":s)+"\n    ";

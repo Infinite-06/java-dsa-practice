@@ -18,7 +18,7 @@ final class JavaPad extends JTextPane {
     private static final String OPEN="({[\"'", CLOSE=")}]\"'";
     private final JavaAssist assist;
     private final UndoManager history=new UndoManager();
-    private CompoundEdit group;
+    private boolean replaying;
     private final int firstLine;
     private final Timer colorTimer,completionTimer,problemTimer;
     private final ExecutorService compiler=Executors.newSingleThreadExecutor(r->{
@@ -42,7 +42,7 @@ final class JavaPad extends JTextPane {
     private String cached;
     private List<JavaAssist.Item> members=List.of();
     private static final Pattern TOKEN=Pattern.compile(
-        "//[^\\n]*|/\\*(?s:.*?)(?:\\*/|\\z)|\"(?:\\\\.|[^\"\\\\\\n])*(?:\"|(?=\\n|\\z))|'(?:\\\\.|[^'\\\\\\n])*(?:'|(?=\\n|\\z))|"+
+        "//[^\\n]*|/\\*(?s:.*?)(?:\\*/|\\z)|\"(?:\\\\.|[^\"\\\\\\n])*+(?:\"|(?=\\n|\\z))|'(?:\\\\.|[^'\\\\\\n])*+(?:'|(?=\\n|\\z))|"+
         "\\b(?:0[xX][\\da-fA-F_]+|\\d[\\d_]*(?:\\.\\d+)?)[fFdDlL]?|\\p{javaJavaIdentifierStart}\\p{javaJavaIdentifierPart}*");
     private static final Color ACTIVE=Ui.c(0xEDF5FF);
     private static final Map<Integer,AttributeSet> STYLES=new HashMap<>();
@@ -57,10 +57,10 @@ final class JavaPad extends JTextPane {
         completionTimer=once(105,()->suggest(false));
         problemTimer=once(750,this::diagnose);
         configurePopup();
-        getDocument().addUndoableEditListener(e->{
-            if(e.getEdit() instanceof DocumentEvent d&&d.getType()==DocumentEvent.EventType.CHANGE)return;
-            if(group==null)history.addEdit(e.getEdit());else group.addEdit(e.getEdit());
-        });
+        // Swing's styled edits keep references to leaf elements. Recoloring splits these
+        // elements, so replaying an old element edit can corrupt the paragraph layout.
+        // Keep only the text delta, and always let the live document rebuild its views.
+        ((AbstractDocument)getDocument()).setDocumentFilter(new TextChanges());
         getDocument().addDocumentListener(new DocumentListener(){
             public void insertUpdate(DocumentEvent e){changed();}
             public void removeUpdate(DocumentEvent e){changed();}
@@ -202,13 +202,39 @@ final class JavaPad extends JTextPane {
         if(redo&&history.canRedo())history.redo();
         else if(!redo&&history.canUndo())history.undo();
     }
+    private final class TextChanges extends DocumentFilter {
+        @Override public void insertString(FilterBypass fb,int at,String value,AttributeSet attrs)throws BadLocationException{
+            replace(fb,at,0,value,attrs);
+        }
+        @Override public void remove(FilterBypass fb,int at,int length)throws BadLocationException{
+            replace(fb,at,length,"",null);
+        }
+        @Override public void replace(FilterBypass fb,int at,int length,String value,AttributeSet attrs)throws BadLocationException{
+            String before=fb.getDocument().getText(at,length);
+            String after=value==null?"":value;
+            int anchor=getCaret().getMark(),dot=getCaret().getDot();
+            fb.replace(at,length,after,attrs);
+            if(replaying||before.equals(after))return;
+            history.addEdit(new AbstractUndoableEdit(){
+                @Override public void undo(){
+                    super.undo();restore(at,after.length(),before,anchor,dot);
+                }
+                @Override public void redo(){
+                    super.redo();restore(at,before.length(),after,at+after.length(),at+after.length());
+                }
+            });
+        }
+    }
+    private void restore(int at,int length,String value,int anchor,int dot){
+        replaying=true;
+        try{edit(at,at+length,value,anchor,dot);}
+        finally{replaying=false;}
+    }
     private void edit(int a,int b,String value,int anchor,int dot){
-        group=new CompoundEdit();
         try{
             ((AbstractDocument)getDocument()).replace(a,b-a,value,null);
             setCaretPosition(anchor);moveCaretPosition(dot);
         }catch(BadLocationException ex){throw new IllegalArgumentException(ex);}
-        finally{group.end();history.addEdit(group);group=null;}
     }
     private void replace(int a,int b,String text,int caret){edit(a,b,text,caret,caret);}
     private void insert(String s){
@@ -333,29 +359,14 @@ final class JavaPad extends JTextPane {
         if(value!=null)try{jump(Integer.parseInt(value.strip()));}catch(NumberFormatException ignored){}
     }
     void reindent(){
-        String s=getText();
-        if(s.contains("\"\"\""))return; // Leading spaces in a Java text block affect the value.
-        String[] rows=s.split("\\n",-1),clean=masked(s).split("\\n",-1);
-        int level=0,continuation=0;
-        int pos=getCaretPosition(),line=lineAt(pos),col=pos-offset(line);
-        int dest=0;
-        for(int i=0;i<rows.length;i++){
-            String code=clean[i].strip();
-            int before=level;
-            int align=code.startsWith("}")?Math.max(0,level-1):level+continuation;
-            int oldPad=indent(rows[i]).length();
-            if(!rows[i].isBlank())rows[i]=STEP.repeat(Math.min(align,80))+rows[i].strip();
-            else rows[i]="";
-            if(i<line)dest+=rows[i].length()+1;
-            if(i==line)dest+=Math.min(rows[i].length(),indent(rows[i]).length()+Math.max(0,col-oldPad));
-            for(char c:code.toCharArray()){
-                if(c=='{')++level;
-                if(c=='}')level=Math.max(0,level-1);
-            }
-            if(!code.isEmpty())continuation=level==before&&code.matches("(?:if|while|for|else if)\\s*\\(.*\\)|else|do")?1:0;
+        hideHints();
+        String s=getText(),next=JavaFormat.format(s);
+        if(!s.equals(next)){
+            snippetStop=null;
+            int mark=JavaFormat.map(s,next,getCaret().getMark());
+            int dot=JavaFormat.map(s,next,getCaretPosition());
+            edit(0,s.length(),next,mark,dot);
         }
-        String result=String.join("\n",rows);
-        if(!result.equals(s))replace(0,s.length(),result,dest);
     }
     private void moveLine(int direction,boolean copy){
         int first=lineAt(getSelectionStart()),last=lastLine();
@@ -588,7 +599,7 @@ final class JavaPad extends JTextPane {
             var a=new SimpleAttributeSet();StyleConstants.setForeground(a,Ui.c(k));return a;
         });
     }
-    private void colorize(){
+    void colorize(){
         String s=getText();StyledDocument doc=getStyledDocument();
         doc.setCharacterAttributes(0,s.length(),style(0x1D3551),true);
         if(s.length()>60000)return;
