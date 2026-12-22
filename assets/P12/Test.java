@@ -5,12 +5,18 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P12    十进制基数排序
 --------------------------------------------------------------
-Use stable counting sort from the least significant decimal digit.
+Implement decimal LSD radix sort and stable counting sort by digit.
 void radixSort(int a[])
+int[] countingSort(int a[], int idx)
 
-输入为非负 int。已给按位计数排序，idx 从 0 起。要求升序。 不调用库排序，_ 表
-示空数组。
-补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
+输入为非负 int，_ 表示空数组。不得调用库排序。
+radixSort 从个位开始，逐位调用 countingSort，把每趟结果写回 a，最终升序。
+countingSort 仅按第 idx 位稳定升序排列，返回新数组，不修改输入。
+idx 从 0 到 9，0 表示个位，1 表示十位。缺少的高位视为 0。
+当前位相同的元素保持原相对顺序。
+
+普通输入测试完整排序。digit idx | 数组 仅测试指定的一趟计数排序。
+补全以上两个方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
 class Exam {
@@ -21,29 +27,19 @@ class Exam {
 
     /********** End **********/
 
-    int[] countingSort(int a[], int idx) {
-        int c[] = new int[10];
-        for (int v : a) {
-            int num = (v / (int) Math.pow(10, idx)) % 10;
-            c[num]++;
-        }
-
-        for (int i = 1; i < c.length; i++)
-            c[i] = c[i - 1] + c[i];
-
-        int b[] = new int[a.length];
-        for (int i = a.length - 1; i >= 0; i--) {
-            int num = (a[i] / (int) Math.pow(10, idx)) % 10;
-            b[c[num] - 1] = a[i];
-            c[num]--;
-        }
-        return b;
-    }
 }
 
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
+        if (line.startsWith("digit ")) {
+            String[] parts = line.split(" [|] ");
+            int idx = Integer.parseInt(parts[0].substring(6));
+            int[] a = ints(parts[1]), before = a.clone();
+            int[] b = e.countingSort(a, idx);
+            if (b == a || !Arrays.equals(a, before)) return "input changed";
+            return Arrays.toString(b);
+        }
         int[] a = ints(line);
         e.radixSort(a);
         return Arrays.toString(a);
@@ -65,13 +61,14 @@ public class Test {
         Files.deleteIfExists(check);
         String stamp = digest(src) + " " + digest(input);
         ArrayList<String> outputs = new ArrayList<>();
-        int i = 0;
+        String example = null;
         for (String line : Files.readAllLines(input)) {
             String result;
-            PrintStream console = System.out;
+            PrintStream console = System.out, errors = System.err;
             ByteArrayOutputStream log = new ByteArrayOutputStream();
             try (PrintStream quiet = new PrintStream(log, true, java.nio.charset.StandardCharsets.UTF_8)) {
                 System.setOut(quiet);
+                System.setErr(quiet);
                 result = test(line);
                 if (result == null)
                     result = log.toString(java.nio.charset.StandardCharsets.UTF_8).strip()
@@ -80,16 +77,17 @@ public class Test {
                 result = "ERROR " + err;
             } finally {
                 System.setOut(console);
+                System.setErr(errors);
             }
             result = result.replace("\n", "\\n").replace("\r", "\\r");
             outputs.add(result);
-            System.out.println((++i) + "   " + line + "   ->   " + result);
+            if (example == null) example = line + "  ->  " + result;
         }
         if (!stamp.equals(digest(src) + " " + digest(input)))
             throw new IOException("Files changed. Please run again.");
         Files.write(out, outputs);
         Files.writeString(check, stamp + " " + digest(out));
-        System.out.println("Result file: " + out);
+        if (example != null) System.out.println(example);
     }
 
     static String digest(Path path) throws Exception {

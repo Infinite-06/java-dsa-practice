@@ -47,7 +47,7 @@ final class EditorChecks {
         check(a.signatures(call,at).contains("cost(int) → int"),"parameter hints");
         check(!a.analyze("void test(){ int n = true; }",0,false).problems().isEmpty(),"compiler diagnostic");
         check(a.analyze("void test(){ int n = 2; }",0,false).problems().isEmpty(),"ignore missing tasks outside answer");
-        System.out.println("OK: 54 prompts, scope, custom and inherited members, static and private filtering, generic chains, overloads, errors");
+        System.out.println("OK: 55 prompts, scope, custom and inherited members, static and private filtering, generic chains, overloads, errors");
     }
     private static void key(JavaPad pad,String key){
         Object action=pad.getInputMap().get(KeyStroke.getKeyStroke(key));
@@ -144,12 +144,44 @@ final class EditorChecks {
         PracticeFiles.blank(d,q);
         String source=q.template().replace("// TODO",q.answer());
         Files.writeString(d.resolve("Test.java"),source);
-        new AnswerEditor.RunJob().execute(q,d,source);
+        var job=new AnswerEditor.RunJob();
+        String printed=job.execute(q,d,source);
+        check(job.log.empty(),"silent code has no console entries");
+        check(printed.lines().toList().equals(List.of(q.cases().get(0)+"  ->  "+q.expected().get(0))),"one console example");
+        check(Files.readAllLines(d.resolve("output.dat")).equals(q.expected()),"full outputs");
         check(Engine.grade(q,d).total()==10,"editor run");
+        String debug=source.replace("void sort(int[] a) {","void sort(int[] a) { System.out.print(\"甲\"); System.err.println(\"乙\"); System.out.print(\"尾\");");
+        Files.writeString(d.resolve("Test.java"),debug);
+        check(job.execute(q,d,debug).equals(printed),"same single sample");
+        String expected=("甲乙"+System.lineSeparator()+"尾").repeat(q.cases().size());
+        check(job.log.page(0).equals(expected),"only actual prints in original order");
+        check(Engine.grade(q,d).total()==10,"no grading pollution");
+        var pages=new RawConsole.Log();
+        Path raw=d.resolve("trace.tmp");
+        String longText="a".repeat(RawConsole.Log.PAGE-1)+"中"+"b".repeat(RawConsole.Log.PAGE-3)+"\r\n😀\n尾";
+        Files.writeString(raw,longText);
+        pages.collect(raw);
+        check(pages.pages()==3&&(pages.page(0)+pages.page(1)+pages.page(2)).equals(longText),"UTF-8, CRLF and long log");
+        SwingUtilities.invokeAndWait(()->{
+            var view=new RawConsole();
+            view.display(job.log);
+            check(view.area.getText().equals(expected.replace("\r\n","\n")),"raw console only");
+            view.display(pages);
+            view.next.doClick();view.next.doClick();
+            check(view.area.getText().endsWith("尾")&&!view.next.isEnabled(),"last page");
+            view.prev.doClick();check(view.index()==1,"previous page");
+        });
+        pages.close();
+        System.out.println("OK: silent output, raw stdout/stderr, unchanged scores and Unicode across pages");
+        String changed=source.replace(q.answer(),q.answer().replaceFirst("\\{","{ if (a.length == 0) throw new AssertionError();"));
+        Files.writeString(d.resolve("Test.java"),changed);
+        String sample=job.execute(q,d,changed);
+        check(job.log.empty(),"no generated error messages or stale output");
+        check(sample.equals(printed)&&Engine.grade(q,d).passed()==q.cases().size()-1,"file-only error changes grade");
         String invalid=source.replace(q.answer(),"bad input!");
         Files.writeString(d.resolve("Test.java"),invalid);
         try{new AnswerEditor.RunJob().execute(q,d,invalid);throw new AssertionError("invalid source");}
-        catch(java.io.IOException expected){check(!Files.exists(d.resolve("output.check")),"stale marks");}
+        catch(java.io.IOException invalidSource){check(!Files.exists(d.resolve("output.check")),"stale marks");}
         System.out.println("OK: built-in compile, run, grade and stale-result protection");
     }
     public static void main(String[] args)throws Exception{types();SwingUtilities.invokeAndWait(EditorChecks::keys);}

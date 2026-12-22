@@ -21,7 +21,13 @@ public class Verify {
             throw new AssertionError("timeout " + task.id());
         }
         if (child.exitValue()!=0) throw new AssertionError("execution " + task.id());
+        var log=Files.readAllLines(dir.resolve("run.log"));
+        require(log.equals(List.of(task.cases().get(0)+"  ->  "+task.expected().get(0))),"one example "+task.code());
+        require(new HashSet<>(task.cases()).size()==task.cases().size(),"duplicate "+task.code());
         var result = Engine.grade(task, dir);
+        for(int i=0;i<task.cases().size();i++)
+            if(!result.got().get(i).equals(task.expected().get(i)))
+                throw new AssertionError(task.code()+" "+task.cases().get(i)+" expected "+task.expected().get(i)+" got "+result.got().get(i));
         require(Practice.reportText(task,result,"projects/").contains("超过 50%"),"grading rule");
         if (result.total()!=10 || result.sim()!=100 || result.passed()!=task.cases().size())
             throw new AssertionError(task.id()+" "+result);
@@ -327,6 +333,21 @@ public class Verify {
         int count=0;
         for (var f: checks) count+=f.get();
         System.out.printf("OK: %d programs, %d test cases, %d choice items%n",programs.size(),count,choices.size());
+        var heaps=Engine.groups(programs).get("P18");
+        require(heaps.size()==2&&heaps.get(0).code().equals("P18-A")&&heaps.get(1).code().equals("P18-B"),"heap variants");
+        require(heaps.get(0).expected().equals(heaps.get(1).expected()),"same heap results");
+        var radix=programs.stream().filter(q->q.code().equals("P08")).findFirst().orElseThrow();
+        var methods=new JavaAssist(radix).headers;
+        require("void radixSort(int a[])".equals(methods.get("radixSort"))&&
+                "int[] countingSort(int a[], int idx)".equals(methods.get("countingSort")),"P08 completion");
+        require(radix.cases().size()==96&&radix.cases().stream().filter(c->c.startsWith("digit ")).count()==32,"single digit");
+        var rf=Engine.features(radix,radix.answer());
+        require(rf.containsKey("radixSort · CALL countingSort")&&rf.containsKey("countingSort · READ"),"P08 features");
+        try{
+            Engine.features(radix,radix.answer().substring(0,radix.answer().indexOf("int[] countingSort")));
+            throw new AssertionError("missing countingSort");
+        }catch(java.io.IOException expected){require(expected.getMessage().contains("countingSort"),"missing helper");}
+        require(count==3589&&programs.size()==55,"expanded cases");
         var merge=programs.stream().filter(q->q.code().equals("P04")).findFirst().orElseThrow();
         var features=Engine.features(merge,merge.answer());
         require(features.containsKey("mergeSort · CALL merge")&&features.containsKey("merge · READ"),"grade both merge procedures");

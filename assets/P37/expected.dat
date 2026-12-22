@@ -6,3 +6,59 @@ B A C / A:1:B B:0:- C:1:B
 D A B C / A:1:D B:1:D C:1:D D:0:-
 A B C / A:0:- B:1:A C:2:B
 A B C D / A:0:- B:1:A C:1:A D:1:A
+A C B / A:0:- B:1:A C:1:A
+B C A D / A:2:C B:0:- C:1:B D:3:A
+C E B A D / A:1:C B:1:C C:0:- D:2:B E:1:C
+D A C B F E / A:1:D B:1:D C:1:D D:0:- E:2:A F:1:D
+E G F D B C A / A:1:E B:1:E C:1:E D:1:E E:0:- F:1:E G:1:E
+F A / A:1:F F:0:-
+G / G:0:-
+A B C D E F G H I J / A:0:- B:1:A C:2:B D:3:C E:4:D F:5:E G:6:F H:7:G I:8:H J:9:I
+I K A G F E D C B J H / A:1:I B:2:A C:2:A D:2:A E:2:K F:1:I G:1:I H:3:E I:0:- J:2:G K:1:I
+J H C G I E A K L D F B / A:1:J B:1:J C:1:J D:1:J E:1:J F:1:J G:1:J H:1:J I:1:J J:0:- K:1:J L:1:J
+K / K:0:-
+A N M L K J I H G F E D C B / A:0:- B:1:A C:1:A D:1:A E:1:A F:1:A G:1:A H:1:A I:1:A J:1:A K:1:A L:1:A M:1:A N:1:A
+A C B / A:0:- B:1:A C:1:A
+B A C D / A:1:B B:0:- C:1:B D:1:B
+A B C D E / A:0:- B:1:A C:2:B D:3:C E:4:D
+D / D:0:-
+C / C:0:-
+B D A E F G / A:1:B B:0:- D:1:B E:1:B F:2:A G:2:A
+A D I E C H F B G / A:0:- B:3:I C:2:D D:1:A E:2:D F:2:D G:4:B H:2:D I:2:D
+J F E C A D I B H G / A:1:J B:1:J C:1:J D:1:J E:1:J F:1:J G:1:J H:1:J I:1:J J:0:-
+J / J:0:-
+A B C D E F G H I J K L / A:0:- B:1:A C:2:B D:3:C E:4:D F:5:E G:6:F H:7:G I:8:H J:9:I K:10:J L:11:K
+A M L K J I H G F E D C B / A:0:- B:1:A C:1:A D:1:A E:1:A F:1:A G:1:A H:1:A I:1:A J:1:A K:1:A L:1:A M:1:A
+J K M G H D F N I A C E L B / A:3:H B:4:C C:3:F D:2:M E:3:N F:2:M G:2:K H:2:K I:3:G J:0:- K:1:J L:4:A M:1:J N:2:M
+A B C / A:0:- B:1:A C:1:A
+B / B:0:-
+B / B:0:-
+D E B A C F / A:1:D B:1:D C:2:B D:0:- E:1:D F:2:A
+A B C D E F G / A:0:- B:1:A C:2:B D:3:C E:4:D F:5:E G:6:F
+F G D H A C E B / A:1:F B:1:F C:1:F D:1:F E:1:F F:0:- G:1:F H:1:F
+D / D:0:-
+B / B:0:-
+K E F C D G A B I / A:1:K B:2:E C:1:K D:1:K E:1:K F:1:K G:1:K I:2:D K:0:-
+A L K J I H G F E D C B / A:0:- B:1:A C:1:A D:1:A E:1:A F:1:A G:1:A H:1:A I:1:A J:1:A K:1:A L:1:A
+I J B M C K L G H E A F D / A:1:I B:1:I C:1:I D:1:I E:1:I F:1:I G:1:I H:1:I I:0:- J:1:I K:1:I L:1:I M:1:I
+A B C D E F G H I J K L M N / A:0:- B:1:A C:2:B D:3:C E:4:D F:5:E G:6:F H:7:G I:8:H J:9:I K:10:J L:11:K M:12:L N:13:M
+A C / A:0:- C:1:A
+B C D A / A:3:D B:0:- C:1:B D:2:C
+D B C E A / A:1:D B:1:D C:1:D D:0:- E:1:D
+D B C F A E / A:1:D B:1:D C:1:D D:0:- E:1:D F:1:D
+F A G / A:1:F F:0:- G:2:A
+B C F / B:0:- C:1:B F:1:B
+A B C D E F G H I / A:0:- B:1:A C:2:B D:3:C E:4:D F:5:E G:6:F H:7:G I:8:H
+D B E F A G H C I J / A:2:B B:1:D C:2:E D:0:- E:1:D F:1:D G:2:E H:2:E I:2:F J:2:F
+A K J I H G F E D C B / A:0:- B:1:A C:1:A D:1:A E:1:A F:1:A G:1:A H:1:A I:1:A J:1:A K:1:A
+J / J:0:-
+H G J E F A / A:5:F E:3:J F:4:E G:1:H H:0:- J:2:G
+F J L D M I G K H C E N A B / A:5:N B:6:A C:4:K D:1:F E:4:K F:0:- G:2:L H:3:G I:2:L J:1:F K:3:M L:1:F M:2:L N:4:H
+A B C / A:0:- B:1:A C:1:A
+A B C D / A:0:- B:1:A C:2:B D:3:C
+A / A:0:-
+D F B / B:2:F D:0:- F:1:D
+D F E B A C G / A:2:F B:1:D C:2:E D:0:- E:1:D F:1:D G:2:B
+F G B A E C D H / A:1:F B:1:F C:1:F D:2:G E:1:F F:0:- G:1:F H:2:G
+A I E H F C B G D / A:0:- B:1:A C:1:A D:1:A E:1:A F:1:A G:1:A H:1:A I:1:A
+A J I H G F E D C B / A:0:- B:1:A C:1:A D:1:A E:1:A F:1:A G:1:A H:1:A I:1:A J:1:A

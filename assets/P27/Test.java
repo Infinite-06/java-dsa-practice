@@ -55,13 +55,14 @@ public class Test {
         Files.deleteIfExists(check);
         String stamp = digest(src) + " " + digest(input);
         ArrayList<String> outputs = new ArrayList<>();
-        int i = 0;
+        String example = null;
         for (String line : Files.readAllLines(input)) {
             String result;
-            PrintStream console = System.out;
+            PrintStream console = System.out, errors = System.err;
             ByteArrayOutputStream log = new ByteArrayOutputStream();
             try (PrintStream quiet = new PrintStream(log, true, java.nio.charset.StandardCharsets.UTF_8)) {
                 System.setOut(quiet);
+                System.setErr(quiet);
                 result = test(line);
                 if (result == null)
                     result = log.toString(java.nio.charset.StandardCharsets.UTF_8).strip()
@@ -70,16 +71,17 @@ public class Test {
                 result = "ERROR " + err;
             } finally {
                 System.setOut(console);
+                System.setErr(errors);
             }
             result = result.replace("\n", "\\n").replace("\r", "\\r");
             outputs.add(result);
-            System.out.println((++i) + "   " + line + "   ->   " + result);
+            if (example == null) example = line + "  ->  " + result;
         }
         if (!stamp.equals(digest(src) + " " + digest(input)))
             throw new IOException("Files changed. Please run again.");
         Files.write(out, outputs);
         Files.writeString(check, stamp + " " + digest(out));
-        System.out.println("Result file: " + out);
+        if (example != null) System.out.println(example);
     }
 
     static String digest(Path path) throws Exception {

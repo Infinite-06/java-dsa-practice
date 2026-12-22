@@ -50,12 +50,12 @@ final class ExamPanel extends Ui {
         if(!session.finished()){
             try{
                 if(TemplateUpdate.refresh(session.root,session.paper)!=null)
-                    JOptionPane.showMessageDialog(parent,"已更新本场的旧题面并保留作答。请重新运行标有“待检查”的项目。");
+                    JOptionPane.showMessageDialog(parent,"已更新本场的测试集和框架，并保留作答。请重新运行标有“待检查”的项目。");
             }catch(Exception e){throw new IOException("更新试卷项目失败。"+e.getMessage(),e);}
         }
         Window owner=SwingUtilities.getWindowAncestor(parent);
         JDialog dialog=new JDialog(owner,"ALG    |    模拟考试    |    "+session.date(),
-                Dialog.ModalityType.APPLICATION_MODAL);
+                Dialog.ModalityType.DOCUMENT_MODAL);
         var panel=new ExamPanel(session);
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         dialog.addWindowListener(new WindowAdapter(){
@@ -270,8 +270,7 @@ final class ExamPanel extends Ui {
             if(Practice.findEditor(System.getenv()).isPresent())
                 actions.add(button("VS Code",()->Practice.openEditor(this,exam.dir(q)),0));
             actions.add(button("内置作答",()->{
-                AnswerEditor.open(this,q,exam.dir(q),()->exam.elapsed(System.currentTimeMillis()));
-                scan();
+                AnswerEditor.open(this,q,exam.dir(q),()->exam.elapsed(System.currentTimeMillis()),ran->scan());
             },1));
             var center=box(new GridBagLayout(),WHITE);center.add(actions);head.add(center,BorderLayout.EAST);
         }

@@ -9,3 +9,22 @@ void radixSort(int a[]) {
             a[j] = b[j];
     }
 }
+
+int[] countingSort(int a[], int idx) {
+    int c[] = new int[10];
+    for (int v : a) {
+        int num = (v / (int) Math.pow(10, idx)) % 10;
+        c[num]++;
+    }
+
+    for (int i = 1; i < c.length; i++)
+        c[i] = c[i - 1] + c[i];
+
+    int b[] = new int[a.length];
+    for (int i = a.length - 1; i >= 0; i--) {
+        int num = (a[i] / (int) Math.pow(10, idx)) % 10;
+        b[c[num] - 1] = a[i];
+        c[num]--;
+    }
+    return b;
+}

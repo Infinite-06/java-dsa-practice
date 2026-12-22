@@ -106,7 +106,7 @@ final class Engine {
         String snippet=extract(code);
         if(snippet.isBlank() || snippet.equals("// TODO"))throw new IOException("尚未作答。请在 VS Code 中补全 Begin 与 End 之间的代码。");
         if(!Files.isRegularFile(dir.resolve("output.dat"))||!Files.isRegularFile(dir.resolve("output.check")))
-            throw new IOException("没有完整的测试结果。请保存文件并运行 Test.main，等待控制台输出 Result file。");
+            throw new IOException("没有完整的测试结果。请保存文件并运行 Test.main，等待控制台显示示例结果。");
         if(!stamp(dir).equals(Files.readString(dir.resolve("output.check")).strip()))
             throw new IOException("结果已过期。代码、测试数据或输出有变化，请保存并重新运行 Test.main。");
         return code;

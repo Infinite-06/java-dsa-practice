@@ -3,14 +3,15 @@ import java.nio.file.*;
 import java.util.*;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P08    最大堆下沉
+【Programming Design】    Practice P08    最大堆下沉 · 1-based
 --------------------------------------------------------------
 Implement recursive MAX-HEAPIFY.
 void maxHeapify(int[] a, int i, int heapSize)
 
 堆的逻辑编号从 1 起，编号 i 对应 a[i−1]，堆大小为 heapSize。递归恢复最大堆性质。
 仅当孩子更大时交换。两个孩子同为最大且大于父结点时优先左孩子。
-框架自底向上建堆并输出数组。_ 表示空数组。
+普通输入由框架自底向上建堆，_ 表示空数组。另有 i heapSize | 数组 的单次下沉测试，
+左右子树已成堆。仅处理前 heapSize 个元素，输出整个数组，堆外元素保持原样。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -37,8 +38,14 @@ class Exam {
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
-        int[] a = ints(line);
-        e.buildMaxHeap(a, a.length);
+        String[] parts = line.split(" [|] ");
+        int[] a = ints(parts[parts.length - 1]);
+        if (parts.length == 1) {
+            e.buildMaxHeap(a, a.length);
+        } else {
+            int[] args = ints(parts[0]);
+            e.maxHeapify(a, args[0], args[1]);
+        }
         return Arrays.toString(a);
     }
 
@@ -58,13 +65,14 @@ public class Test {
         Files.deleteIfExists(check);
         String stamp = digest(src) + " " + digest(input);
         ArrayList<String> outputs = new ArrayList<>();
-        int i = 0;
+        String example = null;
         for (String line : Files.readAllLines(input)) {
             String result;
-            PrintStream console = System.out;
+            PrintStream console = System.out, errors = System.err;
             ByteArrayOutputStream log = new ByteArrayOutputStream();
             try (PrintStream quiet = new PrintStream(log, true, java.nio.charset.StandardCharsets.UTF_8)) {
                 System.setOut(quiet);
+                System.setErr(quiet);
                 result = test(line);
                 if (result == null)
                     result = log.toString(java.nio.charset.StandardCharsets.UTF_8).strip()
@@ -73,16 +81,17 @@ public class Test {
                 result = "ERROR " + err;
             } finally {
                 System.setOut(console);
+                System.setErr(errors);
             }
             result = result.replace("\n", "\\n").replace("\r", "\\r");
             outputs.add(result);
-            System.out.println((++i) + "   " + line + "   ->   " + result);
+            if (example == null) example = line + "  ->  " + result;
         }
         if (!stamp.equals(digest(src) + " " + digest(input)))
             throw new IOException("Files changed. Please run again.");
         Files.write(out, outputs);
         Files.writeString(check, stamp + " " + digest(out));
-        System.out.println("Result file: " + out);
+        if (example != null) System.out.println(example);
     }
 
     static String digest(Path path) throws Exception {

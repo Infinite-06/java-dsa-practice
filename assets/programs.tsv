@@ -5,7 +5,7 @@ P06	排序算法 · 比较排序	降序归并排序	第 2 章第 24–26 页 · 
 P07	排序算法 · 比较排序	快速排序与划分	第 7 章第 5–6 页 · HW4	p、r 为区间端点，x 为末项主元。i 跟踪 ≤ x 的区间右端，j 向右扫描。主元归位到 q = i+1，递归时排除 q。平均 Θ(n log n)，最坏 Θ(n²)。	partition,quickSort	method	P05
 P09	排序算法 · 比较排序	最大堆排序	第 6 章第 17、23 页	从最后一个非叶结点向根建最大堆。每次把根放到当前堆尾，将堆缩小一位，再从根下沉。最终升序，时间 Θ(n log n)。	buildMaxHeap,heapSort	method	P06
 P11	排序算法 · 计数与基数排序	计数排序	第 8 章第 4 页 · HW6	按作业接口，k 取输入 a 的最大值，返回输出数组 b。Java 自动将 c 初始化为 0。累计频数给出结束位置，逆序扫描保持稳定。时间与空间均为 Θ(n+k)。	countingSort	method	P07
-P12	排序算法 · 计数与基数排序	十进制基数排序	HW6/RadixSort.java	作业原循环会多取一位。这里仅处理 d 位，避免十位数时 10¹⁰ 强转 int 失真。全零按一位处理。每一趟必须稳定。	radixSort	method	P08
+P12	排序算法 · 计数与基数排序	十进制基数排序	HW6/RadixSort.java	从个位到最高位共处理 d 趟，全零按一位处理。countingSort 用长度为 10 的数组 c 统计当前位，累加后从右向左将原数写入 b，保持同位元素的相对顺序。每趟写回 a。时间 Θ(d(n+10))，辅助空间 Θ(n+10)。	radixSort,countingSort	method	P08
 P13	排序算法 · 计数与基数排序	二进制基数排序	HW6/Radix2Sort.java	按第 k 位把元素依次放入两个表，先 0 后 1 合并。保留作业的 32 趟写法，未对负数的符号位做处理。	radix2Sort	method	P09
 P02	数据结构 · 链表	哨兵链表查找	模拟图 2、6 · 第 10 章链表第 10 页	从 nil.next 开始，同时检查哨兵和键。不能返回 null 或另造同值结点。时间 O(n)。	Search	body	P10
 P26	数据结构 · 链表	哨兵链表插入与删除	第 10 章链表第 9–11 页	按 LIST-INSERT′ 顺序设置新结点后继、原首结点前驱、哨兵后继和新结点前驱。删除时让两侧相互连接。插入和删除均为 O(1)。	insert,delete	method	P11
@@ -15,7 +15,8 @@ P28	数据结构 · 栈与队列	链式栈	第 10 章 LIST-INSERT′、LIST-DELE
 P25	数据结构 · 栈与队列	循环队列	期末复习第 43–44 页	head 为 −1 表示空，tail 是下一写入位置。首次入队设置 head，取完最后一项将 head 恢复为 −1。非空时 tail 等于 head 表示满，全部槽位都可用。	Enqueue,Dequeue	method	P15
 P29	数据结构 · 栈与队列	链式队列	第 10 章 LIST-INSERT′、LIST-DELETE′ · HW8 应用	在 nil.prev 后插入，头部取出，保持先进先出。空表必须先判断，不能读出哨兵的 0。	Enqueue,Dequeue,empty	method	P16
 P53	数据结构 · 栈与队列	用两个栈实现队列	第 10 章栈和队列第 22 页	Inbox 接收入队元素。仅在 Outbox 为空时将 Inbox 全部倒入 Outbox，最早的元素就在栈顶。每项至多转移一次，操作均摊 Θ(1)。	Enqueue,Dequeue	method	P17
-P08	数据结构 · 集合、堆与优先队列	最大堆下沉	第 6 章第 14 页	选出当前结点和两个孩子中的最大者。交换后只递归修复发生变化的子树，单次 O(log n)。	maxHeapify	method	P18
+P08	数据结构 · 集合、堆与优先队列	最大堆下沉 · 1-based	第 6 章第 14 页	从 1 开始编号，孩子为 2i、2i+1，编号 i 存在 a[i-1]。选出当前结点和两个孩子中的最大者。交换后只递归修复发生变化的子树，单次 O(log n)。	maxHeapify	method	P18-A
+P57	数据结构 · 集合、堆与优先队列	最大堆下沉 · 0-based	第 6 章第 14 页 · 零下标改编	直接访问 a[i]。左右孩子为 2i+1、2i+2，边界用 < heapSize。选出当前结点和两个孩子中的最大者。交换后只递归修复发生变化的子树，单次 O(log n)。	maxHeapify	method	P18-B
 P10	数据结构 · 集合、堆与优先队列	数据流最大 k 项	第 6 章第 28–31 页 · 应用改编	课件提出保留最大的 k 项。这里用最小堆保存候选。第 k+1 项入堆后移除最小值，保留重复项。每项 O(log(k+1))。	offer	method	P19
 P30	数据结构 · 二叉树与遍历	重建二叉树	HW9/BinaryTree.java	前序首项给出根。在中序中定位根，左边长度也就是前序里左子树的长度。空串返回 null，字符串切片版本最坏 Θ(n²)。	buildTreeByInorderAndPreorder	method	P20
 P31	数据结构 · 二叉树与遍历	三种递归遍历	HW9/BinaryTree.java	访问根的位置相对左右递归分别在之前、中间和之后。每种 Θ(n) 时间，栈深取决于树高。	travelByPreorder,travelByInorder,travelByPostorder	method	P21

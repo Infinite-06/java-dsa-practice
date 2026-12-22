@@ -1,0 +1,14 @@
+void maxHeapify(int[] a, int i, int heapSize) {
+    int l = 2 * i + 1, r = 2 * i + 2;
+    int largest;
+    if (l < heapSize && a[l] > a[i])
+        largest = l;
+    else
+        largest = i;
+    if (r < heapSize && a[r] > a[largest])
+        largest = r;
+    if (largest != i) {
+        swap(a, i, largest);
+        maxHeapify(a, largest, heapSize);
+    }
+}

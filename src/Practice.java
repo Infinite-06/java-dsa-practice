@@ -286,7 +286,7 @@ public class Practice extends Ui {
             actions.add(button("本题目录",this::folder,0));
             if(findEditor(System.getenv()).isPresent())actions.add(button("VS Code",this::editor,0));
             JButton edit=button("内置作答",()->{
-                if(!loading&&AnswerEditor.open(this,q,dir(q),null))grade();
+                if(!loading)AnswerEditor.open(this,q,dir(q),null,ran->{if(ran&&current==q)grade();});
             },1);
             edit.setEnabled(!loading);actions.add(edit);
             JButton go=button(loading?"评分中…":"读取评分",this::grade,0);go.setEnabled(!loading);actions.add(go);
@@ -442,7 +442,7 @@ public class Practice extends Ui {
     static String show(String s){return s.isEmpty()?"（空行）":s;}
     void cases(Engine.Task q){
         var in=q.cases();var g=active(q);
-        pane.add(info("测试用例    "+in.size()+" 组      /      每组对应 input.dat 和 output.dat 的一行"),BorderLayout.NORTH);
+        pane.add(info("测试用例    "+in.size()+" 组      /      示例输出只显示第一组，评分逐行核对全部结果"),BorderLayout.NORTH);
         pane.add(scroll(text(caseText(q,g),16,true,true)));
     }
     static String caseText(Engine.Task q,Engine.Grade g){
@@ -450,6 +450,7 @@ public class Practice extends Ui {
         var b=new StringBuilder();
         for(int i=0;i<in.size();i++){
             b.append("【测试点 ").append(i+1).append("】");
+            if(i==0)b.append("  运行示例");
             if(g!=null)b.append(out.get(i).equals(g.got().get(i))?"  通过":"  未通过");
             b.append("\n输入    ").append(in.get(i)).append("\n预期    ").append(show(out.get(i)));
             if(g!=null)b.append("\n实际    ").append(show(g.got().get(i)));
@@ -473,7 +474,7 @@ public class Practice extends Ui {
         pane.add(scroll(text(reportText(q,g,"projects/"),16,true,true)));
     }
     static String reportText(Engine.Task q,Engine.Grade g,String dir){
-        var ex=q.expected();int n=ex.size();
+        var ex=q.expected();var inputs=q.cases();int n=ex.size();
         StringBuilder s=new StringBuilder("【评分报告】\n\n");
         s.append("结果检测     ").append(g.passed()).append(" / ").append(n).append(" 通过    ·    按测试点等分\n");
         s.append("代码相似度   ").append(num(g.sim())).append("%    ·    参考特征命中 ").append(g.hits()).append(" / ").append(g.count()).append("\n");
@@ -483,7 +484,7 @@ public class Practice extends Ui {
         if(g.passed()!=n){
             s.append("\n【未通过的测试点】\n");
             for(int i=0;i<n;i++)if(!ex.get(i).equals(g.got().get(i)))
-                s.append("\n第 ").append(i+1).append(" 组    ").append(q.cases().get(i)).append("\n预期    ").append(show(ex.get(i))).append("\n实际    ").append(show(g.got().get(i))).append("\n");
+                s.append("\n第 ").append(i+1).append(" 组    ").append(inputs.get(i)).append("\n预期    ").append(show(ex.get(i))).append("\n实际    ").append(show(g.got().get(i))).append("\n");
         }
         s.append("\n【考生代码】\n\n").append(g.snippet());
         s.append("\n\n【结构特征】    命中次数 / 参考次数，减号表示有缺失\n\n");
@@ -576,7 +577,7 @@ public class Practice extends Ui {
                 }
                 Path backup=PracticeFiles.upgrade(home);
                 TemplateUpdate.refresh(home,Engine.tasks(true));
-                if(backup!=null)JOptionPane.showMessageDialog(null,"课件版题库已更新。改版题请重新练习，其他题的有效成绩已重算。\n请从练习窗口重新打开项目。\n原文件备份在\n"+backup);
+                if(backup!=null)JOptionPane.showMessageDialog(null,"题库已更新。改版题请重新练习，其他题的有效成绩已重算。\n请从练习窗口重新打开项目。\n原文件备份在\n"+backup);
             }catch(Exception e){
                 JOptionPane.showMessageDialog(null,"题库升级未完成。请关闭旧项目后重试。\n"+e.getMessage());return;
             }

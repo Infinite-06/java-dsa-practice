@@ -6,3 +6,59 @@ B C A
 D C B A
 A B C
 A D B C
+A B C
+B
+C A E
+D A F C E B
+E C F G A B D
+F H D E C
+G D I E H C B
+A B C D E F G H I J
+I G F K J C D B A H E
+J K B A L F C I D E H G
+K
+A B C D E F G H I J K L M N
+A B C
+B D C A
+A B C D E
+D
+C
+B E F A G D C H
+A G D B F I H C E
+J F D I A C B G E H
+J C D
+A B C D E F G H I J K L
+A B C D E F G H I J K L M
+J B M H F K G A L I N D E
+A B C
+B C
+B A C
+D A E C F B
+A B C D E F G
+F E G A C B D H
+D A
+B
+K J G B D A I E C
+A B C D E F G H I J K L
+I G L H F E J C M K B A D
+A B C D E F G H I J K L M N
+A C B
+B D A C
+D B C E A
+D A E C B F
+F G
+B
+A B C D E F G H I
+D H E A B G J F I C
+A B C D E F G H I J K
+J
+H
+F M E C N H J B L D I A
+A B C
+A B C D
+A
+D
+D B A G F E
+F G H D B E C A
+A C I G D E H F B
+A B C D E F G H I J

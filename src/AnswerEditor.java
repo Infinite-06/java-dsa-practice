@@ -10,7 +10,9 @@ import javax.swing.event.*;
 
 /** Build in a disposable directory; only a deliberate Run starts learner code. */
 final class AnswerEditor extends Ui {
-    private final JDialog dialog;
+    private final JFrame frame;
+    private final RawConsole prints=new RawConsole();
+    private final JTabbedPane outputTabs=new JTabbedPane();
     private final Engine.Task task;
     private final Path dir;
     private final boolean exam;
@@ -27,14 +29,28 @@ final class AnswerEditor extends Ui {
     private boolean busy,ran,dirty;
     private final JLabel elapsed=label("",14,true,BLUE);
 
-    static boolean open(Component owner,Engine.Task q,Path d,java.util.function.Supplier<String> clock) {
+    static void open(Component owner,Engine.Task q,Path d,java.util.function.Supplier<String> clock,
+                     java.util.function.Consumer<Boolean> onReturn) {
+        Window parent=SwingUtilities.getWindowAncestor(owner);
+        boolean restore=parent!=null&&parent.isEnabled();
         try{
             var ui=new AnswerEditor(owner,q,d,clock);
-            ui.dialog.setVisible(true);
-            return ui.ran;
+            // A native frame has the standard maximize, restore and snap operations.
+            // Keep the current question locked until closing the editor.
+            ui.frame.addWindowListener(new WindowAdapter(){
+                @Override public void windowClosed(WindowEvent e){
+                    if(restore&&parent.isDisplayable()){
+                        parent.setEnabled(true);
+                        parent.toFront();
+                    }
+                    onReturn.accept(ui.ran);
+                }
+            });
+            if(restore)parent.setEnabled(false);
+            ui.frame.setVisible(true);
         }catch(Exception e){
+            if(restore)parent.setEnabled(true);
             JOptionPane.showMessageDialog(owner,e.getMessage(),"无法打开作答区",JOptionPane.ERROR_MESSAGE);
-            return false;
         }
     }
     private AnswerEditor(Component owner,Engine.Task q,Path d,java.util.function.Supplier<String> clock)throws IOException{
@@ -52,9 +68,12 @@ final class AnswerEditor extends Ui {
         start=begin.end();end=finish.start();
         firstLine=(int)disk.substring(0,start).chars().filter(x->x=='\n').count()+2;
         var ownerWindow=SwingUtilities.getWindowAncestor(owner);
-        dialog=new JDialog(ownerWindow, "ALG   |   "+q.code()+"   "+q.name(),Dialog.ModalityType.APPLICATION_MODAL);
-        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-        dialog.addWindowListener(new WindowAdapter(){public void windowClosing(WindowEvent e){close();}});
+        frame=new JFrame("ALG   |   "+q.code()+"   "+q.name(),owner.getGraphicsConfiguration());
+        Window top=ownerWindow;
+        while(top!=null&&top.getOwner()!=null)top=top.getOwner();
+        if(top!=null)frame.setIconImages(top.getIconImages());
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        frame.addWindowListener(new WindowAdapter(){public void windowClosing(WindowEvent e){close();}});
         var header=box(new BorderLayout(10,0),PALE);header.setBorder(pad(10,15,10,12));
         var desc=box(new GridLayout(2,1,0,4),PALE);
         desc.add(label(q.code()+"   "+q.name(),18,true,INK));
@@ -123,7 +142,12 @@ final class AnswerEditor extends Ui {
         shortcuts.add(settings,BorderLayout.NORTH);
         shortcuts.add(scroll(text(Engine.resource("shortcuts.txt"),15,false,true)));
         notes.addTab("快捷键",shortcuts);
-        var vertical=new JSplitPane(JSplitPane.VERTICAL_SPLIT,workspace,scroll(console));
+        outputTabs.setFont(font(13,false));
+        outputTabs.addTab("示例输出",scroll(console));
+        outputTabs.addTab("完整控制台",prints);
+        outputTabs.setToolTipTextAt(1,"只显示本次运行中 System.out 和 System.err 实际打印的内容");
+        outputTabs.setMinimumSize(new Dimension(150,75));
+        var vertical=new JSplitPane(JSplitPane.VERTICAL_SPLIT,workspace,outputTabs);
         workspace.setMinimumSize(new Dimension(280,155));
         vertical.setResizeWeight(.73);vertical.setBorder(null);
         var split=new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,notes,vertical);
@@ -134,16 +158,19 @@ final class AnswerEditor extends Ui {
         status.setText("仅编辑 Begin 和 End 之间的内容。行号与保存后的 Test.java 一致。");
         footer.add(status);add(footer,BorderLayout.SOUTH);
         console.setText("运行输出\n\nF5 只在本机编译并运行你填写的 Java 代码。请仅运行可信代码。"+
-            (exam?"\n交卷后显示分数。":"\n运行成功后点“查看评分”返回评分报告。"));
-        dialog.setContentPane(this);
-        Rectangle area=GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-        dialog.setSize(Math.min(1210,area.width),Math.min(820,area.height));
-        dialog.setMinimumSize(new Dimension(Math.min(910,area.width),Math.min(540,area.height)));
-        dialog.setLocationRelativeTo(owner);
+            (exam?"\n交卷后显示分数。":"\n“完整控制台”仅显示程序打印内容。全部测试结果写入 output.dat。"));
+        frame.setContentPane(this);
+        GraphicsConfiguration gc=frame.getGraphicsConfiguration();
+        Rectangle area=gc.getBounds();
+        Insets insets=Toolkit.getDefaultToolkit().getScreenInsets(gc);
+        area.width-=insets.left+insets.right;area.height-=insets.top+insets.bottom;
+        frame.setSize(Math.min(1210,area.width),Math.min(820,area.height));
+        frame.setMinimumSize(new Dimension(Math.min(910,area.width),Math.min(540,area.height)));
+        frame.setLocationRelativeTo(owner);
         var timer=new javax.swing.Timer(500,e->elapsed.setText(exam?clock.get():""));
         if(exam)timer.start();
-        dialog.addWindowListener(new WindowAdapter(){
-            public void windowClosed(WindowEvent e){timer.stop();code.dispose();}
+        frame.addWindowListener(new WindowAdapter(){
+            public void windowClosed(WindowEvent e){timer.stop();code.dispose();job.log.close();}
             public void windowOpened(WindowEvent e){split.setDividerLocation(.36);vertical.setDividerLocation(.72);code.requestFocusInWindow();}
         });
     }
@@ -157,11 +184,11 @@ final class AnswerEditor extends Ui {
     private void close(){
         if(busy){status.setText("请先停止运行或等待运行结束。");return;}
         if(dirty){
-            int choice=JOptionPane.showConfirmDialog(dialog,"是否保存本次修改？","返回",JOptionPane.YES_NO_CANCEL_OPTION);
+            int choice=JOptionPane.showConfirmDialog(frame,"是否保存本次修改？","返回",JOptionPane.YES_NO_CANCEL_OPTION);
             if(choice==JOptionPane.YES_OPTION){if(!save())return;}
             else if(choice!=JOptionPane.NO_OPTION)return;
         }
-        dialog.dispose();
+        frame.dispose();
     }
     private boolean save(){
         code.hideHints();
@@ -185,34 +212,40 @@ final class AnswerEditor extends Ui {
             }
             status.setText("已保存    ·    "+src);
             return true;
-        }catch(Exception ex){JOptionPane.showMessageDialog(dialog,ex.getMessage(),"保存失败",JOptionPane.ERROR_MESSAGE);return false;}
+        }catch(Exception ex){JOptionPane.showMessageDialog(frame,ex.getMessage(),"保存失败",JOptionPane.ERROR_MESSAGE);return false;}
     }
     private void run(){
         if(busy){job.stop();return;}
         if(code.getText().isBlank()||code.getText().strip().equals("// TODO")){status.setText("请先填写代码。");return;}
         if(!save())return;
         ran=false;busy=true;job.cancel=false;save.setEnabled(false);back.setEnabled(false);code.setEditable(false);
+        prints.clear("正在编译并运行…");
         run.setText("停止运行");console.setText("正在编译并运行…");status.setText("使用内置 Java 编译器，单次运行限时 20 秒。");
         new SwingWorker<String,Void>(){
             protected String doInBackground()throws Exception{return job.execute(task,dir,disk);}
             protected void done(){
                 try{
                     console.setText(get());ran=true;
-                    status.setText(exam?"已运行。返回试卷后可继续答题，交卷后统一评分。":"已运行。点击“查看评分”返回本题并评分。");
+                    status.setText(exam?"已运行。返回试卷后可继续答题，交卷后统一评分。":"全部 "+task.cases().size()+" 组结果已写入 output.dat，点击“查看评分”核对。");
                 }catch(Exception e){
                     Throwable cause=e.getCause()==null?e:e.getCause();
-                    console.setText(cause.getMessage());status.setText("运行未完成。请检查下方提示。");
+                    console.setText(cause.getMessage());
+                    outputTabs.setSelectedIndex(0);
+                    status.setText("运行未完成。请检查下方提示。");
                 }
+                prints.display(job.log);
                 console.setCaretPosition(0);busy=false;code.setEditable(true);save.setEnabled(true);
                 back.setEnabled(true);run.setText("保存并运行  F5");back.setText(ran&&!exam?"查看评分":"返回");
             }
         }.execute();
     }
     static final class RunJob {
+        final RawConsole.Log log=new RawConsole.Log();
         volatile Process process;
         volatile boolean cancel;
         void stop(){cancel=true;Process p=process;if(p!=null)p.destroyForcibly();}
         String execute(Engine.Task task,Path dir,String disk)throws Exception{
+            log.close();
             dir=dir.toAbsolutePath();
             if(!Files.readString(dir.resolve("Test.java")).equals(disk))throw new IOException("文件已发生变化，请重新打开。");
             if(!Engine.outer(task.template()).equals(Engine.outer(disk))||!task.cases().equals(Files.readAllLines(dir.resolve("input.dat"))))
@@ -221,16 +254,19 @@ final class AnswerEditor extends Ui {
             try{
                 Files.deleteIfExists(dir.resolve("output.check"));
                 Path bin=Path.of(System.getProperty("java.home"),"bin");
-                Files.writeString(temp.resolve("Test.java"),disk);
+                Files.writeString(temp.resolve("Test.java"),RawConsole.instrument(disk));
                 var compiler=new ProcessBuilder(bin.resolve("javac.exe").toString(),"-J-Dfile.encoding=UTF-8","-J-Dstderr.encoding=UTF-8",
                     "-proc:none","-encoding","UTF-8","-classpath",temp.toString(),"-d",temp.toString(),temp.resolve("Test.java").toString());
                 launch(compiler,temp,temp.resolve("compile.log"),"编译失败");
                 if(!Files.readString(dir.resolve("Test.java")).equals(disk))throw new IOException("编译期间源码已更改，请重新打开。");
-                var java=new ProcessBuilder(bin.resolve("java.exe").toString(),"-Xmx128m","-Dfile.encoding=UTF-8","-Dstdout.encoding=UTF-8","-Dstderr.encoding=UTF-8","-cp",temp.toString(),"Test");
+                var java=new ProcessBuilder(bin.resolve("java.exe").toString(),"-Dalg.editor.prints="+temp.resolve("prints.log"),"-Xmx128m","-Dfile.encoding=UTF-8","-Dstdout.encoding=UTF-8","-Dstderr.encoding=UTF-8","-cp",temp.toString(),"Test");
                 String out=launch(java,dir,temp.resolve("run.log"),"运行失败");
                 if(!Engine.verify(task,dir).equals(disk))throw new IOException("运行时文件已更改，请重新打开。");
                 return out;
-            }finally{PracticeFiles.discard(temp);}
+            }finally{
+                try{log.collect(temp.resolve("prints.log"));}
+                finally{PracticeFiles.discard(temp);}
+            }
         }
         private String launch(ProcessBuilder builder,Path dir,Path log,String error)throws Exception{
             if(cancel)throw new IOException("已停止运行。");
