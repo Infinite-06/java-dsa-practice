@@ -5,12 +5,14 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P47    最大子数组 · 分治
 --------------------------------------------------------------
-Use divide and conquer to return the left index, right index and sum of a
-best subarray.
+Implement both divide and conquer and the crossing subarray search.
 int[] MaximumSubarray(int[] a, int low, int high)
+int[] MaximumCrossingSubarray(int[] a, int low, int mid, int high)
 
-下标从 0 起，区间闭合。输入非空。最优和并列时依次优先左段、右段、跨中点段。
-框架已给 MaximumCrossingSubarray(a, low, mid, high)。
+返回 {左下标, 右下标, 最大和}，下标从 0 起，区间闭合，子数组非空。
+主方法递归比较左、右和跨中点三段，同和时依次优先左段、右段、跨中点段。
+跨中点段必须同时包含 mid 和 mid+1。向两侧扫描，和相等时保留离中点更近的端点。
+普通输入测试整个数组。cross low mid high | 数组 单独测试指定区间的跨中点段。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -21,32 +23,16 @@ class Exam {
 
 
     /********** End **********/
-
-    int[] MaximumCrossingSubarray(int[] a, int low, int mid, int high) {
-        int leftSum = Integer.MIN_VALUE, sum = 0, maxLeft = mid;
-        for (int i = mid; i >= low; i--) {
-            sum += a[i];
-            if (sum > leftSum) {
-                leftSum = sum;
-                maxLeft = i;
-            }
-        }
-        sum = 0;
-        int rightSum = Integer.MIN_VALUE, maxRight = mid + 1;
-        for (int j = mid + 1; j <= high; j++) {
-            sum += a[j];
-            if (sum > rightSum) {
-                rightSum = sum;
-                maxRight = j;
-            }
-        }
-        return new int[] { maxLeft, maxRight, leftSum + rightSum };
-    }
 }
 
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
+        if (line.startsWith("cross ")) {
+            String[] pair = line.split(" [|] ");
+            int[] range = ints(pair[0].substring(6));
+            return Arrays.toString(e.MaximumCrossingSubarray(ints(pair[1]), range[0], range[1], range[2]));
+        }
         int[] a = ints(line);
         return Arrays.toString(e.MaximumSubarray(a, 0, a.length - 1));
     }

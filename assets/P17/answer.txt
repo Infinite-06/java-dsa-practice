@@ -1,3 +1,7 @@
 boolean findValue(int[] a, int n, int v) {
-    return n > 0 ? ((a[n - 1] == v) || findValue(a, n - 1, v)) : false;
+    if (n == 0)
+        return false;
+    if (a[n - 1] == v)
+        return true;
+    return findValue(a, n - 1, v);
 }

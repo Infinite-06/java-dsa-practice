@@ -5,7 +5,7 @@ import java.security.MessageDigest;
 import java.util.*;
 import java.util.regex.*;
 
-/** Refresh only identified 1.5.1 through 1.5.3 exercise frames. Do not rewrite a learner's methods. */
+/** Update recognized project templates. Back up attempts before changing their frames. */
 final class TemplateUpdate {
     private static final Pattern MARKERS=Pattern.compile("(/\\*{10}\\h*Begin\\h*\\*{10}/)(.*?)(/\\*{10}\\h*End\\h*\\*{10}/)",Pattern.DOTALL);
     private static final String HEADER="/*----";
@@ -34,13 +34,18 @@ final class TemplateUpdate {
         for(String line:Engine.resource("frames-153.tsv").lines().toList()){
             String[] fields=line.split("\t");recent.put(fields[0],fields);
         }
+        Map<String,String[]> last=new HashMap<>();
+        for(String line:Engine.resource("frames-156.tsv").lines().toList()){
+            String[] fields=line.split("\t");last.put(fields[0],fields);
+        }
+        boolean practice=tasks.size()==Engine.tasks(true).size();
         Path projects=home.resolve("projects"),backup=null;
         if(!Files.isDirectory(projects,LinkOption.NOFOLLOW_LINKS))return null;
         for(var q:tasks){
             if(!q.program()||q.retired())continue;
-            if(q.code().equals("P18-B")&&Files.notExists(projects.resolve(q.code()),LinkOption.NOFOLLOW_LINKS)
-                &&tasks.size()==previous.size()+1){
-                Path tmp=Files.createTempDirectory(projects,".heap-");
+            if(practice&&Set.of("P18-B","P10-B","P27-B").contains(q.code())&&
+                Files.notExists(projects.resolve(q.code()),LinkOption.NOFOLLOW_LINKS)){
+                Path tmp=Files.createTempDirectory(projects,".variant-");
                 try{
                     PracticeFiles.blank(tmp,q);
                     Files.move(tmp,projects.resolve(q.code()));
@@ -67,6 +72,10 @@ final class TemplateUpdate {
             String fingerprint=digest(frame);
             String compact=digest(frame.replaceAll("\\s+"," "));
             String[] newer=recent.get(q.id());
+            String[] latest=last.get(q.id());
+            if(latest!=null&&(latest[1].equals(fingerprint)||latest[3].equals(compact)))newer=latest;
+            String[] preview=recent.get(q.id()+"-preview");
+            if(preview!=null&&(preview[1].equals(fingerprint)||preview[3].equals(compact)))newer=preview;
             if(newer!=null&&(newer[1].equals(fingerprint)||newer[3].equals(compact)))meta=newer;
             else if(!meta[1].equals(fingerprint)&&!fingerprint.equals(known.get(q.id()))&&
                     !meta[3].equals(compact))continue;
@@ -74,14 +83,17 @@ final class TemplateUpdate {
             if(!digest(String.join("\n",cases)).equals(meta[2]) &&
                !(q.id().equals("P06")&&cases.equals(q.cases().subList(0,9))) &&
                !cases.equals(q.cases()))continue;
-            String next=old.substring(0,start)+t.substring(t.indexOf(HEADER),t.indexOf(Engine.BEGIN))
+            // The former radix and stream interfaces cannot be graded with these new drivers.
+            boolean radix=q.id().equals("P12");
+            boolean replaced=q.id().equals("P10")||radix;
+            String next=replaced?t:old.substring(0,start)+t.substring(t.indexOf(HEADER),t.indexOf(Engine.BEGIN))
                 +m.group()+t.substring(t.indexOf(Engine.END)+Engine.END.length());
-            try{if(!Engine.extract(old).equals(Engine.extract(next)))continue;}
+            try{if(!replaced&&!Engine.extract(old).equals(Engine.extract(next)))continue;}
             catch(IllegalArgumentException malformed){continue;}
             if(backup==null){
                 Path backups=Files.createDirectories(home.resolve("backups"));
                 if(!Files.isDirectory(backups,LinkOption.NOFOLLOW_LINKS))throw new IOException("请检查备份目录");
-                backup=Files.createTempDirectory(backups,"before-1.5.4-");
+                backup=Files.createTempDirectory(backups,"before-1.5.7-");
             }
             Path out=Files.createDirectory(backup.resolve(q.code()));
             Files.copy(file,out.resolve("Test.java"));
@@ -98,6 +110,18 @@ final class TemplateUpdate {
                 replace(launch,Files.readString(launch).replace("Run P18\"","Run P18-A\""));
             }
             // Previous results stay available as history. Only a new run can validate the expanded tests.
+            if(radix){
+                Path progress=home.resolve("progress.properties");
+                if(practice&&Files.isRegularFile(progress,LinkOption.NOFOLLOW_LINKS)){
+                    var state=new Properties();
+                    try(var in=Files.newInputStream(progress)){state.load(in);}
+                    state.remove(q.id());
+                    state.remove(q.id()+".stamp");
+                    PracticeFiles.store(progress,state);
+                }
+                for(String name:List.of("output.dat","output.check"))
+                    if(Files.isRegularFile(out.resolve(name)))Files.deleteIfExists(d.resolve(name));
+            }
             replace(input,q.get("input.dat"));
             replace(file,next);
         }

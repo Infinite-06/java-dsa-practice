@@ -1,5 +1,9 @@
 void BFS(Map<Vertex, ArrayList<Vertex>> G, Vertex s) {
-    init(G);
+    for (Vertex v : G.keySet()) {
+        v.col = Color.WHITE;
+        v.d = Integer.MAX_VALUE;
+        v.pi = null;
+    }
     Queue<Vertex> q = new LinkedList<>();
     q.add(s);
     s.col = Color.GRAY;

@@ -24,7 +24,11 @@ class Exam {
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
-        double[] a = line.equals("_") ? new double[0] : Arrays.stream(line.split(" ")).mapToDouble(Double::parseDouble).toArray();
+        double[] a;
+        if (line.equals("_"))
+            a = new double[0];
+        else
+            a = Arrays.stream(line.split(" ")).mapToDouble(Double::parseDouble).toArray();
         return String.format(Locale.ROOT, "%.6f", e.Mean(a, a.length));
     }
 

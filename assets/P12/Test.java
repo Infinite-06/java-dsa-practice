@@ -5,18 +5,18 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P12    十进制基数排序
 --------------------------------------------------------------
-Implement decimal LSD radix sort and stable counting sort by digit.
-void radixSort(int a[])
-int[] countingSort(int a[], int idx)
+Implement decimal LSD radix sort using stable counting sort.
+int[] RadixSortDec(int[] A)
+int[] CountingSort(int[] A, int num)
+int numberdigit(int a, int n)
 
-输入为非负 int，_ 表示空数组。不得调用库排序。
-radixSort 从个位开始，逐位调用 countingSort，把每趟结果写回 a，最终升序。
-countingSort 仅按第 idx 位稳定升序排列，返回新数组，不修改输入。
-idx 从 0 到 9，0 表示个位，1 表示十位。缺少的高位视为 0。
-当前位相同的元素保持原相对顺序。
-
-普通输入测试完整排序。digit idx | 数组 仅测试指定的一趟计数排序。
-补全以上两个方法，包含方法声明。保留 Begin、End 和其余框架。
+A 包含非负 int，_ 表示空数组。不得调用库排序。
+RadixSortDec 返回升序数组。用最大值反复除以 10 确定位数，从个位开始，
+逐位调用 CountingSort。空数组或全零数组可直接返回。
+CountingSort 按第 num 位稳定升序排列，返回新数组，保留输入。
+numberdigit 返回第 n 位的数字。位号为 1 至 10，个位是第 1 位，缺位按 0。
+普通输入测试完整排序。digit num | 数组 测单趟排序，get a n 测取位。
+补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
 class Exam {
@@ -32,17 +32,19 @@ class Exam {
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
+        if (line.startsWith("get ")) {
+            int[] pair = ints(line.substring(4));
+            return "" + e.numberdigit(pair[0], pair[1]);
+        }
         if (line.startsWith("digit ")) {
             String[] parts = line.split(" [|] ");
-            int idx = Integer.parseInt(parts[0].substring(6));
+            int num = Integer.parseInt(parts[0].substring(6));
             int[] a = ints(parts[1]), before = a.clone();
-            int[] b = e.countingSort(a, idx);
+            int[] b = e.CountingSort(a, num);
             if (b == a || !Arrays.equals(a, before)) return "input changed";
             return Arrays.toString(b);
         }
-        int[] a = ints(line);
-        e.radixSort(a);
-        return Arrays.toString(a);
+        return Arrays.toString(e.RadixSortDec(ints(line)));
     }
 
     static int[] ints(String s) {

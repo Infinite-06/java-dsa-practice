@@ -160,6 +160,15 @@ public class Verify {
                 p.topics.setSelectedItem("模拟测试");
                 require(p.visible.size()==3,"sample filter");
                 p.topics.setSelectedItem("全部分类");
+                for(String key:List.of("P10","P27")){
+                    p.search.setText(key);
+                    require(p.visible.size()==1&&p.variants.isVisible()&&p.current.code().equals(key),"first version "+key);
+                    ((javax.swing.JButton)p.variants.getComponent(2)).doClick(0);
+                    require(p.current.code().equals(key+"-B")&&p.dir(p.current).endsWith(key+"-B"),"second version "+key);
+                    require(p.current.template().contains(p.current.name()),"variant banner "+key);
+                    ((javax.swing.JButton)p.variants.getComponent(1)).doClick(0);
+                    require(p.current.code().equals(key),"return first version "+key);
+                }
                 p.search.setText("dp");
                 require(p.visible.size()==6,"DP search");
                 p.search.setText("最大子数组");
@@ -333,21 +342,39 @@ public class Verify {
         int count=0;
         for (var f: checks) count+=f.get();
         System.out.printf("OK: %d programs, %d test cases, %d choice items%n",programs.size(),count,choices.size());
+        var stream=programs.stream().filter(q->q.code().equals("P19")).findFirst().orElseThrow();
+        var sf=Engine.features(stream,stream.answer());
+        require(sf.getOrDefault("maintain · CALL maxHeapify",0)==1&&stream.data()[5].equals("maintain")&&!stream.answer().contains("void maxHeapify"),"single stream update");
+        require(stream.cases().size()==64&&stream.expected().get(0).equals("[-1, 0, 1]"),"smallest k");
         var heaps=Engine.groups(programs).get("P18");
         require(heaps.size()==2&&heaps.get(0).code().equals("P18-A")&&heaps.get(1).code().equals("P18-B"),"heap variants");
         require(heaps.get(0).expected().equals(heaps.get(1).expected()),"same heap results");
         var radix=programs.stream().filter(q->q.code().equals("P08")).findFirst().orElseThrow();
         var methods=new JavaAssist(radix).headers;
-        require("void radixSort(int a[])".equals(methods.get("radixSort"))&&
-                "int[] countingSort(int a[], int idx)".equals(methods.get("countingSort")),"P08 completion");
-        require(radix.cases().size()==96&&radix.cases().stream().filter(c->c.startsWith("digit ")).count()==32,"single digit");
+        require("int[] RadixSortDec(int[] A)".equals(methods.get("RadixSortDec"))&&
+                "int[] CountingSort(int[] A, int num)".equals(methods.get("CountingSort"))&&
+                "int numberdigit(int a, int n)".equals(methods.get("numberdigit")),"P08 completion");
+        require(radix.cases().size()==136&&radix.cases().stream().filter(c->c.startsWith("digit ")).count()==32&&
+                radix.cases().stream().filter(c->c.startsWith("get ")).count()==40,"single digit");
         var rf=Engine.features(radix,radix.answer());
-        require(rf.containsKey("radixSort · CALL countingSort")&&rf.containsKey("countingSort · READ"),"P08 features");
-        try{
-            Engine.features(radix,radix.answer().substring(0,radix.answer().indexOf("int[] countingSort")));
-            throw new AssertionError("missing countingSort");
-        }catch(java.io.IOException expected){require(expected.getMessage().contains("countingSort"),"missing helper");}
-        require(count==3589&&programs.size()==55,"expanded cases");
+        require(rf.containsKey("RadixSortDec · CALL CountingSort")&&rf.containsKey("CountingSort · CALL numberdigit"),"P08 features");
+        for(String key:List.of("P10","P27")){
+            var group=Engine.groups(programs).get(key);
+            require(group.size()==2&&group.stream().allMatch(t->!t.variant().isBlank()),"variant labels "+key);
+            require(group.get(0).expected().equals(group.get(1).expected()),"consistent variants "+key);
+        }
+        for(var q:programs){
+            if(q.category().equals("递归与基础算法"))
+                require(!q.answer().contains("?")&&!q.template().contains("?"),"plain branches "+q.code());
+            if(q.category().equals("图论"))
+                require(!q.answer().contains("init(")&&!q.template().contains("init("),"inline initialization");
+            var features157=Engine.features(q,q.answer());
+            if(q.code().equals("P10-B"))require(features157.containsKey("searchHelper · CALL searchHelper"),"recursive lookup");
+            if(q.code().equals("P27-B"))require(features157.containsKey("IsBST · CALL Tree_Maximum")&&features157.containsKey("IsBST · CALL Tree_Minimum"),"ordinary BST");
+            if(q.code().equals("P42-A"))require(features157.containsKey("MaximumCrossingSubarray · READ")&&q.cases().size()==100,"cross method");
+            if(q.code().equals("P22"))require(q.expected().get(q.cases().indexOf("3 3 3")).equals("3 3 3 # # # #"),"duplicates left");
+        }
+        require(count==3793&&programs.size()==57,"expanded cases");
         var merge=programs.stream().filter(q->q.code().equals("P04")).findFirst().orElseThrow();
         var features=Engine.features(merge,merge.answer());
         require(features.containsKey("mergeSort · CALL merge")&&features.containsKey("merge · READ"),"grade both merge procedures");

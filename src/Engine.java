@@ -21,8 +21,9 @@ final class Engine {
         Task(String[] data){this(data,false);}
         String code(){return legacy||data.length<4?id():data[data.length-1];}
         String number(){return code().substring(0,3);}
-        String title(){return code().length()==3?name():name().split(" · ",2)[0];}
-        String variant(){return code().length()==3?"":name().split(" · ",2)[1];}
+        boolean hasVariant(){return program()&&!legacy&&!retired()&&name().contains(" · ");}
+        String title(){return !hasVariant()?name():name().split(" · ",2)[0];}
+        String variant(){return !hasVariant()?"":name().split(" · ",2)[1];}
         boolean retired(){return data.length==3;}
         Task original(){return new Task(data,true);}
         String id(){return data[0];}

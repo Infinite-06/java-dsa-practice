@@ -24,7 +24,9 @@ class Exam {
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
-        String s = line.equals("_") ? "" : line;
+        String s = line;
+        if (line.equals("_"))
+            s = "";
         return "" + e.Reverse(s, s.length());
     }
 

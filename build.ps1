@@ -32,7 +32,7 @@ try {
     }
     if ($Installer) {
         $images=Join-Path $work 'image'
-        jpackage --type app-image --name ALG --app-version 1.5.5 --input $app --main-jar Practice.jar --main-class Practice --dest $images --runtime-image $Runtime --icon practice.ico --vendor ALG --java-options '-Dfile.encoding=UTF-8'
+        jpackage --type app-image --name ALG --app-version 1.5.7 --input $app --main-jar Practice.jar --main-class Practice --dest $images --runtime-image $Runtime --icon practice.ico --vendor ALG --java-options '-Dfile.encoding=UTF-8'
         Assert-ToolExit
         $root=Join-Path $images 'ALG'
         Copy-Item -LiteralPath 'assets\guide.txt' -Destination (Join-Path $root '使用说明.txt')
@@ -49,7 +49,7 @@ try {
         [IO.File]::WriteAllLines((Join-Path $work 'uninstall-files.nsh'),[string[]]$lines,[Text.UTF8Encoding]::new($true))
         & $MakeNsis /V3 (Join-Path $work 'setup.nsi')
         Assert-ToolExit
-        Write-Output (Join-Path $work 'ALG-Setup-1.5.5-x64.exe')
+        Write-Output (Join-Path $work 'ALG-Setup-1.5.7-x64.exe')
     } else {
         $exe=Join-Path $package 'ALG.exe'
         java -cp $jar PracticeFiles (Join-Path $package 'projects')

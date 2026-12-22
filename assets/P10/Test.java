@@ -3,14 +3,19 @@ import java.nio.file.*;
 import java.util.*;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P10    数据流最大 k 项
+【Programming Design】    Practice P10    数据流最小 k 项
 --------------------------------------------------------------
-Keep the k largest values seen so far using a min heap.
-void offer(Heap q, int k, int num)
+Update a full max heap to keep the k smallest values seen so far.
+void maintain(int[] a, int k, int num)
 
-首项是 k ≥ 1，随后是数据流。q 为容量 k+1 的最小堆。每读入一个整数调用一次
-offer，保留到目前为止最大的 k 项，不足 k 项则全保留。框架按升序输出，允许重复。
-补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
+只补全 maintain 方法，包含声明。保留 Begin、End 和其余框架。
+首项为 k ≥ 1，随后是数据流，重复值分别计数。框架用前 k 项建好最大堆。
+不足 k 项时全部保留。堆满后，每读入一个 num，框架调用一次 maintain。
+
+若 num ≥ a[0]，直接丢弃，堆不变。
+若 num < a[0]，用 num 替换堆顶，然后从根调用一次 maxHeapify(a, 1, k)。
+框架已提供下沉操作，逻辑编号从 1 起，堆顶存放在 a[0]。
+每次更新最多 O(log k)。框架最终将保留的数按升序输出。
 ------------------------------------------------------------*/
 
 class Exam {
@@ -18,64 +23,82 @@ class Exam {
 
     // TODO
 
-
     /********** End **********/
-}
 
-class Heap {
-    private final int[] a;
-    private int heapSize;
-
-    Heap(int capacity) { a = new int[capacity + 1]; }
-    int size() { return heapSize; }
-    int top() { return a[1]; }
-
-    void push(int key) {
-        a[++heapSize] = Integer.MAX_VALUE;
-        decreaseKey(heapSize, key);
-    }
-
-    private void decreaseKey(int i, int key) {
-        if (key > a[i]) throw new IllegalArgumentException();
-        a[i] = key;
-        while (i > 1 && a[i / 2] > a[i]) {
-            swap(i / 2, i);
-            i /= 2;
+    void maxHeapify(int[] a, int i, int heapSize) {
+        int l = 2 * i, r = 2 * i + 1;
+        int largest;
+        if (l <= heapSize && a[l - 1] > a[i - 1])
+            largest = l;
+        else
+            largest = i;
+        if (r <= heapSize && a[r - 1] > a[largest - 1])
+            largest = r;
+        if (largest != i) {
+            swap(a, i, largest);
+            maxHeapify(a, largest, heapSize);
         }
     }
 
-    void pop() {
-        if (heapSize == 0) throw new NoSuchElementException();
-        a[1] = a[heapSize--];
-        minHeapify(1);
-    }
-
-    private void minHeapify(int i) {
-        int l = 2 * i, r = l + 1, smallest = i;
-        if (l <= heapSize && a[l] < a[i]) smallest = l;
-        if (r <= heapSize && a[r] < a[smallest]) smallest = r;
-        if (smallest != i) {
-            swap(i, smallest);
-            minHeapify(smallest);
-        }
-    }
-
-    private void swap(int i, int j) {
-        int temp = a[i];
-        a[i] = a[j];
-        a[j] = temp;
+    void swap(int[] a, int i, int j) {
+        int t = a[i - 1];
+        a[i - 1] = a[j - 1];
+        a[j - 1] = t;
     }
 }
 
 public class Test {
-    static String test(String line) throws Exception {
-        Exam e = new Exam();
-        int[] a = ints(line);
-        Heap q = new Heap(a[0] + 1);
-        for (int i = 1; i < a.length; i++) e.offer(q, a[0], a[i]);
-        int[] b = new int[q.size()];
-        for (int j = 0; j < b.length; j++) { b[j] = q.top(); q.pop(); }
-        return Arrays.toString(b);
+    static class Probe extends Exam {
+        int calls;
+        boolean inside, valid;
+        int[] heap, expected;
+        @Override public void maxHeapify(int[] a, int i, int heapSize) {
+            if (inside) {
+                super.maxHeapify(a, i, heapSize);
+                return;
+            }
+            if (expected != null) {
+                calls++;
+                if (a != heap || i != 1 || heapSize != heap.length || !Arrays.equals(a, expected)) {
+                    valid = false;
+                    return;
+                }
+            }
+            inside = true;
+            try { super.maxHeapify(a, i, heapSize); }
+            finally { inside = false; }
+        }
+    }
+
+    static boolean isHeap(int[] a) {
+        for (int i = 1; i < a.length; i++)
+            if (a[(i - 1) / 2] < a[i]) return false;
+        return true;
+    }
+
+    static String test(String line) {
+        int[] input = ints(line);
+        int k = input[0], size = Math.min(k, input.length - 1);
+        int[] a = Arrays.copyOfRange(input, 1, size + 1);
+        Probe e = new Probe();
+        for (int i = size / 2; i >= 1; i--) e.maxHeapify(a, i, size);
+        e.heap = a;
+        if (!isHeap(a)) return "invalid initial max heap";
+        for (int j = size + 1; j < input.length; j++) {
+            int num = input[j];
+            boolean replace = num < a[0];
+            e.expected = a.clone();
+            if (replace) e.expected[0] = num;
+            e.calls = 0;
+            e.valid = true;
+            e.maintain(a, k, num);
+            if (!replace) {
+                if (e.calls != 0 || !Arrays.equals(a, e.expected)) return "expected discard";
+            } else if (!e.valid || e.calls != 1) return "expected one root heapify";
+            if (!isHeap(a)) return "invalid heap after update";
+        }
+        Arrays.sort(a);
+        return Arrays.toString(a);
     }
 
     static int[] ints(String s) {

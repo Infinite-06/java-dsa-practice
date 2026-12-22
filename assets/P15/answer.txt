@@ -1,3 +1,7 @@
 int productOdd(int[] a, int n) {
-    return n > 0 ? ((a[n - 1] % 2 == 1) ? a[n - 1] : 1) * productOdd(a, n - 1) : 1;
+    if (n == 0)
+        return 1;
+    if (a[n - 1] % 2 == 1)
+        return a[n - 1] * productOdd(a, n - 1);
+    return productOdd(a, n - 1);
 }

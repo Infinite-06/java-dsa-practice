@@ -1,5 +1,6 @@
-void offer(Heap q, int k, int num) {
-    q.push(num);
-    if (q.size() > k)
-        q.pop();
+void maintain(int[] a, int k, int num) {
+    if (num < a[0]) {
+        a[0] = num;
+        maxHeapify(a, 1, k);
+    }
 }

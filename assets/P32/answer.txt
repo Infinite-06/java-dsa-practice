@@ -3,7 +3,7 @@ void Insert(TreeNode z) {
     TreeNode x = root;
     while (x != null) {
         y = x;
-        if (z.key < x.key)
+        if (z.key <= x.key)
             x = x.left;
         else
             x = x.right;
@@ -12,7 +12,7 @@ void Insert(TreeNode z) {
     z.parent = y;
     if (y == null)
         root = z;
-    else if (z.key < y.key)
+    else if (z.key <= y.key)
         y.left = z;
     else
         y.right = z;

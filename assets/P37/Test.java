@@ -12,6 +12,7 @@ void BFS(Map<Vertex, ArrayList<Vertex>> G, Vertex s)
 首项为顶点数，顶点从 A 连续编号。其后为起点和有向边，按输入顺序访问邻接表。
 输出可达顶点的访问顺序，每个键后跟一个空格。记录深度 d、父结点 pi，完成时置
 黑。框架追加各黑色顶点的 键:深度:父键。
+在方法开头遍历 G.keySet()，重置顶点的颜色、d 和 pi。图上可能有旧标记。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -22,14 +23,6 @@ class Exam {
 
 
     /********** End **********/
-
-    void init(Map<Vertex, ArrayList<Vertex>> G) {
-        for (Vertex v : G.keySet()) {
-            v.col = Color.WHITE;
-            v.d = Integer.MAX_VALUE;
-            v.pi = null;
-        }
-    }
 }
 
 class Vertex implements Comparable<Vertex> {
@@ -64,6 +57,12 @@ public class Test {
         }
         for (int i = 2; i < t.length; i++)
             G.get(v[t[i].charAt(0)-'A']).add(v[t[i].charAt(1)-'A']);
+        // A previous traversal may have left marks on the graph.
+        for (Vertex x : v) {
+            x.col = Color.BLACK;
+            x.d = -1;
+            x.pi = x;
+        }
         e.BFS(G, v[t[1].charAt(0)-'A']);
         System.out.println();
         for (Vertex x : v)

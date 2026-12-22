@@ -30,6 +30,10 @@ def build(values):
  if not values:return None
  x=values[0]
  return [x,build([k for k in values[1:] if k<x]),build([k for k in values[1:] if k>=x])]
+def insert_left(values):
+ if not values:return None
+ x=values[0]
+ return [x,insert_left([v for v in values[1:] if v<=x]),insert_left([v for v in values[1:] if v>x])]
 def enc(t):
  if t is None:return '#'
  return seq([t[0],enc(t[1]),enc(t[2])])
@@ -164,7 +168,7 @@ def gen(k,j,r):
   s=f'{i+int(k.endswith("A"))} {h} | '+seq(a)
   down(a,i,h);return s,a
  if p==19:
-  m=pick([1,2,n,n+1,n//2]);return seq([m]+a),sorted(a)[-m:]
+  m=pick([1,2,n,n+1,n//2]);return seq([m]+a),sorted(a)[:m]
  if p in (20,21):
   v=r.sample(ABC,ri(2,26));t=build(sorted(v,reverse=j%2==1) if j%6<2 else v)
   pre,ino,post=(walk(t,o) for o in [(0,1,2),(1,0,2),(1,2,0)])
@@ -246,8 +250,12 @@ def gen(k,j,r):
  return graph(k,j,r)
 total=0
 for row in lines(Path('assets/programs.tsv')):
- f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0]);src=old/('P08' if p==18 else f[0])
+ f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0]);src=old/{18:'P08',10:'P02',27:'P36'}.get(p,f[0])
  data=dict(zip(lines(src/'input.dat'),lines(src/'expected.dat'),strict=True))
+ if p==19:
+  data={s:str(sorted(list(map(int,s.split()))[1:])[:int(s.split()[0])]) for s in data}
+  for s in ["3 9 4 7 9 12 8 8 4 4", "2 3 1 3 3 3", "1 0 -2147483648 2147483647", "4 9 8 7 6 5 4 3 2 1","3 2147483647 0 -1 -2147483648 -2147483648 0"]:
+   a=list(map(int,s.split()));data[s]=str(sorted(a[1:])[:a[0]])
  # Start with an ordinary case that illustrates the operation.
  sample={'P34':'Java17','P37':'-8 -2 -2 0 3','P42-A':'-2 1 -3 4 -1 2 1 -5 4','P42-B':'-2 3 -2 0 -8'}.get(k)
  if sample:data={sample:data[sample],**data}
@@ -275,8 +283,23 @@ for row in lines(Path('assets/programs.tsv')):
                   (i,[53,13,82,41,22,11,21,32,17,7,7,10,0]),
                   (i,[hi,0,1000000000,2000000000,100,10,0,999999999]+[r.randrange(hi+1) for _ in range(18)])])
   for i,values in digits:
-   data[f'digit {i} | '+(seq(values) or '_')]=str(sorted(values,key=lambda x:x//(10**i)%10))
- assert len(data)=={8:96,29:13,35:10,39:45,40:225}.get(p,64)
+   data[f'digit {i+1} | '+(seq(values) or '_')]=str(sorted(values,key=lambda x:x//(10**i)%10))
+  for i in range(1,11):
+   for x in (0,hi,1023456789,10**(i-1)):
+    data[f'get {x} {i}']=str(x//10**(i-1)%10)
+ if p==22:
+  for key in data:
+   data[key]=enc(insert_left([] if key=='_' else list(map(int,key.split()))))
+ if k=='P42-A':
+  cross=[(0,0,1,[0,0]),(1,2,4,[80,-2,-1,-4,-1,90]),(0,1,3,[0,1,1,0]),(0,0,1,[-1,-5])]
+  while len(cross)<36:
+   v=[r.randint(-8,8) for _ in range(r.randint(5,21))]
+   mid=r.randrange(1,len(v)-2)
+   cross.append((r.randint(0,mid),mid,r.randint(mid+1,len(v)-1),v))
+  for left,mid,right,v in cross:
+   bestsum,i,negj=max((sum(v[i:j+1]),i,-j) for i in range(left,mid+1) for j in range(mid+1,right+1))
+   data[f'cross {left} {mid} {right} | '+seq(v)]=str([i,-negj,bestsum])
+ assert len(data)==(100 if k=='P42-A' else {8:136,29:13,35:10,39:45,40:225}.get(p,64)),(k,len(data))
  for name,vals in [('input',data.keys()),('expected',data.values())]:
   (dest/(name+'.dat')).write_text('\n'.join(vals)+'\n',encoding='utf-8',newline='\n')
  total+=len(data)
