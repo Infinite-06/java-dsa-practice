@@ -10,7 +10,8 @@ alive.
 public int calculateMinimumHP(int[][] dungeon)
 
 从左上出发，只能向右或下。进入每格立即加上格值，生命值始终 ≥ 1。行间分号，
-行内空格。
+行内空格。原地更新 dungeon，不另开二维表。null 或空矩阵返回 0，
+输入 null、_ 和 [] 分别表示空引用、零行和零列。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -26,10 +27,14 @@ class Exam {
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
+        if (line.equals("null")) return "" + e.calculateMinimumHP(null);
+        if (line.equals("_")) return "" + e.calculateMinimumHP(new int[0][0]);
+        if (line.equals("[]")) return "" + e.calculateMinimumHP(new int[1][0]);
         String[] t = line.split(";");
         int[][] a = new int[t.length][];
         for (int i = 0; i < a.length; i++) a[i] = ints(t[i]);
-        return "" + e.calculateMinimumHP(a);
+        int result = e.calculateMinimumHP(a);
+        return a[0][0] == result ? "" + result : "update dungeon in place";
     }
 
     static int[] ints(String s) {

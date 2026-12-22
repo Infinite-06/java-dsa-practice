@@ -1,14 +1,24 @@
 public void Enqueue(double x) throws Exception {
-    if ((tail + 1) % data.length == head)
+    if (tail == head)
         throw new Exception("Overflow");
-    data[tail] = x;
-    tail = (tail + 1) % data.length;
+    array[tail] = x;
+    if (head == -1)
+        head = tail;
+    if (tail + 1 == size)
+        tail = 0;
+    else
+        tail++;
 }
 
 public double Dequeue() throws Exception {
-    if (head == tail)
+    if (head == -1)
         throw new Exception("Underflow");
-    double tmp = data[head];
-    head = (head + 1) % data.length;
-    return tmp;
+    double result = array[head];
+    if (head + 1 == size)
+        head = 0;
+    else
+        head++;
+    if (head == tail)
+        head = -1;
+    return result;
 }

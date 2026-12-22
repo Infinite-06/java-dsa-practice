@@ -11,6 +11,7 @@ void Dijktra(Map<Vertexx, Map<Vertexx, Integer>> G, Vertexx R)
 第一项为顶点数，从 A 连续编号。AB4 表示边 AB 权重 4，权值为 0 到 99。有向图，
 源点 A。设置 key 为距离、pi 为前驱，按字母序输出距离。不可达保留
 Integer.MAX_VALUE，前驱为 null。保留作业方法名。
+框架先从末顶点运行，再用同一张图从 A 运行。每次都要重置所有顶点的 key、pi。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -59,6 +60,7 @@ public class Test {
             G.get(a).put(b,w);
 
         }
+        e.Dijktra(G, v[n - 1]);
         e.Dijktra(G, v[0]);
 
         int[] d = new int[n];

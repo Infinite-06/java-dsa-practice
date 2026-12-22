@@ -4,3 +4,4 @@
 [Underflow, Underflow, true]
 [-1.0, 0.0, true]
 [7.0, Overflow, 9.0, 8.0, 5.0, true]
+[4.0, 7.0, Underflow, true]

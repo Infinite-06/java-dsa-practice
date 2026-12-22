@@ -5,11 +5,13 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P50    钢条切割 · 记忆化
 --------------------------------------------------------------
-Compute maximum rod-cutting revenue using memoized recursion.
-int calcu(int n, int a[], int r[])
+Implement MEMOIZED-CUT-ROD and its recursive auxiliary method.
+int memoizedCutRod(int[] p, int n)
+int memoizedCutRodAux(int[] p, int n, int[] r)
 
-钢条长度 n 等于正价格表长度，a[i−1] 是长度 i 的售价。可不切，求全部售出的
-最高收入。缓存 r 初始填入 Integer.MIN_VALUE。
+输入依次给出长度 1 到 n 的正整数售价。框架已转换为从 1 开始的价格表 p。
+p[0] 为 0。用 r[0..n] 保存各长度的最优收益，允许整根出售。_ 表示长度 0。
+返回长度 n 的最大总收益。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -26,9 +28,9 @@ public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
         int[] a = ints(line);
-        int[] r = new int[a.length];
-        Arrays.fill(r, Integer.MIN_VALUE);
-        return "" + e.calcu(a.length, a, r);
+        int[] p = new int[a.length + 1];
+        System.arraycopy(a, 0, p, 1, a.length);
+        return "" + e.memoizedCutRod(p, a.length);
     }
 
     static int[] ints(String s) {

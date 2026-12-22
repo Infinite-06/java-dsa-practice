@@ -10,8 +10,8 @@ list.
 public void insert(Node x)
 public void delete(Node x)
 
-输入首项为待删键，其余从左到右依次头插，再删除链表中首个匹配结点。删除 nil
-不做操作。输出删除前后序列，检查双向链接。
+输入首项为待删键，其余从左到右依次头插，再删除链表中首个匹配结点。未命中时
+框架跳过删除。输出删除前后序列，检查双向链接。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -26,32 +26,29 @@ class Exam {
     Node nil;
     public Exam() {
         nil = new Node();
-        nil.pre = nil.nxt = nil;
+        nil.prev = nil.next = nil;
     }
 
     public Node search(int key) {
-        return searchHelper(key, nil.nxt);
-    }
-
-    private Node searchHelper(int key, Node now) {
-        if (now == nil || now.key == key)
-            return now;
-        return searchHelper(key, now.nxt);
+        Node x = nil.next;
+        while (x != nil && x.key != key)
+            x = x.next;
+        return x;
     }
 }
 
 class Node {
     int key;
-    Node pre, nxt;
+    Node prev, next;
 
     public Node() {
         key = 0;
-        pre = nxt = null;
+        prev = next = null;
     }
 
     public Node(int x) {
         key = x;
-        pre = nxt = null;
+        prev = next = null;
     }
 }
 
@@ -62,7 +59,8 @@ public class Test {
         for (int i = 1; i < a.length; i++) e.insert(new Node(a[i]));
         String before = show(e);
         if (before.equals("link error")) return before;
-        e.delete(e.search(a[0]));
+        Node hit = e.search(a[0]);
+        if (hit != e.nil) e.delete(hit);
         return before + " -> " + show(e);
     }
 
@@ -75,8 +73,8 @@ public class Test {
         ArrayList<Integer> a = new ArrayList<>();
         Node p = e.nil;
         do {
-            if (p.nxt.pre != p || p.pre.nxt != p || a.size() > 100) return "link error";
-            p = p.nxt;
+            if (p.next.prev != p || p.prev.next != p || a.size() > 100) return "link error";
+            p = p.next;
             if (p != e.nil) a.add(p.key);
         } while (p != e.nil);
         return a.toString();

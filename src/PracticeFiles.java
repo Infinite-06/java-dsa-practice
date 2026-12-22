@@ -21,10 +21,12 @@ final class PracticeFiles {
     }
 
     private static final String LAYOUT=".numbering-v2";
+    private static final String COURSE=".course-v3";
     static void initialize(Path projects)throws IOException{
         Files.createDirectory(projects);
         for(var q:Engine.tasks(true))blank(projects.resolve(q.code()),q);
         Files.writeString(projects.resolve(LAYOUT),"2\n");
+        Files.writeString(projects.resolve(COURSE),"3\n");
     }
 
     // Used by the Windows release builder. Never overwrite existing projects.
@@ -33,7 +35,7 @@ final class PracticeFiles {
         initialize(Path.of(args[0]));
     }
 
-    private static void migrateProject(Engine.Task q,Path from,Path to,Properties state)throws Exception{
+    private static void migrateProject(Engine.Task q,Path from,Path to,Properties state,boolean numbered)throws Exception{
         if(Files.notExists(from)){blank(to,q);return;}
         try(var files=Files.walk(from)){
             for(Path file:files.toList()){
@@ -42,7 +44,7 @@ final class PracticeFiles {
                 else Files.copy(file,dest);
             }
         }
-        if(q.code().equals(q.id()))return;
+        if(numbered||q.code().equals(q.id()))return;
         Path source=to.resolve("Test.java"),check=to.resolve("output.check");
         String text=Files.readString(source);
         if(!text.contains("Practice "+q.id()+" "))throw new IOException("题号与原项目不符\n"+from);
@@ -70,14 +72,15 @@ final class PracticeFiles {
     /** Switch all numbered folders together. The old projects and progress file remain in backups. */
     static Path upgrade(Path home)throws Exception{
         Path projects=home.resolve("projects"),progress=home.resolve("progress.properties");
-        if(Files.isRegularFile(projects.resolve(LAYOUT)))return null;
+        if(Files.isRegularFile(projects.resolve(COURSE)))return null;
+        boolean numbered=Files.isRegularFile(projects.resolve(LAYOUT));
         if(Files.notExists(projects))throw new IOException("找不到 projects，请检查安装目录。");
         visit(projects,false);
         if(Files.exists(progress))visit(progress,false);
         Path backups=Files.createDirectories(home.resolve("backups"));
         var info=Files.readAttributes(backups,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
         if(info.isOther()||info.isSymbolicLink()||!info.isDirectory())throw new IOException("备份目录不可用");
-        Path backup=Files.createTempDirectory(backups,"before-1.2-");
+        Path backup=Files.createTempDirectory(backups,"before-1.3-");
         Path fresh=Files.createDirectory(backup.resolve("new")),old=backup.resolve("projects");
         boolean moved=false,installed=false;
         try{
@@ -86,7 +89,30 @@ final class PracticeFiles {
                 Files.copy(progress,backup.resolve("progress.properties"));
                 try(var in=Files.newInputStream(progress)){state.load(in);}
             }
-            for(var q:Engine.tasks(true))migrateProject(q,projects.resolve(q.id()),fresh.resolve(q.code()),state);
+            for(var q:Engine.tasks(true)){
+                Path from=projects.resolve(numbered?q.code():q.id()),to=fresh.resolve(q.code());
+                if(Engine.revised(q)){
+                    // Keep incompatible attempts intact in the backup. Never run an old
+                    // submission against a different question or carry its grade forward.
+                    blank(to,q);
+                    state.remove(q.id());
+                    state.remove(q.id()+".stamp");
+                    continue;
+                }
+                migrateProject(q,from,to,state,numbered);
+                String stamp=state.getProperty(q.id()+".stamp");
+                if(stamp!=null && Files.isRegularFile(to.resolve("output.check")) &&
+                        stamp.equals(Files.readString(to.resolve("output.check")).strip())){
+                    try{
+                        var grade=Engine.grade(q,to);
+                        if(stamp.equals(grade.stamp()))state.setProperty(q.id(),Ui.num(grade.total()));
+                    }catch(Exception stale){
+                        // The old last score remains visible until a successful new run.
+                    }
+                }
+            }
+            for(var q:Engine.oldChoices())state.remove(q.id());
+            Files.writeString(fresh.resolve(COURSE),"3\n");
             Files.writeString(fresh.resolve(LAYOUT),"2\n");
             Files.move(projects,old);moved=true;
             Files.move(fresh,projects);installed=true;

@@ -56,6 +56,16 @@ final class Engine {
         int weight(){return id().equals("P02")?7:6;}
         public String toString(){return code()+"   "+name();}
     }
+    // Stable ids, not the displayed numbers. Only these projects need new templates.
+    private static final Set<String> REVISED=Set.of(
+        "P09","P26","P27","P24","P28","P25","P29","P08","P10","P36","P44",
+        "P45","P47","P46","P49","P50","P38","P51","P39","P42","P43");
+    static List<Task> oldChoices(){
+        return resource("old-choices-v2.tsv").lines().map(s->new Task(s.split("\t",-1))).toList();
+    }
+    static boolean revised(Task q){
+        return REVISED.contains(q.id());
+    }
     static List<Task> tasks(boolean program) {
         return resource(program?"programs.tsv":"choices.tsv").lines().filter(s->!s.isBlank())
             .map(s->new Task(s.split("\t",-1))).toList();
@@ -164,6 +174,10 @@ final class Engine {
             return visitor.counts;
         }
     }
+    // Compare the integer counts before rounding the displayed percentage.
+    static double stylePoints(int weight,int hits,int count) {
+        return 2L*hits > count ? weight : weight*(double)hits/count;
+    }
     record Grade(int hits,int count,int passed,List<String> got,List<String> details,
                  double result,double style,String snippet,String stamp) {
         double sim(){return hits*100.0/count;}
@@ -189,6 +203,6 @@ final class Engine {
         for(int i=0;i<exp.size();i++)if(exp.get(i).equals(got.get(i)))passed++;
         if(!stamp.equals(stamp(dir)))throw new IOException("评分期间文件发生变化，请重新运行。");
         return new Grade(hits,count,passed,got,details,(10-task.weight())*passed/(double)exp.size(),
-                task.weight()*hits/(double)count,snippet,stamp);
+                stylePoints(task.weight(),hits,count),snippet,stamp);
     }
 }

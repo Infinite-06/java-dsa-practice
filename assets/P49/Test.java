@@ -5,11 +5,12 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P49    钢条切割 · 迭代
 --------------------------------------------------------------
-Compute maximum rod-cutting revenue using bottom-up DP.
-int calcu(int n, int a[])
+Implement BOTTOM-UP-CUT-ROD.
+int bottomUpCutRod(int[] p, int n)
 
-钢条长度 n 等于正价格表长度，a[i−1] 是长度 i 的售价。可不切，求全部售出的
-最高收入。
+输入依次给出长度 1 到 n 的正整数售价。框架已转换为从 1 开始的价格表 p。
+p[0] 为 0。用 r[0..n] 保存各长度的最优收益，允许整根出售。_ 表示长度 0。
+返回长度 n 的最大总收益。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -26,7 +27,9 @@ public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
         int[] a = ints(line);
-        return "" + e.calcu(a.length, a);
+        int[] p = new int[a.length + 1];
+        System.arraycopy(a, 0, p, 1, a.length);
+        return "" + e.bottomUpCutRod(p, a.length);
     }
 
     static int[] ints(String s) {

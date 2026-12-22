@@ -10,6 +10,7 @@ void Prim(Map<Vertex, Map<Vertex, Integer>> G, Vertex R)
 
 第一项为顶点数，从 A 连续编号。AB4 表示边 AB 权重 4，权值为 0 到 99。无向连
 通图，从 A 开始。设置 key 为连接边权、pi 为父结点。根 key=0，输出总权。
+框架先从末顶点运行，再用同一张图从 A 运行。每次都要重置所有顶点的 key、pi。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -58,6 +59,7 @@ public class Test {
             G.get(a).put(b,w);
             G.get(b).put(a,w);
         }
+        e.Prim(G, v[n - 1]);
         e.Prim(G, v[0]);
 
         int sum = 0;

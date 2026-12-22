@@ -3,13 +3,14 @@ import java.nio.file.*;
 import java.util.*;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P08    最小堆下沉
+【Programming Design】    Practice P08    最大堆下沉
 --------------------------------------------------------------
-Restore the min-heap property by moving node i down.
-void heapify(int[] a, int i, int n)
+Implement recursive MAX-HEAPIFY.
+void maxHeapify(int[] a, int i, int n)
 
-逻辑编号从 1 起，数组从 0 起。n 是堆大小。相等时不下沉，两子相同先左。框架从
-末个非叶结点逆序调用并输出建堆结果。_ 表示空。
+堆的逻辑编号从 1 起，编号 i 对应 a[i−1]，堆大小为 n。递归恢复最大堆性质。
+仅当孩子更大时交换。两个孩子同为最大且大于父结点时优先左孩子。
+框架自底向上建堆并输出数组。_ 表示空数组。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -21,9 +22,9 @@ class Exam {
 
     /********** End **********/
 
-    void buildMinheap(int[] a, int size) {
+    void buildMaxHeap(int[] a, int size) {
         for (int i = size / 2; i > 0; i--)
-            heapify(a, i, size);
+            maxHeapify(a, i, size);
     }
 
     void swap(int[] a, int l, int r) {
@@ -37,7 +38,7 @@ public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
         int[] a = ints(line);
-        e.buildMinheap(a, a.length);
+        e.buildMaxHeap(a, a.length);
         return Arrays.toString(a);
     }
 

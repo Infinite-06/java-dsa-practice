@@ -4,14 +4,16 @@ import java.util.*;
 import java.awt.Color;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P39    递归深度优先搜索
+【Programming Design】    Practice P39    深度优先搜索 · 全图遍历
 --------------------------------------------------------------
-Implement recursive DFS from the source.
-void recursionHelper(Map<Vertex, ArrayList<Vertex>> G, Vertex u)
+Implement DFS over the entire directed graph.
+void DFS(Map<Vertex, ArrayList<Vertex>> G)
 
-首项为顶点数，顶点从 A 连续编号。其后为起点和有向边，按输入顺序访问邻接表。
-输出可达顶点的访问顺序，每个键后跟一个空格。记录深度 d、父结点 pi，完成时置
-黑。框架追加各黑色顶点的 键:深度:父键。
+首项为顶点数，随后是有向边。按字母顺序遍历 G.keySet()，使用给定的
+dfsVisit 访问所有分量。每次调用必须重新初始化颜色、父结点和时钟。
+框架会先设置旧状态以检查初始化。
+顶点从 A 连续编号，AB 表示 A 到 B 的边。框架按字母序输出已完成顶点的
+键:d:f:父键，根的父键用 - 表示。无需自行打印。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -23,34 +25,34 @@ class Exam {
 
     /********** End **********/
 
-    void init(Map<Vertex, ArrayList<Vertex>> G) {
-        for (Vertex v : G.keySet()) {
-            v.col = Color.WHITE;
-            v.d = Integer.MAX_VALUE;
-            v.pi = null;
-        }
-    }
+    int time;
 
-    void DfsRecursion(Map<Vertex, ArrayList<Vertex>> G, Vertex s) {
-        init(G);
-        s.col = Color.GRAY;
-        s.d = 0;
-        s.pi = null;
-        recursionHelper(G, s);
-        System.out.println();
+    void dfsVisit(Map<Vertex, ArrayList<Vertex>> G, Vertex u) {
+        time++;
+        u.d = time;
+        u.col = Color.GRAY;
+        for (Vertex v : G.get(u)) {
+            if (v.col == Color.WHITE) {
+                v.pi = u;
+                dfsVisit(G, v);
+            }
+        }
+        u.col = Color.BLACK;
+        time++;
+        u.f = time;
     }
 }
 
 class Vertex implements Comparable<Vertex> {
     char key;
     Color col;
-    int d;
+    int d, f;
     Vertex pi;
 
     Vertex(char k) {
         key = k;
         col = Color.WHITE;
-        d = Integer.MAX_VALUE;
+        d = f = 0;
         pi = null;
     }
 
@@ -71,14 +73,19 @@ public class Test {
             v[i] = new Vertex((char)('A' + i));
             G.put(v[i], new ArrayList<>());
         }
-        for (int i = 2; i < t.length; i++)
+        for (int i = 1; i < t.length; i++)
             G.get(v[t[i].charAt(0)-'A']).add(v[t[i].charAt(1)-'A']);
-        e.DfsRecursion(G, v[t[1].charAt(0)-'A']);
-        System.out.println();
+        e.time = 100;
+        for (Vertex x : v) {
+            x.col = Color.BLACK;
+            x.pi = x;
+        }
+        e.DFS(G);
+        StringJoiner out = new StringJoiner(" ");
         for (Vertex x : v)
             if (x.col == Color.BLACK)
-                System.out.print(x.key + ":" + x.d + ":" + (x.pi == null ? "-" : x.pi.key) + " ");
-        return null;
+                out.add(x.key + ":" + x.d + ":" + x.f + ":" + (x.pi == null ? "-" : x.pi.key));
+        return out.toString();
     }
 
     public static void main(String[] args) throws Exception {

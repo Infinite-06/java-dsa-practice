@@ -1,12 +1,11 @@
-void recursionHelper(Map<Vertex, ArrayList<Vertex>> G, Vertex u) {
-    System.out.print(u.key + " ");
-    for (Vertex v : G.get(u)) {
-        if (v.col != Color.WHITE)
-            continue;
-        v.col = Color.GRAY;
-        v.d = u.d + 1;
-        v.pi = u;
-        recursionHelper(G, v);
+void DFS(Map<Vertex, ArrayList<Vertex>> G) {
+    for (Vertex u : G.keySet()) {
+        u.col = Color.WHITE;
+        u.pi = null;
     }
-    u.col = Color.BLACK;
+    time = 0;
+    for (Vertex u : G.keySet()) {
+        if (u.col == Color.WHITE)
+            dfsVisit(G, u);
+    }
 }

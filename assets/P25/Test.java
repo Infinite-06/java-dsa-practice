@@ -5,12 +5,13 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P25    循环队列
 --------------------------------------------------------------
-Implement a circular queue with one unused cell.
+Implement a circular queue using all cells.
 public void Enqueue(double x) throws Exception
 public double Dequeue() throws Exception
 
 首项为容量，数字表示加入，单独的 - 表示取出。满和空分别抛出消息为 Overflow、
-Underflow 的 Exception。输出取出值和异常。保留一个空槽。
+Underflow 的 Exception。输出取出值和异常。容量为正。head = −1 表示空，tail = head 表示满。
+数组可全部使用，读写下标到达末尾后回到 0。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -22,14 +23,14 @@ class Exam {
 
     /********** End **********/
 
-    private double data[];
-    private int head;
-    private int tail;
+    private double[] array;
+    private int head, tail, size;
 
     public Exam(int size) {
-        head = 0;
+        this.size = size;
+        array = new double[size];
+        head = -1;
         tail = 0;
-        data = new double[size + 1];
     }
     Exam() { this(1); }
 }

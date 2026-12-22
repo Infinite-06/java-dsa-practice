@@ -4,14 +4,14 @@ import java.util.*;
 import java.awt.Color;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P38    DFS 入栈时标记
+【Programming Design】    Practice P38    深度优先搜索 · 迭代出栈标记
 --------------------------------------------------------------
-Implement iterative DFS with a stack from the source.
+Implement the iterative DFS pseudocode. Mark each vertex only upon its
+first pop.
 void DFS(Map<Vertex, ArrayList<Vertex>> G, Vertex s)
 
-首项为顶点数，顶点从 A 连续编号。其后为起点和有向边，按输入顺序访问邻接表。
-按该顺序入栈，入栈时标灰。输出可达顶点的访问顺序，每个键后跟一个空格。记录深
-度 d、父结点 pi，完成时置黑。框架追加各黑色顶点的 键:深度:父键。
+顶点从 A 起连续编号。输入顶点数、起点、按顺序给出的有向边。仅当出栈时仍未发
+现才标记、打印键和空格，并按输入顺序压入所有邻居。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -65,10 +65,6 @@ public class Test {
         for (int i = 2; i < t.length; i++)
             G.get(v[t[i].charAt(0)-'A']).add(v[t[i].charAt(1)-'A']);
         e.DFS(G, v[t[1].charAt(0)-'A']);
-        System.out.println();
-        for (Vertex x : v)
-            if (x.col == Color.BLACK)
-                System.out.print(x.key + ":" + x.d + ":" + (x.pi == null ? "-" : x.pi.key) + " ");
         return null;
     }
 

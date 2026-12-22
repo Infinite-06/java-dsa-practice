@@ -1,13 +1,14 @@
-void heapify(int[] a, int i, int n) {
-    while (true) {
-        int j = i, l = 2 * i, r = 2 * i + 1;
-        if (l <= n && a[l - 1] < a[j - 1])
-            j = l;
-        if (r <= n && a[r - 1] < a[j - 1])
-            j = r;
-        if (j == i)
-            break;
-        swap(a, i, j);
-        i = j;
+void maxHeapify(int[] a, int i, int n) {
+    int l = 2 * i, r = 2 * i + 1;
+    int largest;
+    if (l <= n && a[l - 1] > a[i - 1])
+        largest = l;
+    else
+        largest = i;
+    if (r <= n && a[r - 1] > a[largest - 1])
+        largest = r;
+    if (largest != i) {
+        swap(a, i, largest);
+        maxHeapify(a, largest, n);
     }
 }

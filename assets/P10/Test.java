@@ -3,13 +3,13 @@ import java.nio.file.*;
 import java.util.*;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P10    数据流最小 k 项
+【Programming Design】    Practice P10    数据流最大 k 项
 --------------------------------------------------------------
-Keep the k smallest values observed so far in a max heap.
+Keep the k largest values seen so far using a min heap.
 void offer(Heap q, int k, int num)
 
-输入首项 k ≥ 1，其余为数据流。q 的容量为 k+1。每读入一项调用一次，框架按升
-序展示最终保留项，允许重复。
+首项是 k ≥ 1，随后是数据流。q 为容量 k+1 的最小堆。每读入一个整数调用一次
+offer，保留到目前为止最大的 k 项，不足 k 项则全保留。框架按升序输出，允许重复。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -23,69 +23,48 @@ class Exam {
 }
 
 class Heap {
-    private int a[];
+    private final int[] a;
     private int heapSize;
-    private int MaxSize;
 
-    public Heap(int MaxSize) {
-        this.MaxSize = MaxSize;
-        a = new int[MaxSize + 1];
-        heapSize = 0;
+    Heap(int capacity) { a = new int[capacity + 1]; }
+    int size() { return heapSize; }
+    int top() { return a[1]; }
+
+    void push(int key) {
+        a[++heapSize] = Integer.MAX_VALUE;
+        decreaseKey(heapSize, key);
     }
 
-    public int size() {
-        return heapSize;
-    }
-
-    public int top() {
-        return a[0];
-    }
-
-    public void push(int x) {
-        if (heapSize == MaxSize)
-            return;
-        heapSize++;
-        a[heapSize - 1] = x;
-        up(heapSize);
-    };
-
-    public void pop() {
-        swap(1, heapSize);
-        heapSize--;
-        down(1);
-    }
-
-    private void up(int i) {
-        while (i > 1) {
-            int fa = i / 2;
-            if (a[fa - 1] < a[i - 1])
-                swap(fa, i);
-            else
-                break;
-            i = fa;
+    private void decreaseKey(int i, int key) {
+        if (key > a[i]) throw new IllegalArgumentException();
+        a[i] = key;
+        while (i > 1 && a[i / 2] > a[i]) {
+            swap(i / 2, i);
+            i /= 2;
         }
     }
 
-    private void down(int i) {
-        while (true) {
-            int l = i * 2, r = i * 2 + 1, j = i;
-            if (l <= heapSize && a[l - 1] > a[j - 1])
-                j = l;
-            if (r <= heapSize && a[r - 1] > a[j - 1])
-                j = r;
-            if (i == j)
-                break;
-            swap(i, j);
-            i = j;
+    void pop() {
+        if (heapSize == 0) throw new NoSuchElementException();
+        a[1] = a[heapSize--];
+        minHeapify(1);
+    }
+
+    private void minHeapify(int i) {
+        int l = 2 * i, r = l + 1, smallest = i;
+        if (l <= heapSize && a[l] < a[i]) smallest = l;
+        if (r <= heapSize && a[r] < a[smallest]) smallest = r;
+        if (smallest != i) {
+            swap(i, smallest);
+            minHeapify(smallest);
         }
     }
 
     private void swap(int i, int j) {
-        int tmp = a[i - 1];
-        a[i - 1] = a[j - 1];
-        a[j - 1] = tmp;
+        int temp = a[i];
+        a[i] = a[j];
+        a[j] = temp;
     }
-
 }
 
 public class Test {
@@ -95,7 +74,7 @@ public class Test {
         Heap q = new Heap(a[0] + 1);
         for (int i = 1; i < a.length; i++) e.offer(q, a[0], a[i]);
         int[] b = new int[q.size()];
-        for (int j = b.length - 1; j >= 0; j--) { b[j] = q.top(); q.pop(); }
+        for (int j = 0; j < b.length; j++) { b[j] = q.top(); q.pop(); }
         return Arrays.toString(b);
     }
 

@@ -5,12 +5,12 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P36    线性时间判定 BST
 --------------------------------------------------------------
-Validate a BST in O(n). Duplicate keys are allowed only in right subtrees.
+Validate a BST in O(n) using an inorder traversal.
 boolean isBST_Fast(TreeNode x)
-boolean checkHelper(TreeNode x, long l, long r)
+boolean checkHelper(int[] pre, TreeNode x)
 
-左子树所有键严格小于根，右子树所有键大于或等于根。输入为带 # 空标记的前序序
-列。
+每个结点的左子树所有键 ≤ 该结点的键，右子树所有键 ≥ 该结点的键。
+用 pre[0] 在递归调用之间传递上一个键。输入是带 # 空标记的前序序列。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 

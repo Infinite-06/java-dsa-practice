@@ -4,14 +4,16 @@ import java.util.*;
 import java.awt.Color;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P51    DFS 出栈时标记
+【Programming Design】    Practice P51    深度优先搜索 · 递归访问
 --------------------------------------------------------------
-Implement the iterative DFS pseudocode. Mark each vertex only upon its
-first pop.
-void DFS(Map<Vertex, ArrayList<Vertex>> G, Vertex s)
+Implement recursive DFS-VISIT from a given vertex.
+void dfsVisit(Map<Vertex, ArrayList<Vertex>> G, Vertex u)
 
-顶点从 A 起连续编号。输入顶点数、起点、按顺序给出的有向边。仅当出栈时仍未发
-现才标记、打印键和空格，并按输入顺序压入所有邻居。
+输入为顶点数、起点、有向边。初始顶点均为白色，父结点为 null，时钟 time 为 0。
+按输入顺序访问邻居，只访问起点可达部分。记录发现时间 d、完成时间 f 和
+父结点 pi。发现和完成各递增一次时钟，首次发现时间为 1。
+顶点从 A 连续编号，AB 表示 A 到 B 的边。框架按字母序输出已完成顶点的
+键:d:f:父键，根的父键用 - 表示。无需自行打印。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -23,25 +25,19 @@ class Exam {
 
     /********** End **********/
 
-    void init(Map<Vertex, ArrayList<Vertex>> G) {
-        for (Vertex v : G.keySet()) {
-            v.col = Color.WHITE;
-            v.d = Integer.MAX_VALUE;
-            v.pi = null;
-        }
-    }
+    int time;
 }
 
 class Vertex implements Comparable<Vertex> {
     char key;
     Color col;
-    int d;
+    int d, f;
     Vertex pi;
 
     Vertex(char k) {
         key = k;
         col = Color.WHITE;
-        d = Integer.MAX_VALUE;
+        d = f = 0;
         pi = null;
     }
 
@@ -64,8 +60,12 @@ public class Test {
         }
         for (int i = 2; i < t.length; i++)
             G.get(v[t[i].charAt(0)-'A']).add(v[t[i].charAt(1)-'A']);
-        e.DFS(G, v[t[1].charAt(0)-'A']);
-        return null;
+        e.dfsVisit(G, v[t[1].charAt(0)-'A']);
+        StringJoiner out = new StringJoiner(" ");
+        for (Vertex x : v)
+            if (x.col == Color.BLACK)
+                out.add(x.key + ":" + x.d + ":" + x.f + ":" + (x.pi == null ? "-" : x.pi.key));
+        return out.toString();
     }
 
     public static void main(String[] args) throws Exception {

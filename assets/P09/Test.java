@@ -3,14 +3,14 @@ import java.nio.file.*;
 import java.util.*;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P09    最小堆排序
+【Programming Design】    Practice P09    最大堆排序
 --------------------------------------------------------------
-Build a min heap and use it to sort in descending order.
-void buildMinheap(int[] a, int size)
+Build a max heap and sort the array in ascending order.
+void buildMaxHeap(int[] a, int size)
 void heapSort(int[] a)
 
-已给下沉和交换操作。补全建堆和降序堆排序。逻辑编号从 1 起。 不调用库排序，_
-表示空数组。
+按逻辑编号 1 到 size 自底向上建最大堆，再原地堆排序。已给递归下沉和交换。
+不得调用库排序。_ 表示空数组。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -22,17 +22,18 @@ class Exam {
 
     /********** End **********/
 
-    void heapify(int[] a, int i, int n) {
-        while (true) {
-            int j = i, l = 2 * i, r = 2 * i + 1;
-            if (l <= n && a[l - 1] < a[j - 1])
-                j = l;
-            if (r <= n && a[r - 1] < a[j - 1])
-                j = r;
-            if (j == i)
-                break;
-            swap(a, i, j);
-            i = j;
+    void maxHeapify(int[] a, int i, int n) {
+        int l = 2 * i, r = 2 * i + 1;
+        int largest;
+        if (l <= n && a[l - 1] > a[i - 1])
+            largest = l;
+        else
+            largest = i;
+        if (r <= n && a[r - 1] > a[largest - 1])
+            largest = r;
+        if (largest != i) {
+            swap(a, i, largest);
+            maxHeapify(a, largest, n);
         }
     }
 
@@ -48,9 +49,9 @@ public class Test {
         Exam e = new Exam();
         int[] a = ints(line);
         int[] b = a.clone();
-        e.buildMinheap(b, b.length);
+        e.buildMaxHeap(b, b.length);
         for (int i = 2; i <= b.length; i++)
-            if (b[i - 1] < b[i / 2 - 1]) return "build error";
+            if (b[i - 1] > b[i / 2 - 1]) return "build error";
         e.heapSort(a);
         return Arrays.toString(a);
     }

@@ -1,5 +1,5 @@
 public void Enqueue(int x) {
-    insert(new Node2(x), nil.pre);
+    insert(new Node2(x), nil.prev);
 }
 
 public int Dequeue() {
@@ -8,5 +8,5 @@ public int Dequeue() {
 }
 
 public boolean empty() {
-    return nil.nxt == nil;
+    return nil.next == nil;
 }

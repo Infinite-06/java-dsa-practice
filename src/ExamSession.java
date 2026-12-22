@@ -45,6 +45,7 @@ final class ExamSession {
             for(var q:paper) ids.add(q.id());
             p.setProperty("paper",ids.toString());
             p.setProperty("layout","2");
+            p.setProperty("course","3");
             long start=System.currentTimeMillis();
             p.setProperty("start",Long.toString(start));
             PracticeFiles.store(pending.resolve(FILE),p);
@@ -64,13 +65,18 @@ final class ExamSession {
             for(var q:Engine.tasks(coding)) bank.put(q.id(),q);
         bank.put(RETIRED.id(),RETIRED);
         bank.put(OLD_MAX.id(),OLD_MAX);
+        var previous=new HashMap<>(bank);
+        for(var q:Engine.oldChoices())previous.put(q.id(),q);
+        for(var q:bank.values())if(Engine.revised(q))
+            previous.put(q.id(),new Engine.Task(new String[]{q.id(),"历史试卷",q.code()+" · 改版前试题"}));
         try(var dirs=Files.newDirectoryStream(dir,"exam-*")){
             for(Path root:dirs){
                 var p=new Properties();
                 try(var in=Files.newInputStream(root.resolve(FILE))){p.load(in);}
                 var ids=Arrays.asList(p.getProperty("paper","").split(","));
                 boolean legacy=!"2".equals(p.getProperty("layout"));
-                var paper=ids.stream().map(bank::get)
+                boolean course="3".equals(p.getProperty("course"));
+                var paper=ids.stream().map(id->(course||p.containsKey("updated."+id)?bank:previous).get(id))
                     .map(q->legacy&&q!=null&&!q.retired()?q.original():q).toList();
                 if(paper.size()!=CHOICES+PROGRAMS || new HashSet<>(ids).size()!=paper.size())
                     throw new IOException("试卷不完整\n"+root);
@@ -104,6 +110,7 @@ final class ExamSession {
         try{
             PracticeFiles.blank(d,replacement);
             Properties next=(Properties)data.clone();
+            next.setProperty("updated."+replacement.id(),"true");
             next.setProperty("paper",String.join(",",updated.stream().map(Engine.Task::id).toList()));
             PracticeFiles.store(root.resolve(FILE),next);
             return new ExamSession(root,updated,next);

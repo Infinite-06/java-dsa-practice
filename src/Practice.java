@@ -45,6 +45,7 @@ public class Practice extends Ui {
     boolean program=true,changing,loading;
     int page=0,pick=-1;
     String message="";
+    static final String STYLE_RULE="相似度超过 50% 时相似度分给满，50% 及以下按实际比例计分。";
     static final String CAUTION="模拟评分仅用于练习，不代表真实考试算法或分数。";
     Practice(Path base){
         super(new BorderLayout());home=base;
@@ -456,7 +457,7 @@ public class Practice extends Ui {
         if(g==null){
             String last=state.getProperty(q.id());
             pane.add(info(last==null?"本题尚未评分":"本题文件有变化，请重新运行并评分。上次得分为 "+last+" / 10"),BorderLayout.NORTH);
-            pane.add(scroll(text("1.  点击右上角“在 VS Code 打开”，只补全 Test.java 中的指定区域。\n\n2.  按 Ctrl+S，点击 Test.main 上方的 Run，等待 Result file 提示。\n\n3.  回到此窗口点击“读取结果并评分”。\n\n本题结果文件\n"+dir(q).resolve("output.dat"),16,false,true)));return;
+            pane.add(scroll(text("1.  点击右上角“在 VS Code 打开”，只补全 Test.java 中的指定区域。\n\n2.  按 Ctrl+S，点击 Test.main 上方的 Run，等待 Result file 提示。\n\n3.  回到此窗口点击“读取结果并评分”。\n\n"+STYLE_RULE+"结果分单独计算。\n\n本题结果文件\n"+dir(q).resolve("output.dat"),16,false,true)));return;
         }
         int n=q.expected().size();
         JPanel scores=box(new GridLayout(1,3),PALE);scores.setBorder(pad(15,18,15,12));
@@ -471,7 +472,8 @@ public class Practice extends Ui {
         StringBuilder s=new StringBuilder("【评分报告】\n\n");
         s.append("结果检测     ").append(g.passed()).append(" / ").append(n).append(" 通过    ·    按测试点等分\n");
         s.append("代码相似度   ").append(num(g.sim())).append("%    ·    参考特征命中 ").append(g.hits()).append(" / ").append(g.count()).append("\n");
-        s.append("计分方法     结果占 ").append(100-10*q.weight()).append("%，代码占 ").append(q.weight()*10).append("%，两项均线性计分。\n");
+        s.append("计分方法     结果占 ").append(100-10*q.weight()).append("%，代码占 ").append(q.weight()*10).append("%。\n");
+        s.append("相似度规则   ").append(STYLE_RULE).append("\n");
         s.append("结果文件     ").append(dir).append(q.code()).append("/output.dat\n");
         if(g.passed()!=n){
             s.append("\n【未通过的测试点】\n");
@@ -560,9 +562,9 @@ public class Practice extends Ui {
             }catch(IOException ex){JOptionPane.showMessageDialog(null,"无法在当前目录保存进度，请将软件放在可写目录。");return;}
             try{
                 Path backup=PracticeFiles.upgrade(home);
-                if(backup!=null)JOptionPane.showMessageDialog(null,"已按新题号整理项目和进度。请从练习窗口重新打开对应项目。\n原文件备份在\n"+backup);
+                if(backup!=null)JOptionPane.showMessageDialog(null,"课件版题库已更新。改版题请重新练习，其他题的有效成绩已重算。\n请从练习窗口重新打开项目。\n原文件备份在\n"+backup);
             }catch(Exception e){
-                JOptionPane.showMessageDialog(null,"题号迁移未完成。请关闭旧项目后重试。\n"+e.getMessage());return;
+                JOptionPane.showMessageDialog(null,"题库升级未完成。请关闭旧项目后重试。\n"+e.getMessage());return;
             }
             JFrame frame=new JFrame("数据结构与算法    |    Java 机考练习系统");
             List<Image> icons=new ArrayList<>();

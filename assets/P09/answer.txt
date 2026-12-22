@@ -1,15 +1,14 @@
-void buildMinheap(int[] a, int size) {
-    for (int i = size / 2; i > 0; i--)
-        heapify(a, i, size);
+void buildMaxHeap(int[] a, int size) {
+    for (int i = size / 2; i >= 1; i--)
+        maxHeapify(a, i, size);
 }
 
 void heapSort(int[] a) {
     int heapSize = a.length;
-    buildMinheap(a, heapSize);
-    // System.out.println(Arrays.toString(a));
-    while (heapSize > 0) {
-        swap(a, heapSize, 1);
+    buildMaxHeap(a, heapSize);
+    for (int i = a.length; i >= 2; i--) {
+        swap(a, 1, i);
         heapSize--;
-        heapify(a, 1, heapSize);
+        maxHeapify(a, 1, heapSize);
     }
 }

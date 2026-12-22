@@ -24,6 +24,7 @@ final class ExamPanel extends Ui {
         var reports=new JComboBox<>(history.stream().filter(ExamSession::finished).toArray(ExamSession[]::new));
         List<Object> lines=new ArrayList<>(List.of(
                 "单选题    10 道 × 2 分                  编程题    8 道 × 10 分                  共 100 分",
+                Practice.STYLE_RULE,
                 "随机抽题，同一套试卷内不重复。选择后自动保存，交卷前可修改。",
                 "编程题使用独立项目。请在本场考试中打开 VS Code，保存并运行每题。",
                 "只记录已用时间，关闭窗口后继续计时。手动交卷后查看成绩和解析。"," "));
@@ -41,7 +42,7 @@ final class ExamPanel extends Ui {
             active!=null?active:ExamSession.begin(parent.home);
         while(!session.finished()&&session.retiredIndex()>=0){
             int number=session.retiredIndex()+1;
-            if(JOptionPane.showConfirmDialog(parent,"旧试卷第 "+number+" 题已移出题库。继续考试会随机替换这一题。\n"+
+            if(JOptionPane.showConfirmDialog(parent,"旧试卷第 "+number+" 题已改版或移除。继续考试会随机替换这一题。\n"+
                     "原项目保留在考试目录中，其他作答和计时不变。","继续旧试卷",JOptionPane.OK_CANCEL_OPTION)
                     !=JOptionPane.OK_OPTION)return;
             session=session.replaceRetired();
@@ -250,7 +251,7 @@ final class ExamPanel extends Ui {
         head.add(words);
         if(q.retired()){
             main.add(head,BorderLayout.NORTH);
-            main.add(scroll(text("这道题已从题库移除。以下为交卷时保存的评分报告。\n\n"+exam.report(q),16,true,true)));
+            main.add(scroll(text("这道题已改版或移除。以下为交卷时保存的评分报告。\n\n"+exam.report(q),16,true,true)));
             main.add(Practice.info("历史分数保持不变。请通过左侧题号切换题目。"),BorderLayout.SOUTH);
             return;
         }

@@ -22,6 +22,7 @@ public class Verify {
         }
         if (child.exitValue()!=0) throw new AssertionError("execution " + task.id());
         var result = Engine.grade(task, dir);
+        require(Practice.reportText(task,result,"projects/").contains("超过 50%"),"grading rule");
         if (result.total()!=10 || result.sim()!=100 || result.passed()!=task.cases().size())
             throw new AssertionError(task.id()+" "+result);
         return result.passed();
@@ -46,6 +47,37 @@ public class Verify {
         require(Practice.findEditor(Map.of("ProgramFiles",install.getParent().toString())).orElseThrow().equals(exe),"VS Code fallback");
         require(Practice.findEditor(Map.of()).isEmpty(),"missing VS Code");
         System.out.println("OK: VS Code Path, PATH, path, custom install, fallback and missing editor");
+    }
+    static void courseChecks(Path temp)throws Exception{
+        for(int w:List.of(6,7)){
+            require(Engine.stylePoints(w,0,10)==0,"zero similarity");
+            require(Engine.stylePoints(w,4,10)==w*4/10.0,"partial");
+            require(Engine.stylePoints(w,5,10)==w/2.0,"exactly 50%");
+            require(Engine.stylePoints(w,50001,100000)==w,"compare before rounding");
+            require(Engine.stylePoints(w,4,7)==w,"over 50%");
+        }
+        Path home=Files.createDirectory(temp.resolve("from-v2"));
+        Path projects=home.resolve("projects");
+        PracticeFiles.initialize(projects);
+        Files.delete(projects.resolve(".course-v3"));
+        var old=projects.resolve("P27/Test.java");
+        Files.writeString(old,"previous solution");
+        var q=Engine.tasks(true).stream().filter(t->t.code().equals("P10")).findFirst().orElseThrow();
+        Path unchanged=projects.resolve("P10");
+        for(String name:List.of("Test.java","output.dat","output.check"))
+            Files.copy(temp.resolve(q.id()).resolve(name),unchanged.resolve(name),StandardCopyOption.REPLACE_EXISTING);
+        String stamp=Engine.stamp(unchanged);
+        Path progress=Files.writeString(home.resolve("progress.properties"),
+            "P36=7.00\nP36.stamp=old\nQ56=0\nQ15=2\nP02=8.00\nP02.stamp="+stamp+"\n");
+        Path backup=PracticeFiles.upgrade(home);
+        require(Files.readString(backup.resolve("projects/P27/Test.java")).equals("previous solution"),"course backup");
+        require(Files.readString(old).contains("inorder")&&Engine.stamp(unchanged).equals(stamp),"new and unchanged projects");
+        var state=new Properties();
+        try(var in=Files.newInputStream(progress)){state.load(in);}
+        require("10.00".equals(state.getProperty("P02"))&&"2".equals(state.getProperty("Q15"))&&
+            !state.containsKey("P36")&&!state.containsKey("P36.stamp")&&!state.containsKey("Q56"),"regrade");
+        require(PracticeFiles.upgrade(home)==null,"course upgrade once");
+        System.out.println("OK: similarity threshold, course migration, backups and regrading");
     }
     static void migrationChecks(Path temp)throws Exception{
         Path home=Files.createDirectory(temp.resolve("migration"));
@@ -224,6 +256,7 @@ public class Verify {
         Files.writeString(resumed.dir(code).resolve("Test.java"),"edited after submission");
         resumed.submit(exam.start+8200000);
         var frozen=ExamSession.history(home).get(0);
+        require(frozen.report(code).contains("超过 50%"),"exam scoring rule");
         require(frozen.elapsed(0).equals("02:01:02")&&frozen.total().equals("100.00")&&frozen.report(code).contains(code.answer()),"frozen report");
         try{
             frozen.choose(frozen.paper.get(0),1);
@@ -297,6 +330,7 @@ public class Verify {
         editorChecks(temp.toAbsolutePath());
         require(!ids.contains("P56")&&!ids.contains("P48"),"removed tasks");
         migrationChecks(temp);
+        courseChecks(temp);
         singleChecks(temp);
         oldPaperChecks(temp);
         examChecks(temp);

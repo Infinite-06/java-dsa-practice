@@ -9,7 +9,8 @@ Use divide and conquer to return the left index, right index and sum of a
 best subarray.
 int[] MaximumSubarray(int[] a, int l, int r)
 
-下标从 0 起，区间闭合。输入非空且最优段唯一。框架已给跨中点函数。
+下标从 0 起，区间闭合。输入非空。最优和并列时依次优先左段、右段、跨中点段。
+框架已给跨中点函数。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 

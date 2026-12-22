@@ -1,5 +1,6 @@
-private Node searchHelper(int key, Node now) {
-    if (now == nil || now.key == key)
-        return now;
-    return searchHelper(key, now.nxt);
+public Node search(int key) {
+    Node x = head;
+    while (x != null && x.key != key)
+        x = x.next;
+    return x;
 }

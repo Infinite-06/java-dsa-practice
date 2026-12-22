@@ -8,7 +8,8 @@ import java.util.*;
 Return the maximum sum of a nonempty contiguous subarray.
 int MaximumSubarray(int a[])
 
-输入非空。采用前缀和与动态规划，返回最大连续子数组的和。
+输入非空。按课件用一维数组 dp 记录以每个位置结尾的最优和，另用 ret
+记录全局最优值。要求线性时间。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 

@@ -8,5 +8,5 @@ public int pop() {
 }
 
 public boolean empty() {
-    return nil.nxt == nil;
+    return nil.next == nil;
 }

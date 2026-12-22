@@ -1,8 +1,21 @@
-int calcu(int n, int a[], int r[]) {
-    if (r[n - 1] != Integer.MIN_VALUE)
-        return r[n - 1];
-    r[n - 1] = a[n - 1];
-    for (int i = 1; i <= n - 1; i++)
-        r[n - 1] = Math.max(r[n - 1], a[i - 1] + calcu(n - i, a, r));
-    return r[n - 1];
+int memoizedCutRod(int[] p, int n) {
+    int[] r = new int[n + 1];
+    for (int i = 0; i <= n; i++)
+        r[i] = Integer.MIN_VALUE;
+    return memoizedCutRodAux(p, n, r);
+}
+
+int memoizedCutRodAux(int[] p, int n, int[] r) {
+    if (r[n] >= 0)
+        return r[n];
+    int q;
+    if (n == 0)
+        q = 0;
+    else {
+        q = Integer.MIN_VALUE;
+        for (int i = 1; i <= n; i++)
+            q = Math.max(q, p[i] + memoizedCutRodAux(p, n - i, r));
+    }
+    r[n] = q;
+    return q;
 }

@@ -8,7 +8,7 @@ import java.util.*;
 Count paths from the top-left to bottom-right cell of an n by m grid.
 int uniquePaths(int n, int m)
 
-只允许向右或向下，每行 n m，1 ≤ n,m ≤ 15。
+使用二维动态规划，只允许向右或向下，每行 n m，1 ≤ n,m ≤ 15。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 

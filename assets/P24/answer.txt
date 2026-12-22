@@ -1,15 +1,18 @@
 public void push(double x) throws Exception {
-    if (top == data.length - 1)
+    if (topIndex >= size - 1)
         throw new Exception("Overflow");
-    data[++top] = x;
+    topIndex++;
+    elements[topIndex] = x;
 }
 
 public double pop() throws Exception {
-    if (empty())
+    if (topIndex < 0)
         throw new Exception("Underflow");
-    return data[top--];
+    double result = elements[topIndex];
+    topIndex--;
+    return result;
 }
 
 public boolean empty() {
-    return top == -1;
+    return topIndex == -1;
 }

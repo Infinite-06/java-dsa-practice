@@ -12,6 +12,7 @@ public boolean empty()
 
 按输入顺序依次加入所有整数，再取至空，额外取一次。空时抛出
 NoSuchElementException("Underflow")。_ 为空。已给 insert 和 take。
+头部插入，头部取出。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -26,49 +27,40 @@ class Exam {
     Node2 nil;
     public Exam() {
         nil = new Node2();
-        nil.pre = nil.nxt = nil;
-    }
-
-    public void delete(Node2 x) {
-        if (x == nil)
-            return;
-        x.nxt.pre = x.pre;
-        x.pre.nxt = x.nxt;
-    }
-
-    public int take() {
-        int res = nil.nxt.key;
-        delete(nil.nxt);
-        return res;
+        nil.prev = nil.next = nil;
     }
 
     public void insert(Node2 x) {
-        x.nxt = nil.nxt;
-        x.pre = nil;
-        nil.nxt.pre = x;
-        nil.nxt = x;
+        x.next = nil.next;
+        nil.next.prev = x;
+        nil.next = x;
+        x.prev = nil;
     }
 
-    public void insert(Node2 x, Node2 pos) {
-        x.nxt = pos.nxt;
-        x.pre = pos;
-        pos.nxt.pre = x;
-        pos.nxt = x;
+    public void delete(Node2 x) {
+        x.prev.next = x.next;
+        x.next.prev = x.prev;
+    }
+
+    public int take() {
+        int res = nil.next.key;
+        delete(nil.next);
+        return res;
     }
 }
 
 class Node2 {
     int key;
-    Node2 pre, nxt;
+    Node2 prev, next;
 
     public Node2() {
         key = 0;
-        pre = nxt = null;
+        prev = next = null;
     }
 
     public Node2(int x) {
         key = x;
-        pre = nxt = null;
+        prev = next = null;
     }
 }
 

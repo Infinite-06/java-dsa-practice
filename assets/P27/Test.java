@@ -3,13 +3,13 @@ import java.nio.file.*;
 import java.util.*;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P27    链表递归查找
+【Programming Design】    Practice P27    普通链表迭代查找
 --------------------------------------------------------------
-Use recursion to search a circular list starting at now.
-private Node searchHelper(int key, Node now)
+Implement LIST-SEARCH on a linked list without a sentinel.
+public Node search(int key)
 
-首项为待查键，其余为从头到尾的键。返回首个命中结点，否则返回 nil。输出从 0
-起的位置或 nil。
+首项为待查键，其余为从头到尾的键。从 head 开始迭代查找。命中时返回
+第一个匹配的原结点，未命中时返回 null。框架输出从 0 起的位置或 null。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -21,56 +21,27 @@ class Exam {
 
     /********** End **********/
 
-    Node nil;
-    public Exam() {
-        nil = new Node();
-        nil.pre = nil.nxt = nil;
-    }
-
-    public void insert(Node x) {
-        x.nxt = nil.nxt;
-        x.pre = nil;
-        nil.nxt.pre = x;
-        nil.nxt = x;
-    }
-
-    public Node search(int key) {
-        return searchHelper(key, nil.nxt);
-    }
+    Node head;
 }
 
 class Node {
     int key;
-    Node pre, nxt;
-
-    public Node() {
-        key = 0;
-        pre = nxt = null;
-    }
-
-    public Node(int x) {
-        key = x;
-        pre = nxt = null;
+    Node next;
+    Node(int key, Node next) {
+        this.key = key;
+        this.next = next;
     }
 }
 
 public class Test {
-    static String test(String line) throws Exception {
+    static String test(String line) {
         Exam e = new Exam();
-        int[] a = ints(line);
-        ArrayList<Node> nodes = new ArrayList<>();
-        for (int i = a.length - 1; i > 0; i--) {
-            Node x = new Node(a[i]);
-            e.insert(x);
-            nodes.add(0, x);
-        }
+        int[] a = Arrays.stream(line.split(" ")).mapToInt(Integer::parseInt).toArray();
+        Node[] nodes = new Node[a.length - 1];
+        for (int i = a.length - 1; i > 0; i--)
+            nodes[i - 1] = e.head = new Node(a[i], e.head);
         Node x = e.search(a[0]);
-        return x == e.nil ? "nil" : "" + nodes.indexOf(x);
-    }
-
-    static int[] ints(String s) {
-        if (s.equals("_")) return new int[0];
-        return Arrays.stream(s.split(" ")).mapToInt(Integer::parseInt).toArray();
+        return x == null ? "null" : "" + Arrays.asList(nodes).indexOf(x);
     }
 
     public static void main(String[] args) throws Exception {

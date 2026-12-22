@@ -5,7 +5,7 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P24    数组栈
 --------------------------------------------------------------
-Implement a bounded stack.
+Implement a bounded stack. Use topIndex = -1 for the empty stack.
 public void push(double x) throws Exception
 public double pop() throws Exception
 public boolean empty()
@@ -23,12 +23,13 @@ class Exam {
 
     /********** End **********/
 
-    private double data[];
-    private int top = 0;
+    private double[] elements;
+    private int topIndex, size;
 
     public Exam(int size) {
-        this.top = -1;
-        data = new double[size];
+        this.size = size;
+        topIndex = -1;
+        elements = new double[size];
     }
     Exam() { this(1); }
 }
