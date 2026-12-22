@@ -17,7 +17,91 @@ final class PracticeFiles {
                 "mainClass": "Test", "cwd": "${workspaceFolder}", "console": "integratedTerminal"
               }]
             }
-            """.formatted(q.id()));
+            """.formatted(q.code()));
+    }
+
+    private static final String LAYOUT=".numbering-v2";
+    static void initialize(Path projects)throws IOException{
+        Files.createDirectory(projects);
+        for(var q:Engine.tasks(true))blank(projects.resolve(q.code()),q);
+        Files.writeString(projects.resolve(LAYOUT),"2\n");
+    }
+
+    // Used by the Windows release builder. Never overwrite existing projects.
+    public static void main(String[] args)throws IOException{
+        if(args.length!=1)throw new IllegalArgumentException("Expected a new projects directory");
+        initialize(Path.of(args[0]));
+    }
+
+    private static void migrateProject(Engine.Task q,Path from,Path to,Properties state)throws Exception{
+        if(Files.notExists(from)){blank(to,q);return;}
+        try(var files=Files.walk(from)){
+            for(Path file:files.toList()){
+                Path dest=to.resolve(from.relativize(file));
+                if(Files.isDirectory(file))Files.createDirectories(dest);
+                else Files.copy(file,dest);
+            }
+        }
+        if(q.code().equals(q.id()))return;
+        Path source=to.resolve("Test.java"),check=to.resolve("output.check");
+        String text=Files.readString(source);
+        if(!text.contains("Practice "+q.id()+" "))throw new IOException("题号与原项目不符\n"+from);
+        String rewritten=q.renumber(text);
+        if(!Engine.extract(text).equals(Engine.extract(rewritten)))throw new IOException("本题作答区无法安全迁移\n"+from);
+        String valid=null;
+        if(Files.isRegularFile(check)&&Files.isRegularFile(to.resolve("output.dat"))&&Files.isRegularFile(to.resolve("input.dat"))){
+            String stamp=Engine.stamp(to);
+            if(stamp.equals(Files.readString(check).strip()))valid=stamp;
+        }
+        Files.writeString(source,rewritten);
+        Path launch=to.resolve(".vscode/launch.json");
+        if(Files.isRegularFile(launch)){
+            String config=Files.readString(launch);
+            Files.writeString(launch,config.replace("Run "+q.id()+"\"","Run "+q.code()+"\""));
+        }
+        // A stale output must remain stale. Only rebind a verified run if its code is unchanged.
+        if(valid!=null){
+            String updated=Engine.stamp(to);
+            Files.writeString(check,updated);
+            if(valid.equals(state.getProperty(q.id()+".stamp")))state.setProperty(q.id()+".stamp",updated);
+        }
+    }
+
+    /** Switch all numbered folders together. The old projects and progress file remain in backups. */
+    static Path upgrade(Path home)throws Exception{
+        Path projects=home.resolve("projects"),progress=home.resolve("progress.properties");
+        if(Files.isRegularFile(projects.resolve(LAYOUT)))return null;
+        if(Files.notExists(projects))throw new IOException("找不到 projects，请检查安装目录。");
+        visit(projects,false);
+        if(Files.exists(progress))visit(progress,false);
+        Path backups=Files.createDirectories(home.resolve("backups"));
+        var info=Files.readAttributes(backups,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+        if(info.isOther()||info.isSymbolicLink()||!info.isDirectory())throw new IOException("备份目录不可用");
+        Path backup=Files.createTempDirectory(backups,"before-1.2-");
+        Path fresh=Files.createDirectory(backup.resolve("new")),old=backup.resolve("projects");
+        boolean moved=false,installed=false;
+        try{
+            Properties state=new Properties();
+            if(Files.exists(progress)){
+                Files.copy(progress,backup.resolve("progress.properties"));
+                try(var in=Files.newInputStream(progress)){state.load(in);}
+            }
+            for(var q:Engine.tasks(true))migrateProject(q,projects.resolve(q.id()),fresh.resolve(q.code()),state);
+            Files.writeString(fresh.resolve(LAYOUT),"2\n");
+            Files.move(projects,old);moved=true;
+            Files.move(fresh,projects);installed=true;
+            if(Files.exists(progress))store(progress,state);
+            return backup;
+        }catch(Exception failure){
+            try{
+                if(installed)Files.move(projects,fresh);
+                if(moved)Files.move(old,projects);
+                discard(backup);
+            }catch(IOException rollback){
+                throw new IOException("迁移中断，请保留原文件并检查\n"+backup,rollback);
+            }
+            throw failure;
+        }
     }
 
     static void store(Path file, Properties data) throws IOException {
@@ -47,11 +131,11 @@ final class PracticeFiles {
             if(!attr.isDirectory()||attr.isOther()||attr.isSymbolicLink())
                 throw new IOException("请检查项目和备份目录中的链接\n"+dir);
         }
-        Path current=projects.resolve(q.id());
+        Path current=projects.resolve(q.code());
         boolean exists=Files.exists(current,LinkOption.NOFOLLOW_LINKS);
         if(exists)visit(current,false);
-        Path fresh=Files.createTempDirectory(projects,".restore-"+q.id()+"-");
-        Path backup=backups.resolve(q.id()+"-"+System.currentTimeMillis());
+        Path fresh=Files.createTempDirectory(projects,".restore-"+q.code()+"-");
+        Path backup=backups.resolve(q.code()+"-"+System.currentTimeMillis());
         boolean moved=false,installed=false;
         try{
             blank(fresh,q);
@@ -113,7 +197,7 @@ final class PracticeFiles {
         Path fresh=staging.resolve("new");
         List<Path> moved=new ArrayList<>();
         try {
-            for (var q:Engine.tasks(true)) blank(fresh.resolve(q.id()),q);
+            initialize(fresh);
             for (Path path:old) {
                 Files.move(path,staging.resolve(path.getFileName()));
                 moved.add(path);

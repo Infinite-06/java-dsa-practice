@@ -15,7 +15,16 @@ final class Engine {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n","\n");
         } catch(IOException e){throw new UncheckedIOException(e);}
     }
-    record Task(String[] data) {
+    // id is the permanent key of a solution and of its saved grades.
+    // number is the row in the current bank, code also identifies the solution project.
+    record Task(String[] data,boolean legacy) {
+        Task(String[] data){this(data,false);}
+        String code(){return legacy||data.length<4?id():data[data.length-1];}
+        String number(){return code().substring(0,3);}
+        String title(){return code().length()==3?name():name().split(" · ",2)[0];}
+        String variant(){return code().length()==3?"":name().split(" · ",2)[1];}
+        boolean retired(){return data.length==3;}
+        Task original(){return new Task(data,true);}
         String id(){return data[0];}
         String topic(){return data[1];}
         String category(){
@@ -28,16 +37,33 @@ final class Engine {
         int correct(){return Integer.parseInt(data[8]);}
         String explanation(){return program()?data[4]:data[9];}
         String get(String file){return resource(id()+"/"+file);}
-        String template(){return get("Test.java");}
+        String template(){return renumber(get("Test.java"));}
+        String renumber(String source){
+            if(code().equals(id()))return source;
+            // Only edit the generated banner and runner, never the submitted methods.
+            int marker=source.indexOf("class Exam");
+            int runner=source.lastIndexOf("public class Test");
+            if(marker<0||runner<marker)throw new IllegalArgumentException("缺少项目框架 "+id());
+            String header=source.substring(0,marker).replace("Practice "+id()+" ","Practice "+code()+" ");
+            String driver=source.substring(runner).replace("Practice "+id()+" ","Practice "+code()+" ")
+                .replace("projects/"+id()+"\"", "projects/"+code()+"\"")
+                .replace("Open the "+id()+" folder","Open the "+code()+" folder");
+            return header+source.substring(marker,runner)+driver;
+        }
         String answer(){return get("answer.txt").strip();}
         List<String> cases(){return get("input.dat").lines().toList();}
         List<String> expected(){return get("expected.dat").lines().toList();}
         int weight(){return id().equals("P02")?7:6;}
-        public String toString(){return id()+"   "+name();}
+        public String toString(){return code()+"   "+name();}
     }
     static List<Task> tasks(boolean program) {
         return resource(program?"programs.tsv":"choices.tsv").lines().filter(s->!s.isBlank())
             .map(s->new Task(s.split("\t",-1))).toList();
+    }
+    static Map<String,List<Task>> groups(List<Task> tasks){
+        var result=new LinkedHashMap<String,List<Task>>();
+        for(var q:tasks)result.computeIfAbsent(q.number(),k->new ArrayList<>()).add(q);
+        return result;
     }
     static final String BEGIN="/**********Begin**********/",END="/********** End **********/";
     // VS Code can insert spaces on either side of Begin and End when formatting.

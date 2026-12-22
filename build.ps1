@@ -22,17 +22,8 @@ try {
         java '-Djava.awt.headless=true' -cp "$jar;$classes" Verify $work
         Assert-ToolExit
     }
-    $utf8 = New-Object System.Text.UTF8Encoding($false)
-    foreach ($row in (Get-Content -LiteralPath assets/programs.tsv -Encoding UTF8)) {
-        $id = $row.Split([char]9)[0]
-        if ($id -notmatch '^P[0-9]+$') {throw 'Invalid project id'}
-        $project = Join-Path $package "projects\$id"
-        $settings = Join-Path $project '.vscode'
-        New-Item -ItemType Directory -Path $settings -Force | Out-Null
-        Copy-Item -LiteralPath "assets\$id\Test.java","assets\$id\input.dat" -Destination $project
-        $config = @{version='0.2.0';configurations=@(@{name="Run $id";type='java';request='launch';mainClass='Test';cwd='$'+'{workspaceFolder}';console='integratedTerminal'})}
-        [IO.File]::WriteAllText((Join-Path $settings 'launch.json'), ($config | ConvertTo-Json -Depth 4), $utf8)
-    }
+    java -cp $jar PracticeFiles (Join-Path $package 'projects')
+    Assert-ToolExit
     Copy-Item -LiteralPath assets/guide.txt -Destination (Join-Path $package '使用说明.txt')
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     if (!(Test-Path -LiteralPath $compiler)) { $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }

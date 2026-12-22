@@ -39,8 +39,8 @@ final class ExamPanel extends Ui {
         if(result<0||result==options.size()-1)return;
         ExamSession session=result==1?(ExamSession)reports.getSelectedItem():
             active!=null?active:ExamSession.begin(parent.home);
-        if(!session.finished()&&session.paper.contains(ExamSession.RETIRED)){
-            int number=session.paper.indexOf(ExamSession.RETIRED)+1;
+        while(!session.finished()&&session.retiredIndex()>=0){
+            int number=session.retiredIndex()+1;
             if(JOptionPane.showConfirmDialog(parent,"旧试卷第 "+number+" 题已移出题库。继续考试会随机替换这一题。\n"+
                     "原项目保留在考试目录中，其他作答和计时不变。","继续旧试卷",JOptionPane.OK_CANCEL_OPTION)
                     !=JOptionPane.OK_OPTION)return;
@@ -245,10 +245,10 @@ final class ExamPanel extends Ui {
         var head=box(new BorderLayout(8,0),WHITE);head.setBorder(pad(12,18,12,10));
         var words=box(new GridLayout(2,1,0,3),WHITE);
         words.add(label("第 "+(index+1)+" 题    "+q.name(),18,true,INK));
-        words.add(label(q.topic()+"    /    "+(q.program()?"编程题    10 分":"单项选择题    2 分")+
+        words.add(label(q.category()+"    /    "+(q.program()?"编程题    10 分":"单项选择题    2 分")+
                 (done?"     本题得分    "+exam.score(q):""),13,false,GRAY));
         head.add(words);
-        if(q==ExamSession.RETIRED){
+        if(q.retired()){
             main.add(head,BorderLayout.NORTH);
             main.add(scroll(text("这道题已从题库移除。以下为交卷时保存的评分报告。\n\n"+exam.report(q),16,true,true)));
             main.add(Practice.info("历史分数保持不变。请通过左侧题号切换题目。"),BorderLayout.SOUTH);

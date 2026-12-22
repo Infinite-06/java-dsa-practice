@@ -9,6 +9,7 @@ final class ExamSession {
     static final int CHOICES=10, PROGRAMS=8, CHOICE_POINTS=2;
     // Only used while reading older reports. Never part of either question bank.
     static final Engine.Task RETIRED=new Engine.Task(new String[]{"P56","历史试卷","已移除的试题"});
+    static final Engine.Task OLD_MAX=new Engine.Task(new String[]{"P48","历史试卷","最大子数组 · 旧版"});
     static final String FILE="exam.properties";
     final Path root;
     final List<Engine.Task> paper;
@@ -24,11 +25,12 @@ final class ExamSession {
 
     static List<Engine.Task> draw() {
         var choices=new ArrayList<>(Engine.tasks(false));
-        var programs=new ArrayList<>(Engine.tasks(true));
+        var programs=new ArrayList<>(Engine.groups(Engine.tasks(true)).values());
         Collections.shuffle(choices);
         Collections.shuffle(programs);
         var paper=new ArrayList<>(choices.subList(0,CHOICES));
-        paper.addAll(programs.subList(0,PROGRAMS));
+        var random=new Random();
+        for(var group:programs.subList(0,PROGRAMS))paper.add(group.get(random.nextInt(group.size())));
         return paper;
     }
 
@@ -37,11 +39,12 @@ final class ExamSession {
         var paper=draw();
         Path pending=Files.createTempDirectory(dir,".preparing-");
         try {
-            for (var q:paper) if(q.program()) PracticeFiles.blank(pending.resolve("projects").resolve(q.id()),q);
+            for (var q:paper) if(q.program()) PracticeFiles.blank(pending.resolve("projects").resolve(q.code()),q);
             var p=new Properties();
             var ids=new StringJoiner(",");
             for(var q:paper) ids.add(q.id());
             p.setProperty("paper",ids.toString());
+            p.setProperty("layout","2");
             long start=System.currentTimeMillis();
             p.setProperty("start",Long.toString(start));
             PracticeFiles.store(pending.resolve(FILE),p);
@@ -60,12 +63,16 @@ final class ExamSession {
         for(boolean coding:new boolean[]{false,true})
             for(var q:Engine.tasks(coding)) bank.put(q.id(),q);
         bank.put(RETIRED.id(),RETIRED);
+        bank.put(OLD_MAX.id(),OLD_MAX);
         try(var dirs=Files.newDirectoryStream(dir,"exam-*")){
             for(Path root:dirs){
                 var p=new Properties();
                 try(var in=Files.newInputStream(root.resolve(FILE))){p.load(in);}
-                var paper=Arrays.stream(p.getProperty("paper","").split(",")).map(bank::get).toList();
-                if(paper.size()!=CHOICES+PROGRAMS || new HashSet<>(paper).size()!=paper.size())
+                var ids=Arrays.asList(p.getProperty("paper","").split(","));
+                boolean legacy=!"2".equals(p.getProperty("layout"));
+                var paper=ids.stream().map(bank::get)
+                    .map(q->legacy&&q!=null&&!q.retired()?q.original():q).toList();
+                if(paper.size()!=CHOICES+PROGRAMS || new HashSet<>(ids).size()!=paper.size())
                     throw new IOException("试卷不完整\n"+root);
                 for(int i=0;i<paper.size();i++)
                     if(paper.get(i)==null || paper.get(i).program()!=(i>=CHOICES))
@@ -77,11 +84,16 @@ final class ExamSession {
         return result;
     }
 
+    int retiredIndex(){
+        for(int i=0;i<paper.size();i++)if(paper.get(i).retired())return i;
+        return -1;
+    }
     ExamSession replaceRetired()throws IOException{
-        int i=paper.indexOf(RETIRED);
+        int i=retiredIndex();
         if(finished()||i<0)return this;
         var unused=new ArrayList<>(Engine.tasks(true));
-        unused.removeIf(q->paper.stream().anyMatch(old->old.id().equals(q.id()))||
+        if(!"2".equals(data.getProperty("layout")))unused.replaceAll(Engine.Task::original);
+        unused.removeIf(q->paper.stream().anyMatch(old->old.id().equals(q.id())||old.number().equals(q.number()))||
                 Files.exists(dir(q),LinkOption.NOFOLLOW_LINKS));
         if(unused.isEmpty())throw new IOException("没有可用的替换题。");
         Collections.shuffle(unused);
@@ -101,7 +113,7 @@ final class ExamSession {
         }
     }
 
-    Path dir(Engine.Task q){return root.resolve("projects").resolve(q.id());}
+    Path dir(Engine.Task q){return root.resolve("projects").resolve(q.code());}
     boolean finished(){return data.containsKey("end");}
     int answer(Engine.Task q){return Integer.parseInt(data.getProperty(q.id(),"-1"));}
     String score(Engine.Task q){return data.getProperty("score."+q.id(),"0");}

@@ -47,6 +47,43 @@ public class Verify {
         require(Practice.findEditor(Map.of()).isEmpty(),"missing VS Code");
         System.out.println("OK: VS Code Path, PATH, path, custom install, fallback and missing editor");
     }
+    static void migrationChecks(Path temp)throws Exception{
+        Path home=Files.createDirectory(temp.resolve("migration"));
+        Path projects=Files.createDirectory(home.resolve("projects"));
+        var bank=Engine.tasks(true);
+        require(bank.stream().map(Engine.Task::code).distinct().count()==bank.size(),"project code collision");
+        for(var q:bank)PracticeFiles.blank(projects.resolve(q.id()),q.original());
+        var linked=bank.stream().filter(t->t.id().equals("P02")).findFirst().orElseThrow();
+        var original=linked.original();
+        Path from=projects.resolve("P02");
+        Files.writeString(from.resolve("Test.java"),original.template().replace("// TODO",original.answer()));
+        Files.copy(temp.resolve("P02/output.dat"),from.resolve("output.dat"));
+        String oldStamp=Engine.stamp(from);
+        Files.writeString(from.resolve("output.check"),oldStamp);
+        Files.writeString(projects.resolve("P03/output.dat"),"outdated");
+        Files.writeString(projects.resolve("P03/output.check"),"invalid");
+        Files.writeString(home.resolve("progress.properties"),"P02=10.00\nP02.stamp="+oldStamp+"\nlast=P03\nlastP=P03\nQ15=2\n");
+        Path old=PracticeFiles.upgrade(home);
+        require(old!=null&&PracticeFiles.upgrade(home)==null,"upgrade once");
+        require(Engine.grade(original,old.resolve("projects/P02")).total()==10 &&
+                Engine.grade(linked,projects.resolve("P10")).total()==10,"preserve valid scores");
+        require(Files.readString(projects.resolve("P28/output.check")).equals("invalid"),"stale results");
+        for(var q:bank){
+            Path dir=projects.resolve(q.code());
+            require(Files.readString(dir.resolve("Test.java")).contains("Practice "+q.code()+" "),"header "+q.code());
+            require(Files.readString(dir.resolve(".vscode/launch.json")).contains("Run "+q.code()+"\""),"launch "+q.code());
+        }
+        javax.swing.SwingUtilities.invokeAndWait(()->{
+            var p=new Practice(home);
+            require(p.current.number().equals("P28"),"resume by stable id");
+            p.search.setText("P10");
+            require(p.active(p.current).total()==10,"saved report");
+            p.mode(false);p.search.setText("Q55");
+            require(p.current.id().equals("Q15")&&"2".equals(p.state.getProperty(p.current.id())),"choice ownership");
+        });
+        System.out.println("OK: numbering migration, idempotence, project headers, unchanged grades, stale results");
+    }
+
     static void singleChecks(Path temp)throws Exception{
         for(boolean coding:new boolean[]{true,false}){
             var bank=Engine.tasks(coding);
@@ -86,10 +123,21 @@ public class Verify {
                 require(p.visible.size()==3,"sample filter");
                 p.topics.setSelectedItem("全部分类");
                 p.search.setText("dp");
-                require(p.visible.size()==8,"DP search");
+                require(p.visible.size()==6,"DP search");
+                p.search.setText("最大子数组");
+                require(p.visible.size()==1&&p.current.number().equals("P42")&&p.variants.isVisible(),"one max item");
+                ((javax.swing.JButton)p.variants.getComponent(2)).doClick(0);
+                require(p.current.id().equals("P46")&&p.dir(p.current).endsWith("P42-B"),"iteration");
+                p.search.setText("P42-A");
+                require(p.current.id().equals("P47")&&p.dir(p.current).endsWith("P42-A"),"divide");
+                p.search.setText("");
+                require(p.visible.size()==50,"group count");
+                for(int i=0;i<p.visible.size();i++)require(p.visible.get(i).number().equals(String.format(Locale.ROOT,"P%02d",i+1)),"program numbering");
                 p.topics.setSelectedItem("数据结构");p.mode(false);
                 require(p.visible.size()==24,"switch question type with category");
-                p.topics.setSelectedItem("全部分类");p.search.setText("Q01");
+                p.topics.setSelectedItem("全部分类");
+                for(int i=0;i<p.visible.size();i++)require(p.visible.get(i).number().equals(String.format(Locale.ROOT,"Q%02d",i+1)),"choice numbering");
+                p.search.setText("Q01");
                 p.tab(1);p.reset(p.current);
                 require(p.retry.isVisible()&&p.page==0&&p.flag(p.current)==0,"clear choice");
                 p.pick=2;p.reset(p.current);
@@ -124,10 +172,12 @@ public class Verify {
         require(!resumed.paper.contains(ExamSession.RETIRED)&&resumed.paper.stream().map(Engine.Task::id).distinct().count()==18&&
                 resumed.answer(resumed.paper.get(0))==2&&resumed.start==session.start&&
                 Files.readString(saved).equals("old")&&resumed.status(resumed.paper.get(10)).equals("未答"),"old exam resume");
+        data.remove("layout");
         data.setProperty("end",Long.toString(session.start+1000));data.setProperty("total","71.00");
         PracticeFiles.store(record,data);
         var old=ExamSession.history(home).get(0).replaceRetired();
-        require(old.paper.contains(ExamSession.RETIRED)&&old.total().equals("71.00"),"old report");
+        require(old.paper.contains(ExamSession.RETIRED)&&old.total().equals("71.00")&&
+                old.paper.stream().allMatch(t->t.code().equals(t.id())),"old report");
         javax.swing.SwingUtilities.invokeAndWait(()->new ExamPanel(old).select(10));
     }
 
@@ -140,7 +190,7 @@ public class Verify {
         Files.writeString(Files.createDirectories(home.resolve("backups/P01")).resolve("Test.java.txt"),"old");
         for(int n=0;n<50;n++){
             var draw=ExamSession.draw();
-            require(draw.stream().map(Engine.Task::id).distinct().count()==18 && draw.size()==18,"duplicate question");
+            require(draw.stream().map(Engine.Task::number).distinct().count()==18 && draw.size()==18,"duplicate question");
             for(int i=0;i<18;i++)require(draw.get(i).program()==(i>=10),"wrong section");
         }
         var exam=ExamSession.begin(home);
@@ -213,7 +263,7 @@ public class Verify {
         for(String name:List.of("exams","backups","progress.properties"))
             require(Files.notExists(home.resolve(name)),"reset "+name);
         for(var q:Engine.tasks(true)){
-            Path dir=home.resolve("projects").resolve(q.id());
+            Path dir=home.resolve("projects").resolve(q.code());
             require(Files.readString(dir.resolve("Test.java")).equals(q.template()) &&
                     Files.readString(dir.resolve("input.dat")).equals(q.get("input.dat")) &&
                     Files.isRegularFile(dir.resolve(".vscode/launch.json")) &&
@@ -230,7 +280,7 @@ public class Verify {
         var choices = Engine.tasks(false);
         var ids = new HashSet<String>();
         for (var q : choices) {
-            if (!ids.add(q.id()) || q.data().length!=10 || q.correct()<0 || q.correct()>3 ||
+            if (!ids.add(q.id()) || q.data().length!=11 || q.correct()<0 || q.correct()>3 ||
                     new HashSet<>(Arrays.asList(q.data()).subList(4,8)).size()!=4 ||
                     q.explanation().isBlank()) throw new AssertionError(q.id());
         }
@@ -245,7 +295,8 @@ public class Verify {
         for (var f: checks) count+=f.get();
         System.out.printf("OK: %d programs, %d test cases, %d choice items%n",programs.size(),count,choices.size());
         editorChecks(temp.toAbsolutePath());
-        require(!ids.contains("P56"),"removed task");
+        require(!ids.contains("P56")&&!ids.contains("P48"),"removed tasks");
+        migrationChecks(temp);
         singleChecks(temp);
         oldPaperChecks(temp);
         examChecks(temp);
