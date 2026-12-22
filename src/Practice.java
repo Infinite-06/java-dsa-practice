@@ -230,22 +230,57 @@ public class Practice extends Ui {
     void editor(){
         if(openEditor(this,dir(current)))status.setText("已请求打开 "+current.id()+"。在 Test.java 中补全后保存，再点 main 上方的 Run。");
     }
+    // Windows preserves the spelling of environment keys (often "Path").
+    // System.getenv().get("PATH") on the map can miss this entry.
+    static String env(Map<String,String> variables,String name){
+        for(var entry:variables.entrySet())
+            if(name.equalsIgnoreCase(entry.getKey()))return entry.getValue();
+        return "";
+    }
+    static Optional<Path> findEditor(Map<String,String> variables){
+        var paths=new LinkedHashSet<Path>();
+        for(String part:env(variables,"PATH").split(File.pathSeparator)){
+            try{
+                Path bin=Path.of(part.replace("\"","").strip());
+                if(!bin.isAbsolute() || bin.getParent()==null)continue;
+                if(Files.isRegularFile(bin.resolve("code.cmd")))
+                    paths.add(bin.getParent().resolve("Code.exe").normalize());
+            }catch(InvalidPathException ignored){} // Skip a malformed entry, keep looking.
+        }
+        for(String key:List.of("LOCALAPPDATA","ProgramFiles","ProgramW6432","ProgramFiles(x86)")){
+            try{
+                Path base=Path.of(env(variables,key));
+                if(!base.isAbsolute())continue;
+                if(key.equals("LOCALAPPDATA"))base=base.resolve("Programs");
+                paths.add(base.resolve("Microsoft VS Code/Code.exe"));
+            }catch(InvalidPathException ignored){}
+        }
+        return paths.stream().filter(Files::isRegularFile).findFirst();
+    }
     static boolean openEditor(Component parent,Path d){
         try{
-            var paths=new ArrayList<Path>();
-            for(String part:System.getenv().getOrDefault("PATH","").split(File.pathSeparator)){
-                if(part.isBlank())continue;
-                Path p=Path.of(part.replace("\"","")).toAbsolutePath();
-                if(Files.isRegularFile(p.resolve("code.cmd")))paths.add(p.resolve("../Code.exe").normalize());
-            }
-            for(String root:List.of(System.getenv().getOrDefault("LOCALAPPDATA","")+"/Programs","C:/Program Files"))
-                paths.add(Path.of(root,"Microsoft VS Code","Code.exe"));
-            for(Path p:paths)if(Files.isRegularFile(p)){
-                new ProcessBuilder(p.toString(),"-n",d.toString(),d.resolve("Test.java").toString()).directory(d.toFile()).start();
-                return true;
-            }
-            throw new IOException("找不到 Code.exe");
-        }catch(Exception x){JOptionPane.showMessageDialog(parent,"未能自动打开 VS Code。请在 VS Code 中选择“打开文件夹”\n"+d+"\n"+x.getMessage());return false;}
+            d=d.toAbsolutePath().normalize();
+            Path file=d.resolve("Test.java");
+            if(!Files.isRegularFile(file))throw new IOException("本题目录缺少 Test.java。");
+            Path exe=findEditor(System.getenv()).orElseThrow(()->new IOException(
+                "找不到 Code.exe。请检查 VS Code 的 bin 目录是否在 Path 中。"));
+            var builder=new ProcessBuilder(exe.toString(),"--new-window",d.toString(),file.toString())
+                .directory(d.toFile()).redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD);
+            builder.environment().remove("ELECTRON_RUN_AS_NODE");
+            Process launched=builder.start();
+            Path project=d;
+            launched.onExit().orTimeout(8,java.util.concurrent.TimeUnit.SECONDS).thenAccept(proc->{
+                if(proc.exitValue()!=0)SwingUtilities.invokeLater(()->{
+                    if(parent!=null&&parent.isShowing())editorError(parent,project,"VS Code 启动失败，退出码 "+proc.exitValue());
+                });
+            });
+            return true;
+        }catch(Exception x){editorError(parent,d,x.getMessage());return false;}
+    }
+    static void editorError(Component parent,Path project,String message){
+        JOptionPane.showMessageDialog(parent,message+"\n请在 VS Code 中选择“文件 → 打开文件夹”，打开\n"+project,
+                "未能打开 VS Code",JOptionPane.ERROR_MESSAGE);
     }
     void help(){
         JDialog d=new JDialog(SwingUtilities.getWindowAncestor(this),"使用说明与评分方法",Dialog.ModalityType.APPLICATION_MODAL);

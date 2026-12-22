@@ -34,6 +34,19 @@ public class Verify {
         for(String name:List.of("Test.java","input.dat","output.dat","output.check"))
             Files.copy(temp.resolve(q.id()).resolve(name),exam.dir(q).resolve(name),StandardCopyOption.REPLACE_EXISTING);
     }
+    static void editorChecks(Path temp)throws Exception{
+        Path install=Files.createDirectories(temp.resolve("自定义安装/Microsoft VS Code"));
+        Path bin=Files.createDirectory(install.resolve("bin"));
+        Path exe=Files.createFile(install.resolve("Code.exe"));
+        Files.createFile(bin.resolve("code.cmd"));
+        String path=temp+java.io.File.pathSeparator+"\""+bin+"\"";
+        for(String key:List.of("Path","PATH","path")){
+            require(Practice.findEditor(Map.of(key,path)).orElseThrow().equals(exe),"VS Code lookup "+key);
+        }
+        require(Practice.findEditor(Map.of("ProgramFiles",install.getParent().toString())).orElseThrow().equals(exe),"VS Code fallback");
+        require(Practice.findEditor(Map.of()).isEmpty(),"missing VS Code");
+        System.out.println("OK: VS Code Path, PATH, path, custom install, fallback and missing editor");
+    }
     static void examChecks(Path temp)throws Exception{
         Path home=Files.createDirectory(temp.resolve("practice"));
         Path keep=Files.writeString(home.resolve("original.txt"),"keep");
@@ -132,6 +145,7 @@ public class Verify {
         int count=0;
         for (var f: checks) count+=f.get();
         System.out.printf("OK: %d programs, %d test cases, %d choice items%n",programs.size(),count,choices.size());
+        editorChecks(temp.toAbsolutePath());
         examChecks(temp);
         try (var files=Files.walk(temp)) {
             for (Path p:files.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
