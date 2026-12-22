@@ -283,10 +283,10 @@ for row in lines(Path('assets/programs.tsv')):
                   (i,[53,13,82,41,22,11,21,32,17,7,7,10,0]),
                   (i,[hi,0,1000000000,2000000000,100,10,0,999999999]+[r.randrange(hi+1) for _ in range(18)])])
   for i,values in digits:
-   data[f'digit {i+1} | '+(seq(values) or '_')]=str(sorted(values,key=lambda x:x//(10**i)%10))
+   data[f'digit {i} | '+(seq(values) or '_')]=str(sorted(values,key=lambda x:x//(10**i)%10))
   for i in range(1,11):
    for x in (0,hi,1023456789,10**(i-1)):
-    data[f'get {x} {i}']=str(x//10**(i-1)%10)
+    data[f'get {x} {i-1}']=str(x//10**(i-1)%10)
  if p==22:
   for key in data:
    data[key]=enc(insert_left([] if key=='_' else list(map(int,key.split()))))

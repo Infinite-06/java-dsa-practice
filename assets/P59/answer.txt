@@ -1,10 +1,10 @@
-boolean IsBST(TreeNode root) {
-    if (root == null)
+boolean isBST(TreeNode x) {
+    if (x == null)
         return true;
-    else if (root.left != null && Tree_Maximum(root.left).key > root.key)
+    else if (x.left != null && Tree_Maximum(x.left).key > x.key)
         return false;
-    else if (root.right != null && Tree_Minimum(root.right).key < root.key)
+    else if (x.right != null && Tree_Minimum(x.right).key < x.key)
         return false;
     else
-        return IsBST(root.left) && IsBST(root.right);
+        return isBST(x.left) && isBST(x.right);
 }

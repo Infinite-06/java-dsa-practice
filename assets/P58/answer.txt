@@ -2,8 +2,8 @@ CNode Search(CNode nil, int x) {
     return searchHelper(nil.next, nil, x);
 }
 
-CNode searchHelper(CNode current, CNode nil, int x) {
-    if (current == nil || current.key == x)
-        return current;
-    return searchHelper(current.next, nil, x);
+CNode searchHelper(CNode node, CNode nil, int x) {
+    if (node == nil || node.key == x)
+        return node;
+    return searchHelper(node.next, nil, x);
 }

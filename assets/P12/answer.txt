@@ -1,36 +1,38 @@
-int numberdigit(int a, int n) {
-    return (a / (int) Math.pow(10, n - 1)) % 10;
-}
-
-int[] RadixSortDec(int[] A) {
-    if (A.length == 0)
-        return A;
-    int k = A[0];
-    for (int i = 0; i < A.length; i++) {
-        if (A[i] >= k)
-            k = A[i];
-    }
-    int n = 0;
+void radixSort(int a[]) {
+    int k = 0;
+    for (int i = 0; i < a.length; i++)
+        k = Math.max(k, a[i]);
+    int d = 0;
     while (k > 0) {
         k /= 10;
-        n++;
+        d++;
     }
-    for (int num = 1; num <= n; num++)
-        A = CountingSort(A, num);
-    return A;
+    for (int i = 0; i < d; i++) {
+        int b[] = countingSort(a, i);
+        for (int j = 0; j < a.length; j++)
+            a[j] = b[j];
+    }
 }
 
-int[] CountingSort(int[] A, int num) {
-    int[] C = new int[10];
-    for (int i : A)
-        C[numberdigit(i, num)]++;
-    for (int i = 1; i < C.length; i++)
-        C[i] += C[i - 1];
-    int[] B = new int[A.length];
-    for (int i = A.length - 1; i >= 0; i--) {
-        int digit = numberdigit(A[i], num);
-        B[C[digit] - 1] = A[i];
-        C[digit]--;
+int[] countingSort(int a[], int idx) {
+    int c[] = new int[10];
+    for (int v : a) {
+        int num = numberdigit(v, idx);
+        c[num]++;
     }
-    return B;
+
+    for (int i = 1; i < c.length; i++)
+        c[i] = c[i - 1] + c[i];
+
+    int b[] = new int[a.length];
+    for (int i = a.length - 1; i >= 0; i--) {
+        int num = numberdigit(a[i], idx);
+        b[c[num] - 1] = a[i];
+        c[num]--;
+    }
+    return b;
+}
+
+int numberdigit(int a, int n) {
+    return (a / (int) Math.pow(10, n)) % 10;
 }

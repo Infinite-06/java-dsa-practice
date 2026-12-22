@@ -2,7 +2,7 @@
 
 Windows 上的离线 Java 数据结构与算法练习软件。内置编辑器、编译器、逐题评分和计时模拟考试。作答和成绩保存在本机。
 
-**[下载 ALG 1.5.7 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.5.7/ALG-Setup-1.5.7-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
+**[下载 ALG 1.5.8 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.5.8/ALG-Setup-1.5.8-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
 
 ## 第一次使用
 
@@ -76,9 +76,13 @@ java -cp . Test
 
 P10 哨兵链表查找、P18 最大堆下沉、P27 判定 BST、P42 最大子数组、P43 钢条切割、P46 深度优先搜索均可在题内切换解法。每种解法有独立的分数和「恢复此解法」按钮。考试每题只抽一种解法。
 
-## v1.5.7 更新
+## v1.5.8 命名与接口修正
 
-- P08 十进制基数排序改为三个方法。用整数除法确定位数，个位编号为 1。136 组测试分别检查完整排序、按位稳定排序和取位。
+- P08 恢复 `void radixSort(int a[])` 和 `int[] countingSort(int a[], int idx)`，保留独立的 `int numberdigit(int a, int n)`。用整数除法确定位数，个位编号为 0，排序结果写回原数组。136 组测试分别检查完整排序、按位稳定排序和取位。
+- P10-B 沿用原查找方法的 node、nil 和 x。P27-B 沿用 `boolean isBST(TreeNode x)`。
+
+## v1.5.7 的其他更新
+
 - P10 增加递归查找，P27 增加逐结点检查子树极值的普通递归判定。原解法仍使用原目录，新项目分别为 `P10-B`、`P27-B`。
 - P19 使用固定大小的最大堆保留最小的 k 项。只需补全 `maintain`，当新值小于堆顶时替换堆顶并从根下沉一次。
 - P22 插入重复键时向左走。P29–P34 参考答案改用 if 分支，保留原递归思路。
@@ -87,7 +91,7 @@ P10 哨兵链表查找、P18 最大堆下沉、P27 判定 BST、P42 最大子数
 
 ## 从旧版升级
 
-首次启动会备份并更新可识别的旧框架，原 P18 的作答转入 P18-A。P08 和 P19 的旧方法接口已更换，旧项目保存在 `backups`，这两题从空白模板开始。P08 的旧练习成绩会清除。其余已保存的分数作为历史记录，需重新运行才能按新版评分。已交卷报告保持原样。自行改过题面或框架的用户请先备份，再用「恢复本题」获取新模板。
+首次启动会备份并更新可识别的旧框架，原 P18 的作答转入 P18-A。从 v1.5.7 升级时，P08 的旧代码和结果会备份到 `backups`，新模板从空白作答开始，清除 P08 的旧练习成绩。从 v1.5.5 升级时，P08 保留原方法，请补齐取位方法，P19 的旧实现会备份并重建。其余已保存的分数作为历史记录，需重新运行才能按新版评分。已交卷报告保持原样。自行改过题面或框架的用户请先备份，再用「恢复本题」获取新模板。
 
 保存作答并关闭 ALG。已安装的用户重新运行安装包即可沿用安装目录。安装器只更新程序，保留 `projects`、`progress.properties`、`backups` 和 `exams`。首次安装的默认目录是 `%LOCALAPPDATA%\Programs\ALG`。系统卸载后个人数据仍留在原目录。
 

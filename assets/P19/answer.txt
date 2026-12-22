@@ -1,5 +1,5 @@
 String Reverse(String s, int n) {
-    if (n == 0)
+    if (n <= 0)
         return "";
     return s.charAt(n - 1) + Reverse(s, n - 1);
 }

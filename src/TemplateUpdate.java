@@ -38,6 +38,10 @@ final class TemplateUpdate {
         for(String line:Engine.resource("frames-156.tsv").lines().toList()){
             String[] fields=line.split("\t");last.put(fields[0],fields);
         }
+        Map<String,String[]> v157=new HashMap<>();
+        for(String line:Engine.resource("frames-157.tsv").lines().toList()){
+            String[] fields=line.split("\t");v157.put(fields[0],fields);
+        }
         boolean practice=tasks.size()==Engine.tasks(true).size();
         Path projects=home.resolve("projects"),backup=null;
         if(!Files.isDirectory(projects,LinkOption.NOFOLLOW_LINKS))return null;
@@ -51,7 +55,7 @@ final class TemplateUpdate {
                     Files.move(tmp,projects.resolve(q.code()));
                 }finally{if(Files.exists(tmp))PracticeFiles.discard(tmp);}
             }
-            if(!previous.containsKey(q.id()))continue;
+            if(!previous.containsKey(q.id())&&!v157.containsKey(q.id()))continue;
             if(q.code().equals("P18-A")&&Files.notExists(projects.resolve(q.code()),LinkOption.NOFOLLOW_LINKS)
                 &&Files.isDirectory(projects.resolve("P18"),LinkOption.NOFOLLOW_LINKS)){
                 Files.move(projects.resolve("P18"),projects.resolve(q.code()));
@@ -68,12 +72,15 @@ final class TemplateUpdate {
                 .replace("Practice "+label+" ","Practice "+q.id()+" ")
                 .replace("projects/"+label+"\"","projects/"+q.id()+"\"")
                 .replace("Open the "+label+" folder","Open the "+q.id()+" folder");
-            String[] meta=previous.get(q.id());
+            String[] meta=previous.getOrDefault(q.id(),v157.get(q.id()));
             String fingerprint=digest(frame);
             String compact=digest(frame.replaceAll("\\s+"," "));
             String[] newer=recent.get(q.id());
             String[] latest=last.get(q.id());
             if(latest!=null&&(latest[1].equals(fingerprint)||latest[3].equals(compact)))newer=latest;
+            String[] v=v157.get(q.id());
+            boolean from157=v!=null&&(v[1].equals(fingerprint)||v[3].equals(compact));
+            if(from157)newer=v;
             String[] preview=recent.get(q.id()+"-preview");
             if(preview!=null&&(preview[1].equals(fingerprint)||preview[3].equals(compact)))newer=preview;
             if(newer!=null&&(newer[1].equals(fingerprint)||newer[3].equals(compact)))meta=newer;
@@ -84,16 +91,21 @@ final class TemplateUpdate {
                !(q.id().equals("P06")&&cases.equals(q.cases().subList(0,9))) &&
                !cases.equals(q.cases()))continue;
             // The former radix and stream interfaces cannot be graded with these new drivers.
-            boolean radix=q.id().equals("P12");
+            boolean radix=from157&&q.id().equals("P12");
             boolean replaced=q.id().equals("P10")||radix;
             String next=replaced?t:old.substring(0,start)+t.substring(t.indexOf(HEADER),t.indexOf(Engine.BEGIN))
                 +m.group()+t.substring(t.indexOf(Engine.END)+Engine.END.length());
             try{if(!replaced&&!Engine.extract(old).equals(Engine.extract(next)))continue;}
             catch(IllegalArgumentException malformed){continue;}
+            if(from157&&q.id().equals("P59")){
+                int begin=next.indexOf(m.group());
+                String body=m.group().replaceAll("\\bIsBST(?=\\s*\\()","isBST");
+                next=next.substring(0,begin)+body+next.substring(begin+m.group().length());
+            }
             if(backup==null){
                 Path backups=Files.createDirectories(home.resolve("backups"));
                 if(!Files.isDirectory(backups,LinkOption.NOFOLLOW_LINKS))throw new IOException("请检查备份目录");
-                backup=Files.createTempDirectory(backups,"before-1.5.7-");
+                backup=Files.createTempDirectory(backups,"before-1.5.8-");
             }
             Path out=Files.createDirectory(backup.resolve(q.code()));
             Files.copy(file,out.resolve("Test.java"));

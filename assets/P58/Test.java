@@ -7,10 +7,10 @@ import java.util.*;
 --------------------------------------------------------------
 Search a circular list recursively using its sentinel.
 CNode Search(CNode nil, int x)
-CNode searchHelper(CNode current, CNode nil, int x)
+CNode searchHelper(CNode node, CNode nil, int x)
 
 在带哨兵 nil 的双向循环链表中查找第一个键为 x 的原结点，查找失败返回 nil。
-Search 从第一个结点开始调用 searchHelper。辅助方法从 current 向后递归查找。
+Search 从第一个结点开始调用 searchHelper。辅助方法从 node 向后递归查找。
 不得使用循环，不修改链表。输入为 x 和按顺序排列的键，输出为从 0 起的位置或 nil。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/

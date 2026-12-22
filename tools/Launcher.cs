@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("ALG")]
 [assembly: AssemblyProduct("ALG")]
 [assembly: AssemblyDescription("ALG")]
-[assembly: AssemblyVersion("1.5.7.0")]
+[assembly: AssemblyVersion("1.5.8.0")]
 
 static class Launcher {
     static IEnumerable<string> JdkBins() {

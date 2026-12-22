@@ -1,5 +1,5 @@
 boolean findValue(int[] a, int n, int v) {
-    if (n == 0)
+    if (n <= 0)
         return false;
     if (a[n - 1] == v)
         return true;

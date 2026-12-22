@@ -6,7 +6,7 @@ import java.util.*;
 【Programming Design】    Practice P59    判定 BST · 普通递归
 --------------------------------------------------------------
 Validate a BST recursively using subtree extrema.
-boolean IsBST(TreeNode root)
+boolean isBST(TreeNode x)
 
 按课件普通方法逐结点检查左子树最大键和右子树最小键，递归判断两棵子树。
 框架提供 Tree_Maximum 和 Tree_Minimum，传入非空子树，返回对应结点。
@@ -54,7 +54,7 @@ class TreeNode {
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
-        return "" + e.IsBST(read(new Scanner(line)));
+        return "" + e.isBST(read(new Scanner(line)));
     }
 
     static TreeNode read(Scanner in) {

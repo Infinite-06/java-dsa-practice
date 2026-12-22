@@ -351,13 +351,18 @@ public class Verify {
         require(heaps.get(0).expected().equals(heaps.get(1).expected()),"same heap results");
         var radix=programs.stream().filter(q->q.code().equals("P08")).findFirst().orElseThrow();
         var methods=new JavaAssist(radix).headers;
-        require("int[] RadixSortDec(int[] A)".equals(methods.get("RadixSortDec"))&&
-                "int[] CountingSort(int[] A, int num)".equals(methods.get("CountingSort"))&&
+        require("void radixSort(int a[])".equals(methods.get("radixSort"))&&
+                "int[] countingSort(int a[], int idx)".equals(methods.get("countingSort"))&&
                 "int numberdigit(int a, int n)".equals(methods.get("numberdigit")),"P08 completion");
         require(radix.cases().size()==136&&radix.cases().stream().filter(c->c.startsWith("digit ")).count()==32&&
                 radix.cases().stream().filter(c->c.startsWith("get ")).count()==40,"single digit");
+        for(int i=0;i<10;i++){
+            int position=radix.cases().indexOf("get 2147483647 "+i);
+            require(position>=0&&radix.expected().get(position).equals("7463847412".substring(i,i+1)),"digit "+i);
+        }
+        require(!radix.answer().contains("log10")&&radix.answer().contains("k /= 10"),"integer digit count");
         var rf=Engine.features(radix,radix.answer());
-        require(rf.containsKey("RadixSortDec · CALL CountingSort")&&rf.containsKey("CountingSort · CALL numberdigit"),"P08 features");
+        require(rf.containsKey("radixSort · CALL countingSort")&&rf.containsKey("countingSort · CALL numberdigit"),"P08 features");
         for(String key:List.of("P10","P27")){
             var group=Engine.groups(programs).get(key);
             require(group.size()==2&&group.stream().allMatch(t->!t.variant().isBlank()),"variant labels "+key);
@@ -370,7 +375,7 @@ public class Verify {
                 require(!q.answer().contains("init(")&&!q.template().contains("init("),"inline initialization");
             var features157=Engine.features(q,q.answer());
             if(q.code().equals("P10-B"))require(features157.containsKey("searchHelper · CALL searchHelper"),"recursive lookup");
-            if(q.code().equals("P27-B"))require(features157.containsKey("IsBST · CALL Tree_Maximum")&&features157.containsKey("IsBST · CALL Tree_Minimum"),"ordinary BST");
+            if(q.code().equals("P27-B"))require(features157.containsKey("isBST · CALL Tree_Maximum")&&features157.containsKey("isBST · CALL Tree_Minimum"),"ordinary BST");
             if(q.code().equals("P42-A"))require(features157.containsKey("MaximumCrossingSubarray · READ")&&q.cases().size()==100,"cross method");
             if(q.code().equals("P22"))require(q.expected().get(q.cases().indexOf("3 3 3")).equals("3 3 3 # # # #"),"duplicates left");
         }

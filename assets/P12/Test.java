@@ -5,17 +5,18 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P12    十进制基数排序
 --------------------------------------------------------------
-Implement decimal LSD radix sort using stable counting sort.
-int[] RadixSortDec(int[] A)
-int[] CountingSort(int[] A, int num)
+Implement decimal LSD radix sort and stable counting sort by digit.
+void radixSort(int a[])
+int[] countingSort(int a[], int idx)
 int numberdigit(int a, int n)
 
-A 包含非负 int，_ 表示空数组。不得调用库排序。
-RadixSortDec 返回升序数组。用最大值反复除以 10 确定位数，从个位开始，
-逐位调用 CountingSort。空数组或全零数组可直接返回。
-CountingSort 按第 num 位稳定升序排列，返回新数组，保留输入。
-numberdigit 返回第 n 位的数字。位号为 1 至 10，个位是第 1 位，缺位按 0。
-普通输入测试完整排序。digit num | 数组 测单趟排序，get a n 测取位。
+输入为非负 int，_ 表示空数组。不得调用库排序。
+radixSort 用最大值反复除以 10 确定位数，从个位向高位依次调用 countingSort，
+每一趟将结果写回 a，最终使原数组升序。
+countingSort 仅按第 idx 位稳定升序排列，返回新数组，不修改输入。
+numberdigit 返回整数 a 的第 n 位。idx 和 n 均从 0 开始，0 表示个位，
+1 表示十位，9 表示十亿位，缺位按 0 处理。
+普通输入测试完整排序。digit idx | 数组 测单趟排序，get a n 测取位。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -38,13 +39,15 @@ public class Test {
         }
         if (line.startsWith("digit ")) {
             String[] parts = line.split(" [|] ");
-            int num = Integer.parseInt(parts[0].substring(6));
+            int idx = Integer.parseInt(parts[0].substring(6));
             int[] a = ints(parts[1]), before = a.clone();
-            int[] b = e.CountingSort(a, num);
+            int[] b = e.countingSort(a, idx);
             if (b == a || !Arrays.equals(a, before)) return "input changed";
             return Arrays.toString(b);
         }
-        return Arrays.toString(e.RadixSortDec(ints(line)));
+        int[] a = ints(line);
+        e.radixSort(a);
+        return Arrays.toString(a);
     }
 
     static int[] ints(String s) {
