@@ -160,7 +160,7 @@ public class Verify {
                 p.topics.setSelectedItem("模拟测试");
                 require(p.visible.size()==3,"sample filter");
                 p.topics.setSelectedItem("全部分类");
-                for(String key:List.of("P10","P27")){
+                for(String key:List.of("P10","P15","P27")){
                     p.search.setText(key);
                     require(p.visible.size()==1&&p.variants.isVisible()&&p.current.code().equals(key),"first version "+key);
                     ((javax.swing.JButton)p.variants.getComponent(2)).doClick(0);
@@ -346,6 +346,23 @@ public class Verify {
         var sf=Engine.features(stream,stream.answer());
         require(sf.getOrDefault("maintain · CALL maxHeapify",0)==1&&stream.data()[5].equals("maintain")&&!stream.answer().contains("void maxHeapify"),"single stream update");
         require(stream.cases().size()==64&&stream.expected().get(0).equals("[-1, 0, 1]"),"smallest k");
+        var queues=Engine.groups(programs).get("P15");
+        var marked=queues.get(0);
+        var spare=queues.get(1);
+        require(marked.cases().size()==64&&marked.cases().equals(spare.cases()),"same queue inputs");
+        require(marked.template().contains("head = -1")&&spare.template().contains("new double[size + 1]"),"queue layouts");
+        Path previous=Files.createDirectory(temp.resolve("queue-upgrade"));
+        Path existing=Files.createDirectories(previous.resolve("projects/P15"));
+        for(String name:List.of("Test.java","input.dat","output.dat","output.check"))
+            Files.copy(temp.resolve(marked.id()).resolve(name),existing.resolve(name));
+        String stamp=Engine.stamp(existing);
+        TemplateUpdate.refresh(previous,programs);
+        Path added=previous.resolve("projects/P15-B/Test.java");
+        require(Files.readString(added).equals(spare.template())&&stamp.equals(Engine.stamp(existing))
+                &&Engine.grade(marked,existing).total()==10,"queue upgrade preserves the original");
+        Files.writeString(added,spare.template().replace("// TODO",spare.answer()));
+        TemplateUpdate.refresh(previous,programs);
+        require(Engine.extract(Files.readString(added)).equals(spare.answer()),"keep spare-slot attempt");
         var heaps=Engine.groups(programs).get("P18");
         require(heaps.size()==2&&heaps.get(0).code().equals("P18-A")&&heaps.get(1).code().equals("P18-B"),"heap variants");
         require(heaps.get(0).expected().equals(heaps.get(1).expected()),"same heap results");
@@ -363,7 +380,7 @@ public class Verify {
         require(!radix.answer().contains("log10")&&radix.answer().contains("k /= 10"),"integer digit count");
         var rf=Engine.features(radix,radix.answer());
         require(rf.containsKey("radixSort · CALL countingSort")&&rf.containsKey("countingSort · CALL numberdigit"),"P08 features");
-        for(String key:List.of("P10","P27")){
+        for(String key:List.of("P10","P15","P27")){
             var group=Engine.groups(programs).get(key);
             require(group.size()==2&&group.stream().allMatch(t->!t.variant().isBlank()),"variant labels "+key);
             require(group.get(0).expected().equals(group.get(1).expected()),"consistent variants "+key);
@@ -377,9 +394,26 @@ public class Verify {
             if(q.code().equals("P10-B"))require(features157.containsKey("searchHelper · CALL searchHelper"),"recursive lookup");
             if(q.code().equals("P27-B"))require(features157.containsKey("isBST · CALL Tree_Maximum")&&features157.containsKey("isBST · CALL Tree_Minimum"),"ordinary BST");
             if(q.code().equals("P42-A"))require(features157.containsKey("MaximumCrossingSubarray · READ")&&q.cases().size()==100,"cross method");
+            if(q.code().equals("P24")||q.code().equals("P25")){
+                boolean successor=q.code().equals("P24");
+                String main=successor?"Successor":"Predecessor";
+                String helper=successor?"Tree_Minimum":"Tree_Maximum";
+                String prefix=successor?"min ":"max ";
+                require(q.cases().size()==96&&q.cases().stream().filter(x->x.startsWith(prefix)).count()==32,
+                        "independent subtree cases "+q.code());
+                require(!q.template().substring(q.template().indexOf("class Exam"),q.template().indexOf("class TreeNode")).contains("Tree_"),
+                        "no supplied subtree helpers "+q.code());
+                require(features157.containsKey(main+" · CALL "+helper)&&features157.containsKey(helper+" · CALL "+helper),
+                        "grade recursive helper "+q.code());
+                require(new JavaAssist(q).headers.get(helper).equals("TreeNode "+helper+"(TreeNode x)"),"subtree completion");
+                try{
+                    Engine.features(q,q.answer().substring(0,q.answer().indexOf("TreeNode "+helper)));
+                    throw new AssertionError("missing subtree helper accepted");
+                }catch(java.io.IOException expected){require(expected.getMessage().contains(helper),"missing subtree helper message");}
+            }
             if(q.code().equals("P22"))require(q.expected().get(q.cases().indexOf("3 3 3")).equals("3 3 3 # # # #"),"duplicates left");
         }
-        require(count==3793&&programs.size()==57,"expanded cases");
+        require(count==3921&&programs.size()==58,"expanded cases");
         var merge=programs.stream().filter(q->q.code().equals("P04")).findFirst().orElseThrow();
         var features=Engine.features(merge,merge.answer());
         require(features.containsKey("mergeSort · CALL merge")&&features.containsKey("merge · READ"),"grade both merge procedures");

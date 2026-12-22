@@ -8,3 +8,10 @@ TreeNode Successor(TreeNode node) {
     }
     return parent;
 }
+
+TreeNode Tree_Minimum(TreeNode x) {
+    if (x.left != null)
+        return Tree_Minimum(x.left);
+    else
+        return x;
+}

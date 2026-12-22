@@ -250,7 +250,7 @@ def gen(k,j,r):
  return graph(k,j,r)
 total=0
 for row in lines(Path('assets/programs.tsv')):
- f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0]);src=old/{18:'P08',10:'P02',27:'P36'}.get(p,f[0])
+ f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0]);src=old/{10:'P02',15:'P25',18:'P08',27:'P36'}.get(p,f[0])
  data=dict(zip(lines(src/'input.dat'),lines(src/'expected.dat'),strict=True))
  if p==19:
   data={s:str(sorted(list(map(int,s.split()))[1:])[:int(s.split()[0])]) for s in data}
@@ -290,6 +290,26 @@ for row in lines(Path('assets/programs.tsv')):
  if p==22:
   for key in data:
    data[key]=enc(insert_left([] if key=='_' else list(map(int,key.split()))))
+ if p in (24,25):
+  # Limit the oracle to the requested subtree, using the bounds from its ancestors.
+  prefix,extreme=('min',min) if p==24 else ('max',max)
+  queries=[(5,[5]), (0,[0,lo,hi]), (lo,[0,lo,hi]), (hi,[0,lo,hi]),
+           (6,[15,6,18,3,7,17,20,2,4,13,9]), (18,[15,6,18,3,7,17,20,2,4,13,9]),
+           (7,[15,6,18,3,7,17,20,2,4,13,9]), (13,[15,6,18,3,7,17,20,2,4,13,9])]
+  for a in [list(range(-30,31)),list(range(30,-31,-1))]:
+   queries.extend((x,a) for x in [a[0],0,a[-1]])
+  rng=Random(24125)
+  for j in range(18):
+   a=rng.sample(range(-500,501),10+3*j)
+   queries.append((a[j%5],a))
+  for x,a in queries:
+   lower,upper=lo-1,hi+1
+   for y in a:
+    if y==x:break
+    if lower<y<upper:
+     if y<x:lower=y
+     else:upper=y
+   data[prefix+' '+seq([x]+a)]=str(extreme(y for y in a if lower<y<upper))
  if k=='P42-A':
   cross=[(0,0,1,[0,0]),(1,2,4,[80,-2,-1,-4,-1,90]),(0,1,3,[0,1,1,0]),(0,0,1,[-1,-5])]
   while len(cross)<36:
@@ -299,7 +319,7 @@ for row in lines(Path('assets/programs.tsv')):
   for left,mid,right,v in cross:
    bestsum,i,negj=max((sum(v[i:j+1]),i,-j) for i in range(left,mid+1) for j in range(mid+1,right+1))
    data[f'cross {left} {mid} {right} | '+seq(v)]=str([i,-negj,bestsum])
- assert len(data)==(100 if k=='P42-A' else {8:136,29:13,35:10,39:45,40:225}.get(p,64)),(k,len(data))
+ assert len(data)==(100 if k=='P42-A' else {8:136,24:96,25:96,29:13,35:10,39:45,40:225}.get(p,64)),(k,len(data))
  for name,vals in [('input',data.keys()),('expected',data.values())]:
   (dest/(name+'.dat')).write_text('\n'.join(vals)+'\n',encoding='utf-8',newline='\n')
  total+=len(data)

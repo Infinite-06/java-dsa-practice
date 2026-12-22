@@ -13,7 +13,8 @@ P26	数据结构 · 链表	哨兵链表插入与删除	第 10 章链表第 9–1
 P27	数据结构 · 链表	普通链表迭代查找	第 10 章链表第 5 页	从 head 出发，沿 next 逐个检查。第一个匹配结点或链尾的 null 即为返回值。P10 用 nil 标记结束。	search	method	P12
 P24	数据结构 · 栈与队列	数组栈	期末复习第 39–40 页	topIndex 从 −1 开始。压栈先判满再增加下标，出栈先判空再读取并减小下标。每次操作 O(1)。	push,pop,empty	method	P13
 P28	数据结构 · 栈与队列	链式栈	第 10 章 LIST-INSERT′、LIST-DELETE′ · HW8 应用	头插头取实现后进先出。修正原空表弹出会返回哨兵键 0 的问题。	push,pop,empty	method	P14
-P25	数据结构 · 栈与队列	循环队列	期末复习第 43–44 页	head 为 −1 表示空，tail 是下一写入位置。首次入队设置 head，取完最后一项将 head 恢复为 −1。非空时 tail 等于 head 表示满，全部槽位都可用。	Enqueue,Dequeue	method	P15
+P25	数据结构 · 栈与队列	循环队列 · −1 判空	期末复习第 43–44 页	head 为 −1 表示空，否则指向下一次出队要读取的队首。tail 是下一次成功入队的写入位置。首次入队设置 head，取完最后一项将 head 恢复为 −1。非空时 tail 等于 head 表示满，全部槽位都可用。	Enqueue,Dequeue	method	P15
+P60	数据结构 · 栈与队列	循环队列 · 预留空位	HW7/Q2_Queue.java	非空时 head 指向下一次出队要读的位置，tail 指向下一次成功入队要写的位置。先读再移动 head，先写再移动 tail。两者相等表示空。若 tail 再走一步就会碰到 head，则队满。空位随队尾移动。容量为 size，回绕时应对 data.length（size + 1）取模。两种操作均为 O(1)。	Enqueue,Dequeue	method	P15-B
 P29	数据结构 · 栈与队列	链式队列	第 10 章 LIST-INSERT′、LIST-DELETE′ · HW8 应用	在 nil.prev 后插入，头部取出，保持先进先出。空表必须先判断，不能读出哨兵的 0。	Enqueue,Dequeue,empty	method	P16
 P53	数据结构 · 栈与队列	用两个栈实现队列	第 10 章栈和队列第 22 页	Inbox 接收入队元素。仅在 Outbox 为空时将 Inbox 全部倒入 Outbox，最早的元素就在栈顶。每项至多转移一次，操作均摊 Θ(1)。	Enqueue,Dequeue	method	P17
 P08	数据结构 · 集合、堆与优先队列	最大堆下沉 · 1-based	第 6 章第 14 页	从 1 开始编号，孩子为 2i、2i+1，编号 i 存在 a[i-1]。选出当前结点和两个孩子中的最大者。交换后只递归修复发生变化的子树，单次 O(log n)。	maxHeapify	method	P18-A
@@ -23,8 +24,8 @@ P30	数据结构 · 二叉树与遍历	重建二叉树	HW9/BinaryTree.java	前�
 P31	数据结构 · 二叉树与遍历	三种递归遍历	HW9/BinaryTree.java	访问根的位置相对左右递归分别在之前、中间和之后。每种 Θ(n) 时间，栈深取决于树高。	travelByPreorder,travelByInorder,travelByPostorder	method	P21
 P32	数据结构 · 二叉搜索树	BST 插入	第 12 章第 29 页 · HW10	z 是新结点，x 向下查找，y 记录父结点。查找插入点和连接父结点时都用 ≤，重复键向左。空树直接设置 root。	Insert	method	P22
 P33	数据结构 · 二叉搜索树	BST 迭代查找	第 12 章第 13 页 · HW10	从根结点 x 沿查找路径向下。x 为空或 x.key 等于 k 时终止，直接返回 x。时间 O(h+1)。	Search	method	P23
-P34	数据结构 · 二叉搜索树	BST 后继	HW10/Q1.java	有右子树时取右子树最小值，否则上行到首次从左侧进入的祖先。	Successor	method	P24
-P35	数据结构 · 二叉搜索树	BST 前驱	HW10/Q1.java	修正原作业中 Predecessor(x.left) 的错误。有左子树时应取左子树最大值，例如 15 的前驱是 13。没有左子树时向上寻找首次从右侧进入的祖先。	Predecessor	method	P25
+P34	数据结构 · 二叉搜索树	BST 后继	HW10/Q1.java	有右子树时取右子树最小值，否则上行到首次从左侧进入的祖先。Tree_Minimum 从传入的 x 开始沿左孩子递归，直到没有左孩子时返回当前结点。若 x 是叶结点，返回 x 本身。两种查询的时间均为 O(h)。	Successor,Tree_Minimum	method	P24
+P35	数据结构 · 二叉搜索树	BST 前驱	HW10/Q1.java	修正原作业中 Predecessor(x.left) 的错误。有左子树时应取左子树最大值，例如 15 的前驱是 13。没有左子树时向上寻找首次从右侧进入的祖先。Tree_Maximum 从传入的 x 开始沿右孩子递归，直到没有右孩子时返回当前结点。若 x 是叶结点，返回 x 本身。两种查询的时间均为 O(h)。	Predecessor,Tree_Maximum	method	P25
 P52	数据结构 · 二叉搜索树	BST 结点删除	课件 Ch12 · HW10/Q1.java	单侧为空时直接移接。两侧均在时，先摘下后继再接回两棵子树。后继恰为右孩子时不要把它挂到自己下面。	Delete	method	P26
 P36	数据结构 · 二叉搜索树	判定 BST · 线性中序	第 12 章第 2、5–6 页	课件允许左右子树均出现等于根的键。中序序列非降当且仅当整棵树满足该定义。共享前一项，逐结点访问，时间 Θ(n)，递归栈 O(h)。	isBST_Fast,checkHelper	method	P27
 P59	数据结构 · 二叉搜索树	判定 BST · 普通递归	第 12 章第 5 页 · HW10	空树满足条件。若左子树最大键大于根，或右子树最小键小于根，返回 false。继续递归判断左右子树。相等键允许出现在两侧。	isBST	method	P27-B

@@ -47,7 +47,7 @@ final class EditorChecks {
         check(a.signatures(call,at).contains("cost(int) → int"),"parameter hints");
         check(!a.analyze("void test(){ int n = true; }",0,false).problems().isEmpty(),"compiler diagnostic");
         check(a.analyze("void test(){ int n = 2; }",0,false).problems().isEmpty(),"ignore missing tasks outside answer");
-        System.out.println("OK: 57 prompts, scope, custom and inherited members, static and private filtering, generic chains, overloads, errors");
+        System.out.println("OK: "+Engine.tasks(true).size()+" prompts, scope, custom and inherited members, static and private filtering, generic chains, overloads, errors");
     }
     private static void key(JavaPad pad,String key){
         Object action=pad.getInputMap().get(KeyStroke.getKeyStroke(key));

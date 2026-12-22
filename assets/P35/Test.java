@@ -5,12 +5,17 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P35    BST 前驱
 --------------------------------------------------------------
-Find the inorder predecessor of the given node.
+Implement the inorder predecessor and the subtree maximum.
 TreeNode Predecessor(TreeNode node)
+TreeNode Tree_Maximum(TreeNode x)
 
-输入为目标键和互异的插入序列，目标存在。返回相邻结点，无则返回 null，显示为
-#。
-补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
+普通输入为目标键和互异的插入序列。返回目标结点的中序前驱，
+不存在时返回 null，显示为 #。有左子树时调用 Tree_Maximum。
+
+以 max 开头的输入单独测试 Tree_Maximum。其后依次是子树根的键
+和整棵树的插入序列。请递归返回以 x 为根的子树中键最大的结点，
+范围包括 x 本身。两种输入都保证目标存在。请返回树中的原结点。
+补全两个方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
 class Exam {
@@ -53,20 +58,6 @@ class Exam {
         }
         return x;
     }
-
-    TreeNode Tree_Minimum(TreeNode x) {
-        if (x.left != null)
-            return Tree_Minimum(x.left);
-        else
-            return x;
-    }
-
-    TreeNode Tree_Maximum(TreeNode x) {
-        if (x.right != null)
-            return Tree_Maximum(x.right);
-        else
-            return x;
-    }
 }
 
 class TreeNode {
@@ -87,10 +78,12 @@ class TreeNode {
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
-        int[] a = ints(line);
+        boolean subtree = line.startsWith("max ");
+        int[] a = ints(subtree ? line.substring(4) : line);
         for (int i = 1; i < a.length; i++) e.Insert(new TreeNode(a[i]));
         TreeNode x = e.Search(a[0]);
-        TreeNode y = e.Predecessor(x);
+        TreeNode y = subtree ? e.Tree_Maximum(x) : e.Predecessor(x);
+        if (y != null && e.Search(y.key) != y) return "INVALID NODE";
         return y == null ? "#" : "" + y.key;
     }
 

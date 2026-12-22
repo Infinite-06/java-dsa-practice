@@ -8,3 +8,10 @@ TreeNode Predecessor(TreeNode node) {
     }
     return parent;
 }
+
+TreeNode Tree_Maximum(TreeNode x) {
+    if (x.right != null)
+        return Tree_Maximum(x.right);
+    else
+        return x;
+}

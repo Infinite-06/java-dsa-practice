@@ -42,12 +42,16 @@ final class TemplateUpdate {
         for(String line:Engine.resource("frames-157.tsv").lines().toList()){
             String[] fields=line.split("\t");v157.put(fields[0],fields);
         }
+        // The old P24/P25 frames supplied both subtree helpers outside the answer.
+        for(String line:Engine.resource("frames-158.tsv").lines().toList()){
+            String[] fields=line.split("\t");last.put(fields[0],fields);
+        }
         boolean practice=tasks.size()==Engine.tasks(true).size();
         Path projects=home.resolve("projects"),backup=null;
         if(!Files.isDirectory(projects,LinkOption.NOFOLLOW_LINKS))return null;
         for(var q:tasks){
             if(!q.program()||q.retired())continue;
-            if(practice&&Set.of("P18-B","P10-B","P27-B").contains(q.code())&&
+            if(practice&&Set.of("P10-B","P15-B","P18-B","P27-B").contains(q.code())&&
                 Files.notExists(projects.resolve(q.code()),LinkOption.NOFOLLOW_LINKS)){
                 Path tmp=Files.createTempDirectory(projects,".variant-");
                 try{
@@ -105,7 +109,7 @@ final class TemplateUpdate {
             if(backup==null){
                 Path backups=Files.createDirectories(home.resolve("backups"));
                 if(!Files.isDirectory(backups,LinkOption.NOFOLLOW_LINKS))throw new IOException("请检查备份目录");
-                backup=Files.createTempDirectory(backups,"before-1.5.8-");
+                backup=Files.createTempDirectory(backups,"before-1.5.9-");
             }
             Path out=Files.createDirectory(backup.resolve(q.code()));
             Files.copy(file,out.resolve("Test.java"));
