@@ -7,10 +7,11 @@ import java.util.*;
 --------------------------------------------------------------
 Validate a BST in O(n) using an inorder traversal.
 boolean isBST_Fast(TreeNode x)
-boolean checkHelper(int[] pre, TreeNode x)
+boolean checkHelper(TreeNode pre, TreeNode x)
 
 每个结点的左子树所有键 ≤ 该结点的键，右子树所有键 ≥ 该结点的键。
-用 pre[0] 在递归调用之间传递上一个键。输入是带 # 空标记的前序序列。
+用独立的 TreeNode pre 记录中序遍历的上一个键。各层递归共享同一个 pre，
+通过 pre.key 读取和更新键值。不要修改原树。输入是带 # 空标记的前序序列。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 

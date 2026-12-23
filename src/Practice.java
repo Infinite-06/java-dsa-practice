@@ -46,6 +46,7 @@ public class Practice extends Ui {
     boolean program=true,changing,loading;
     int page=0,pick=-1;
     String message="";
+    static final String RESULT_RULE="编程题须通过全部测试点才能获得结果分。只要有一组未通过，结果分就为 0。";
     static final String STYLE_RULE="相似度超过 50% 时相似度分给满，50% 及以下按实际比例计分。";
     static final String CAUTION="模拟评分仅用于练习，不代表真实考试算法或分数。";
     Practice(Path base){
@@ -467,7 +468,7 @@ public class Practice extends Ui {
         if(g==null){
             String last=state.getProperty(q.id());
             pane.add(info(last==null?"本题尚未评分":"本题文件有变化，请重新运行并评分。上次得分为 "+last+" / 10"),BorderLayout.NORTH);
-            pane.add(scroll(text("1.  点击右上角“内置作答”，补全指定区域。\n\n2.  按 F5 保存并运行，点击“查看评分”。\n\n3.  也可以在 VS Code 中运行 Test.main，再回到此窗口点击“读取评分”。\n\n"+STYLE_RULE+"结果分单独计算。\n\n本题结果文件\n"+dir(q).resolve("output.dat"),16,false,true)));return;
+            pane.add(scroll(text("1.  点击右上角“内置作答”，补全指定区域。\n\n2.  按 F5 保存并运行，点击“查看评分”。\n\n3.  也可以在 VS Code 中运行 Test.main，再回到此窗口点击“读取评分”。\n\n"+RESULT_RULE+"\n"+STYLE_RULE+"\n\n本题结果文件\n"+dir(q).resolve("output.dat"),16,false,true)));return;
         }
         int n=q.expected().size();
         JPanel scores=box(new GridLayout(1,3),PALE);scores.setBorder(pad(15,18,15,12));
@@ -480,9 +481,10 @@ public class Practice extends Ui {
     static String reportText(Engine.Task q,Engine.Grade g,String dir){
         var ex=q.expected();var inputs=q.cases();int n=ex.size();
         StringBuilder s=new StringBuilder("【评分报告】\n\n");
-        s.append("结果检测     ").append(g.passed()).append(" / ").append(n).append(" 通过    ·    按测试点等分\n");
+        s.append("结果检测     ").append(g.passed()).append(" / ").append(n).append(" 通过\n");
         s.append("代码相似度   ").append(num(g.sim())).append("%    ·    参考特征命中 ").append(g.hits()).append(" / ").append(g.count()).append("\n");
         s.append("计分方法     结果占 ").append(100-10*q.weight()).append("%，代码占 ").append(q.weight()*10).append("%。\n");
+        s.append("结果分规则   ").append(RESULT_RULE).append("\n");
         s.append("相似度规则   ").append(STYLE_RULE).append("\n");
         s.append("结果文件     ").append(dir).append(q.code()).append("/output.dat\n");
         if(g.passed()!=n){

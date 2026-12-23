@@ -25,6 +25,7 @@ final class ExamPanel extends Ui {
         var reports=new JComboBox<>(history.stream().filter(ExamSession::finished).toArray(ExamSession[]::new));
         List<Object> lines=new ArrayList<>(List.of(
                 "单选题    10 道 × 2 分                  编程题    8 道 × 10 分                  共 100 分",
+                Practice.RESULT_RULE,
                 Practice.STYLE_RULE,
                 "随机抽题，同一套试卷内不重复。选择后自动保存，交卷前可修改。",
                 "编程题请点击“内置作答”，按 F5 保存并运行，交卷后查看得分。",

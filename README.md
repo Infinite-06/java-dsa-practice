@@ -2,7 +2,7 @@
 
 Windows 上的离线 Java 数据结构与算法练习软件。内置编辑器、编译器、逐题评分和计时模拟考试。作答和成绩保存在本机。
 
-**[下载 ALG 1.6.0 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.6.0/ALG-Setup-1.6.0-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
+**[下载 ALG 1.6.1 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.6.1/ALG-Setup-1.6.1-x64.exe)**　·　[版本记录](https://github.com/Infinite-06/java-dsa-practice/releases)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
 
 ## 第一次使用
 
@@ -92,7 +92,7 @@ P10 哨兵链表查找、P15 循环队列、P18 最大堆下沉、P27 判定 BST
 
 每道编程题共 10 分。通常结果占 4 分，代码相似度占 6 分。P10 迭代版分别占 3 分和 7 分。
 
-- 结果分按通过的测试点比例计算。
+- 所有测试点都通过时获得全部结果分。只要有一组未通过，结果分就为 0，代码相似度分仍单独计算。
 - 相似度分取指定方法体的 Java 抽象语法树特征，按数组读写、成员访问、方法调用、条件和返回表达式等特征的覆盖率计分。相同特征按出现次数匹配。
 - **相似度严格大于 50% 时，相似度分给满。** 等于或低于 50% 时仍按原比例计分。普通题相似度为 50% 得 3 分，超过 50% 得 6 分。结果分单独计算。两项均按未舍入值计算，练习和考试规则相同。
 

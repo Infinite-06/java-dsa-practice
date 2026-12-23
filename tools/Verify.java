@@ -228,6 +228,32 @@ public class Verify {
         javax.swing.SwingUtilities.invokeAndWait(()->new ExamPanel(old).select(10));
     }
 
+    static void scoringChecks(Path temp)throws Exception{
+        Path home=Files.createDirectory(temp.resolve("scoring"));
+        var exam=ExamSession.begin(home);
+        var program=exam.paper.get(10);
+        var bank=Engine.tasks(true);
+        for(String code:List.of("P01","P10",program.code())){
+            var q=bank.stream().filter(t->t.code().equals(code)).findFirst().orElseThrow();
+            Path d=q.code().equals(program.code())?exam.dir(program):Files.createDirectory(home.resolve(code));
+            for(String name:List.of("Test.java","input.dat"))
+                Files.copy(temp.resolve(q.id()).resolve(name),d.resolve(name),StandardCopyOption.REPLACE_EXISTING);
+            int n=q.expected().size();
+            for(int failures:List.of(0,n/2,n,1)){
+                var lines=new ArrayList<>(q.expected());
+                for(int i=n-failures;i<n;i++)lines.set(i,lines.get(i)+"!");
+                Files.write(d.resolve("output.dat"),lines);
+                Files.writeString(d.resolve("output.check"),Engine.stamp(d));
+                var g=Engine.grade(q,d);
+                require(g.passed()==n-failures&&g.result()==(failures==0?10-q.weight():0)
+                        &&g.style()==q.weight()&&g.total()==(failures==0?10:q.weight()),"result points "+q.code()+" "+failures);
+            }
+        }
+        exam.submit(exam.start+1000);
+        require(exam.total().equals(Ui.num(program.weight()))&&exam.breakdown(program).contains("0.00 / "+(10-program.weight()))
+                &&exam.report(program).contains(Practice.RESULT_RULE),"exam retains only similarity points");
+        System.out.println("OK: all-or-nothing result points, independent similarity, practice and exam");
+    }
     static void examChecks(Path temp)throws Exception{
         Path home=Files.createDirectory(temp.resolve("practice"));
         Path keep=Files.writeString(home.resolve("original.txt"),"keep");
@@ -392,6 +418,17 @@ public class Verify {
                 require(!q.answer().contains("init(")&&!q.template().contains("init("),"inline initialization");
             var features157=Engine.features(q,q.answer());
             if(q.code().equals("P10-B"))require(features157.containsKey("searchHelper · CALL searchHelper"),"recursive lookup");
+            if(q.code().equals("P30")){
+                require("int productOdd(int a)".equals(new JavaAssist(q).headers.get("productOdd"))
+                        &&q.template().contains("e.productOdd(a)")&&!q.template().contains("line.chars()")
+                        &&features157.containsKey("productOdd · CALL productOdd"),"P30 integer recursion");
+            }
+            if(q.code().equals("P27")){
+                require("boolean checkHelper(TreeNode pre, TreeNode x)".equals(new JavaAssist(q).headers.get("checkHelper")),
+                        "P27 TreeNode completion");
+                require(features157.containsKey("checkHelper · WRITE MEMBER_SELECT")&&!q.answer().contains("pre["),
+                        "P27 shared previous key");
+            }
             if(q.code().equals("P27-B"))require(features157.containsKey("isBST · CALL Tree_Maximum")&&features157.containsKey("isBST · CALL Tree_Minimum"),"ordinary BST");
             if(q.code().equals("P42-A"))require(features157.containsKey("MaximumCrossingSubarray · READ")&&q.cases().size()==100,"cross method");
             if(q.code().equals("P24")||q.code().equals("P25")){
@@ -435,6 +472,7 @@ public class Verify {
         singleChecks(temp);
         LanguageChecks.verify(temp);
         oldPaperChecks(temp);
+        scoringChecks(temp);
         examChecks(temp);
         try (var files=Files.walk(temp)) {
             for (Path p:files.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);

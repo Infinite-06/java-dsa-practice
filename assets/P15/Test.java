@@ -6,9 +6,10 @@ import java.util.*;
 【Programming Design】    Practice P15    奇数位数字乘积
 --------------------------------------------------------------
 Multiply all odd digits of a positive integer recursively.
-int productOdd(int[] a, int n)
+int productOdd(int a)
 
-框架把正整数拆成数字数组。求前 n 位中奇数数字之积，无奇数则返回 1。
+给定正整数 a，直接用整数运算递归求所有奇数数字的乘积。
+例如 12345 中的奇数数字为 1、3、5，结果为 15。没有奇数数字时返回 1。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -24,8 +25,8 @@ class Exam {
 public class Test {
     static String test(String line) throws Exception {
         Exam e = new Exam();
-        int[] a = line.chars().map(c -> c - 48).toArray();
-        return "" + e.productOdd(a, a.length);
+        int a = Integer.parseInt(line);
+        return "" + e.productOdd(a);
     }
 
     public static void main(String[] args) throws Exception {

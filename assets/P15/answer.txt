@@ -1,7 +1,8 @@
-int productOdd(int[] a, int n) {
-    if (n <= 0)
+int productOdd(int a) {
+    if (a == 0)
         return 1;
-    if (a[n - 1] % 2 == 1)
-        return a[n - 1] * productOdd(a, n - 1);
-    return productOdd(a, n - 1);
+    int dig = a % 10;
+    if (dig % 2 == 0)
+        return productOdd(a / 10);
+    return dig * productOdd(a / 10);
 }

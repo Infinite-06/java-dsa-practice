@@ -1,14 +1,15 @@
 boolean isBST_Fast(TreeNode x) {
-    return checkHelper(new int[] { Integer.MIN_VALUE }, x);
+    TreeNode pre = new TreeNode(Integer.MIN_VALUE);
+    return checkHelper(pre, x);
 }
 
-boolean checkHelper(int[] pre, TreeNode x) {
+boolean checkHelper(TreeNode pre, TreeNode x) {
     if (x == null)
         return true;
     if (!checkHelper(pre, x.left))
         return false;
-    if (x.key < pre[0])
+    if (x.key < pre.key)
         return false;
-    pre[0] = x.key;
+    pre.key = x.key;
     return checkHelper(pre, x.right);
 }

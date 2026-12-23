@@ -203,7 +203,7 @@ final class Engine {
         if(got.size()!=exp.size())throw new IOException("输出行数异常，请用原框架重新运行。");
         for(int i=0;i<exp.size();i++)if(exp.get(i).equals(got.get(i)))passed++;
         if(!stamp.equals(stamp(dir)))throw new IOException("评分期间文件发生变化，请重新运行。");
-        return new Grade(hits,count,passed,got,details,(10-task.weight())*passed/(double)exp.size(),
+        return new Grade(hits,count,passed,got,details,passed==exp.size() ? 10-task.weight() : 0,
                 stylePoints(task.weight(),hits,count),snippet,stamp);
     }
 }

@@ -1,4 +1,4 @@
-ALG 1.6.0  |  随附运行环境
+ALG 1.6.1  |  随附运行环境
 Eclipse JustJ / Eclipse Temurin OpenJDK 25.0.5.1+2 for Windows x64
 保留的运行环境模块、许可与组件说明见 runtime/release、runtime/legal 和 runtime/org.eclipse.justj.properties。
 OpenJDK 源码和构建资料

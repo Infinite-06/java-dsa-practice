@@ -46,6 +46,10 @@ final class TemplateUpdate {
         for(String line:Engine.resource("frames-158.tsv").lines().toList()){
             String[] fields=line.split("\t");last.put(fields[0],fields);
         }
+        // P27 and P30 previously took an integer array.
+        for(String line:Engine.resource("frames-160.tsv").lines().toList()){
+            String[] fields=line.split("\t");last.put(fields[0],fields);
+        }
         boolean practice=tasks.size()==Engine.tasks(true).size();
         Path projects=home.resolve("projects"),backup=null;
         if(!Files.isDirectory(projects,LinkOption.NOFOLLOW_LINKS))return null;
@@ -101,6 +105,21 @@ final class TemplateUpdate {
                 +m.group()+t.substring(t.indexOf(Engine.END)+Engine.END.length());
             try{if(!replaced&&!Engine.extract(old).equals(Engine.extract(next)))continue;}
             catch(IllegalArgumentException malformed){continue;}
+            // Update the old unfilled helper declaration without rewriting a learner's solution.
+            if(q.id().equals("P36")){
+                int begin=next.indexOf(m.group());
+                String body=m.group().replaceFirst(
+                    "(\\bboolean\\s+checkHelper\\s*\\(\\s*)int\\s*\\[\\s*\\]\\s+pre(?=\\s*,\\s*TreeNode\\s+x\\s*\\)\\s*\\{\\s*\\})",
+                    "$1TreeNode pre");
+                next=next.substring(0,begin)+body+next.substring(begin+m.group().length());
+            }
+            if(q.id().equals("P15")){
+                int begin=next.indexOf(m.group());
+                String body=m.group().replaceFirst(
+                    "\\bint\\s+productOdd\\s*\\(\\s*int\\s*\\[\\s*\\]\\s+a\\s*,\\s*int\\s+n\\s*\\)(?=\\s*\\{\\s*\\})",
+                    "int productOdd(int a)");
+                next=next.substring(0,begin)+body+next.substring(begin+m.group().length());
+            }
             if(from157&&q.id().equals("P59")){
                 int begin=next.indexOf(m.group());
                 String body=m.group().replaceAll("\\bIsBST(?=\\s*\\()","isBST");
@@ -109,7 +128,7 @@ final class TemplateUpdate {
             if(backup==null){
                 Path backups=Files.createDirectories(home.resolve("backups"));
                 if(!Files.isDirectory(backups,LinkOption.NOFOLLOW_LINKS))throw new IOException("请检查备份目录");
-                backup=Files.createTempDirectory(backups,"before-1.6.0-");
+                backup=Files.createTempDirectory(backups,"before-1.6.1-");
             }
             Path out=Files.createDirectory(backup.resolve(q.code()));
             Files.copy(file,out.resolve("Test.java"));

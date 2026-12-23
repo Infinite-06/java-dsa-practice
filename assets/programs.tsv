@@ -27,11 +27,11 @@ P33	数据结构 · 二叉搜索树	BST 迭代查找	第 12 章第 13 页 · HW1
 P34	数据结构 · 二叉搜索树	BST 后继	HW10/Q1.java	有右子树时取右子树最小值，否则上行到首次从左侧进入的祖先。Tree_Minimum 从传入的 x 开始沿左孩子递归，直到没有左孩子时返回当前结点。若 x 是叶结点，返回 x 本身。两种查询的时间均为 O(h)。	Successor,Tree_Minimum	method	P24
 P35	数据结构 · 二叉搜索树	BST 前驱	HW10/Q1.java	修正原作业中 Predecessor(x.left) 的错误。有左子树时应取左子树最大值，例如 15 的前驱是 13。没有左子树时向上寻找首次从右侧进入的祖先。Tree_Maximum 从传入的 x 开始沿右孩子递归，直到没有右孩子时返回当前结点。若 x 是叶结点，返回 x 本身。两种查询的时间均为 O(h)。	Predecessor,Tree_Maximum	method	P25
 P52	数据结构 · 二叉搜索树	BST 结点删除	课件 Ch12 · HW10/Q1.java	单侧为空时直接移接。两侧均在时，先摘下后继再接回两棵子树。后继恰为右孩子时不要把它挂到自己下面。	Delete	method	P26
-P36	数据结构 · 二叉搜索树	判定 BST · 线性中序	第 12 章第 2、5–6 页	课件允许左右子树均出现等于根的键。中序序列非降当且仅当整棵树满足该定义。共享前一项，逐结点访问，时间 Θ(n)，递归栈 O(h)。	isBST_Fast,checkHelper	method	P27
+P36	数据结构 · 二叉搜索树	判定 BST · 线性中序	第 12 章第 2、5–6 页	课件允许左右子树均出现等于根的键。中序序列非降当且仅当整棵树满足该定义。每次判定时新建一个独立的 TreeNode pre，将 pre.key 初始化为 Integer.MIN_VALUE。左子树返回后，若 x.key < pre.key 就判为非法，否则执行 pre.key = x.key，再检查右子树。直接写 pre = x 只能改变当前调用的局部引用。时间 Θ(n)，递归栈 O(h)。	isBST_Fast,checkHelper	method	P27
 P59	数据结构 · 二叉搜索树	判定 BST · 普通递归	第 12 章第 5 页 · HW10	空树满足条件。若左子树最大键大于根，或右子树最小键小于根，返回 false。继续递归判断左右子树。相等键允许出现在两侧。	isBST	method	P27-B
 P03	递归与基础算法 · 递归基础	递归求数组最小值	模拟图 3、5 · HW3/Recursion.java	评分图使用独立的 if 基例。先求前 n−1 项的最小值，再与 a[n−1] 比较。时间与递归栈空间均为 Θ(n)。	min	method	P28
 P14	递归与基础算法 · 递归基础	递归阶乘	HW3/Recursion.java	以 0! = 1 终止。限制上界避免 int 溢出。	Fac	method	P29
-P15	递归与基础算法 · 递归基础	奇数位数字乘积	HW3/Recursion.java	作业截图给出整数，代码接收数组。这里先拆位，再按原方法处理每个 0 到 9 的数字。	productOdd	method	P30
+P15	递归与基础算法 · 递归基础	奇数位数字乘积	HW3 第 1 题 · Product of Odd Digits	用 a % 10 取个位，用 a / 10 去掉个位。若个位为偶数，直接返回剩余部分的乘积。若为奇数，将它乘入结果。a 为 0 时返回乘法单位元 1。因此全为偶数时结果也是 1。	productOdd	method	P30
 P16	递归与基础算法 · 递归基础	递归平均数	HW3/Recursion.java	先前 n−1 项均值乘 n−1 恢复总和，再加当前项并除以 n。	Mean	method	P31
 P17	递归与基础算法 · 递归基础	递归查找	HW3/Recursion.java	若剩余长度为 0，返回 false。先检查最后一项，命中立即返回 true，否则在前 n−1 项中递归查找。	findValue	method	P32
 P18	递归与基础算法 · 递归基础	递归判断回文	HW3/Recursion.java	初次 n 等于长度，比较 n−1 和 length−n，向中心递进。	isPalindrome	method	P33

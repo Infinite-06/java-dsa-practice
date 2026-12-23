@@ -177,7 +177,9 @@ final class EditorChecks {
         Files.writeString(d.resolve("Test.java"),changed);
         String sample=job.execute(q,d,changed);
         check(job.log.empty(),"no generated error messages or stale output");
-        check(sample.equals(printed)&&Engine.grade(q,d).passed()==q.cases().size()-1,"file-only error changes grade");
+        var missed=Engine.grade(q,d);
+        check(sample.equals(printed)&&missed.passed()==q.cases().size()-1&&missed.result()==0
+                &&missed.style()>0&&missed.total()==missed.style(),"one hidden failure removes all result points");
         String invalid=source.replace(q.answer(),"bad input!");
         Files.writeString(d.resolve("Test.java"),invalid);
         try{new AnswerEditor.RunJob().execute(q,d,invalid);throw new AssertionError("invalid source");}
