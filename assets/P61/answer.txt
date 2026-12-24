@@ -14,15 +14,12 @@ static class Vertex implements Comparable<Vertex> {
     }
 }
 
-Map<Vertex, Map<Vertex, Integer>> buildGraph(Vertex[] V, Edge[] edges) {
-    Map<Vertex, Map<Vertex, Integer>> G = new TreeMap<>();
+Map<Vertex, ArrayList<Vertex>> buildGraph(Vertex[] V, Edge[] edges) {
+    Map<Vertex, ArrayList<Vertex>> G = new TreeMap<>();
     for (Vertex u : V)
-        G.put(u, new TreeMap<>());
+        G.put(u, new ArrayList<>());
 
-    for (Edge e : edges) {
-        Map<Vertex, Integer> adj = G.get(e.u);
-        if (!adj.containsKey(e.v) || e.w < adj.get(e.v))
-            adj.put(e.v, e.w);
-    }
+    for (Edge e : edges)
+        G.get(e.u).add(e.v);
     return G;
 }

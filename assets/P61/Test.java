@@ -5,23 +5,22 @@ import java.util.*;
 /*------------------------------------------------------------
 【Programming Design】    Practice P61    用 TreeMap 建图
 --------------------------------------------------------------
-Define Vertex and build a weighted directed graph using TreeMap.
+Define Vertex and build an unweighted directed graph using TreeMap and ArrayList.
 static class Vertex implements Comparable<Vertex>
-Map<Vertex, Map<Vertex, Integer>> buildGraph(Vertex[] V, Edge[] edges)
+Map<Vertex, ArrayList<Vertex>> buildGraph(Vertex[] V, Edge[] edges)
 
 1. 在 Exam 内定义静态嵌套类 Vertex。提供 String name 字段和构造方法
    Vertex(String x)。实现 public int compareTo(Vertex o)，按名称字典序
    升序比较，同名返回 0。实现 public String toString()，返回顶点名称。
-2. 编写 buildGraph，返回两层 TreeMap 构成的带权有向图 G。
-   V 包含全部顶点，名称为互异的大写字母，顺序任意。
-   框架提供 Edge 类。边 e 从 e.u 指向 e.v，权值 e.w 为 0 到 99。
-   边的端点和 V 中的同名顶点可能是不同对象。
-   外层顶点和内层邻点均按名称升序排列。每个顶点有独立的邻接表，
-   无出边时保留空表。允许自环。同向重边取最小权值，反向边单独处理。
+2. 编写 buildGraph，用 TreeMap 存储无权有向图 G。键是顶点，值是该
+   顶点的出边邻接表。为 V 中每个顶点创建独立的 ArrayList<Vertex>，
+   包括没有出边的顶点。V 中的顶点名称为互异的大写字母，顺序任意。
+   框架提供 Edge 类。每条边从 e.u 指向 e.v，两个端点均来自 V。
+   按 edges 的输入顺序追加邻点，保留重复边和自环，不自动添加反向边。
 
-输入首项是顶点名序列。AC7 表示从 A 到 C 的边，权值为 7。
-示例输入  DBAC AC7 AB3 AC2 BA6
-示例输出  {A={B=3, C=2}, B={A=6}, C={}, D={}}
+输入首项是顶点名序列，后续每项表示一条边。例如 AC 表示 A 指向 C。
+示例输入  DBAC AC AB BA
+示例输出  {A=[C, B], B=[A], C=[], D=[]}
 在 Begin 和 End 之间补全整个 Vertex 类和 buildGraph 方法。无需打印。
 ------------------------------------------------------------*/
 
@@ -34,12 +33,10 @@ class Exam {
 
     static class Edge {
         final Vertex u, v;
-        final int w;
 
-        Edge(Vertex u, Vertex v, int w) {
+        Edge(Vertex u, Vertex v) {
             this.u = u;
             this.v = v;
-            this.w = w;
         }
     }
 }
@@ -65,15 +62,18 @@ public class Test extends Exam {
         }
 
         Edge[] edges = new Edge[t.length - 1];
-        for (int i = 1; i < t.length; i++)
-            edges[i - 1] = new Edge(new Vertex(t[i].substring(0, 1)),
-                    new Vertex(t[i].substring(1, 2)), Integer.parseInt(t[i].substring(2)));
+        for (int i = 1; i < t.length; i++) {
+            Vertex u = V[t[0].indexOf(t[i].charAt(0))];
+            Vertex v = V[t[0].indexOf(t[i].charAt(1))];
+            edges[i - 1] = new Edge(u, v);
+        }
 
-        Map<Vertex, Map<Vertex, Integer>> G = new Exam().buildGraph(V, edges);
-        if (!(G instanceof TreeMap)) return "外层必须使用 TreeMap";
-        Set<Map<Vertex, Integer>> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (Map<Vertex, Integer> adj : G.values()) {
-            if (!(adj instanceof TreeMap)) return "内层必须使用 TreeMap";
+        Map<Vertex, ArrayList<Vertex>> G = new Exam().buildGraph(V, edges);
+        if (!(G instanceof TreeMap)) return "请用 TreeMap 存储图";
+        Set<ArrayList<Vertex>> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Vertex u : V) {
+            ArrayList<Vertex> adj = G.get(u);
+            if (adj == null) return "缺少顶点的邻接表";
             if (!seen.add(adj)) return "不同顶点不能共用同一张邻接表";
         }
         return G.toString();

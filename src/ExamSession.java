@@ -84,6 +84,12 @@ final class ExamSession {
                 for(int i=0;i<paper.size();i++)
                     if(paper.get(i)==null || paper.get(i).program()!=(i>=CHOICES))
                         throw new IOException("试题与当前题库不匹配\n"+root);
+                int graph=ids.indexOf("P61");
+                if(graph>=0 && TemplateUpdate.weightedGraph(root.resolve("projects")
+                        .resolve(paper.get(graph).code()).resolve("Test.java"))){
+                    paper=new ArrayList<>(paper);
+                    paper.set(graph,new Engine.Task(new String[]{"P61","历史试卷","P44 · 旧版建图"}));
+                }
                 result.add(new ExamSession(root,paper,p));
             }
         }

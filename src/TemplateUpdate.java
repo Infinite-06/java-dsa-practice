@@ -21,6 +21,12 @@ final class TemplateUpdate {
             catch(AtomicMoveNotSupportedException e){Files.move(tmp,dest,StandardCopyOption.REPLACE_EXISTING);}
         }finally{Files.deleteIfExists(tmp);}
     }
+    static boolean weightedGraph(Path file)throws IOException{
+        if(!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS))return false;
+        String source=Files.readString(file);
+        int end=source.indexOf("class Exam");
+        return end>0&&source.substring(0,end).contains("Map<Vertex, Map<Vertex, Integer>> buildGraph(");
+    }
     static Path refresh(Path home,List<Engine.Task> tasks)throws Exception{
         Map<String,String> known=new HashMap<>();
         for(String line:Engine.resource("frames-151.tsv").lines().toList()){
@@ -60,7 +66,7 @@ final class TemplateUpdate {
         if(!Files.isDirectory(projects,LinkOption.NOFOLLOW_LINKS))return null;
         for(var q:tasks){
             if(!q.program()||q.retired())continue;
-            if(practice&&Set.of("P10-B","P15-B","P18-B","P27-B","P44").contains(q.code())&&
+            if(practice&&Set.of("P06-B","P10-B","P15-B","P18-B","P27-B","P44").contains(q.code())&&
                 Files.notExists(projects.resolve(q.code()),LinkOption.NOFOLLOW_LINKS)){
                 Path tmp=Files.createTempDirectory(projects,".variant-");
                 try{
@@ -71,7 +77,7 @@ final class TemplateUpdate {
             if(practice&&q.id().equals("P61")){
                 Path file=projects.resolve(q.code()).resolve("Test.java");
                 if(Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)
-                        &&Files.readString(file).contains("Practice P44    最少硬币数")){
+                        &&(Files.readString(file).contains("Practice P44    最少硬币数")||weightedGraph(file))){
                     var state=new Properties();
                     Path progress=home.resolve("progress.properties");
                     if(Files.exists(progress))try(var in=Files.newInputStream(progress)){state.load(in);}
@@ -156,7 +162,7 @@ final class TemplateUpdate {
             if(backup==null){
                 Path backups=Files.createDirectories(home.resolve("backups"));
                 if(!Files.isDirectory(backups,LinkOption.NOFOLLOW_LINKS))throw new IOException("请检查备份目录");
-                backup=Files.createTempDirectory(backups,"before-1.6.2-");
+                backup=Files.createTempDirectory(backups,"before-1.6.3-");
             }
             Path out=Files.createDirectory(backup.resolve(q.code()));
             Files.copy(file,out.resolve("Test.java"));

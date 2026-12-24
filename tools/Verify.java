@@ -396,17 +396,31 @@ public class Verify {
         TemplateUpdate.refresh(previous,programs);
         require(Engine.extract(Files.readString(graphFile)).equals(graph.answer()),"preserve graph attempt");
         require(new JavaAssist(graph).headers.get("buildGraph").equals(
-                "Map<Vertex, Map<Vertex, Integer>> buildGraph(Vertex[] V, Edge[] edges)"),"graph completion");
-        require(graph.expected().get(0).equals("{A={B=3, C=2}, B={A=6}, C={}, D={}}"),"graph example");
+                "Map<Vertex, ArrayList<Vertex>> buildGraph(Vertex[] V, Edge[] edges)"),"graph completion");
+        require(graph.expected().get(0).equals("{A=[C, B], B=[A], C=[], D=[]}"),"graph example");
         require(new JavaAssist(graph).headers.containsKey("Vertex")&&graph.classAndMethod(),"graph class completion");
         var gf=Engine.features(graph,graph.answer());
         require(gf.containsKey("Vertex · IMPLEMENTS Comparable<Vertex>")&&gf.containsKey("Vertex · FIELD String")
                 &&gf.containsKey("Vertex.compareTo · CALL compareTo")&&gf.containsKey("Vertex.toString · RETURN IDENTIFIER")
-                &&gf.containsKey("buildGraph · CALL put"),"score graph class and builder");
+                &&gf.containsKey("buildGraph · CALL put")&&gf.containsKey("buildGraph · CALL add"),"score graph class and builder");
         try{
-            Engine.features(graph,graph.answer().substring(graph.answer().indexOf("Map<Vertex, Map")));
+            Engine.features(graph,graph.answer().substring(graph.answer().indexOf("Map<Vertex, ArrayList")));
             throw new AssertionError("missing Vertex accepted");
         }catch(java.io.IOException ex){require(ex.getMessage().contains("Vertex"),"missing class diagnostic");}
+        var sorts=Engine.groups(programs).get("P06");
+        require(sorts.size()==2&&sorts.get(0).code().equals("P06")&&sorts.get(1).code().equals("P06-B")
+                &&sorts.get(0).variant().equals("1-based")&&sorts.get(1).variant().equals("0-based"),"heap sort variants");
+        require(sorts.get(0).cases().equals(sorts.get(1).cases())&&sorts.get(0).expected().equals(sorts.get(1).expected()),"heap sort cases");
+        Path original=Files.createDirectories(previous.resolve("projects/P06"));
+        for(String name:List.of("Test.java","input.dat","output.dat","output.check"))
+            Files.copy(temp.resolve(sorts.get(0).id()).resolve(name),original.resolve(name));
+        String originalStamp=Engine.stamp(original);
+        Path second=previous.resolve("projects/P06-B/Test.java");
+        require(Files.readString(second).equals(sorts.get(1).template()),"new zero-based project");
+        Files.writeString(second,sorts.get(1).template().replace("// TODO",sorts.get(1).answer()));
+        TemplateUpdate.refresh(previous,programs);
+        require(originalStamp.equals(Engine.stamp(original))&&Engine.grade(sorts.get(0),original).total()==10
+                &&Engine.extract(Files.readString(second)).equals(sorts.get(1).answer()),"heap sort projects preserved");
         var heaps=Engine.groups(programs).get("P18");
         require(heaps.size()==2&&heaps.get(0).code().equals("P18-A")&&heaps.get(1).code().equals("P18-B"),"heap variants");
         require(heaps.get(0).expected().equals(heaps.get(1).expected()),"same heap results");
@@ -499,7 +513,7 @@ public class Verify {
             }
             if(q.code().equals("P22"))require(q.expected().get(q.cases().indexOf("3 3 3")).equals("3 3 3 # # # #"),"duplicates left");
         }
-        require(count==3921&&programs.size()==58,"expanded cases");
+        require(count==3985&&programs.size()==59,"expanded cases");
         var merge=programs.stream().filter(q->q.code().equals("P04")).findFirst().orElseThrow();
         var features=Engine.features(merge,merge.answer());
         require(features.containsKey("mergeSort · CALL merge")&&features.containsKey("merge · READ"),"grade both merge procedures");

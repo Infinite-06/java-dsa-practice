@@ -238,35 +238,29 @@ def gen(k,j,r):
   return seq(a),val[n]
  return graph(k,j,r)
 def tree_map_cases():
- # Compute each minimum from the edge list independently of the Java insertion order.
- samples=['DBAC AC7 AB3 AC2 BA6','A','Z ZZ1','CAB','DACB AB0','CBA AB0 BA8',
-          'ABC AB2 AB9 AB7','BA BA9 BA1 BA7','XZ ZX10 ZX10 XZ0','XYZ YY0 YY99 ZZ5',
-          'DBCA AD99 AC9 AB8 DA0 BA5','WUM MU9 WU9','BYC BC0 CB0 CC0','ZYX YZ8 YX7 XY4 ZX3']
+ samples=['DBAC AC AB BA','A','Z ZZ','CAB','DACB AB','CBA AB BA',
+          'ABC AB AB AB','BA BA BA AB','XZ ZX ZX XZ','XYZ YY YY ZZ',
+          'DBCA AD AC AB DA BA','WUM MU WU','BYC BC CB CC','ZYX YZ YX XY ZX',
+          'ABCDEFG AB AG AC BD CG DE DF FE FG','ABCD AC AB AC AD AA']
  rng=Random(16251)
  while len(samples)<64:
   names=''.join(rng.sample(ABC,2+len(samples)%11))
   active=names[:len(names)-int(len(samples)%3==0)]
-  edges=[rng.choice(active)+rng.choice(active)+str(rng.randrange(100)) for _ in range(rng.randrange(1,32))]
-  edges.extend([edges[0][:2]+str(rng.randrange(100)),edges[-1]])
+  edges=[rng.choice(active)+rng.choice(active) for _ in range(rng.randrange(1,32))]
+  if len(samples)%2:edges.extend([edges[0],edges[-1]])
   rng.shuffle(edges)
   line=' '.join([names]+edges)
   if line not in samples:samples.append(line)
  result={}
  for line in samples:
   names,*edges=line.split()
-  rows=[]
-  for u in sorted(names):
-   cols=[]
-   for v in sorted(names):
-    weights=[int(e[2:]) for e in edges if e[:2]==u+v]
-    if weights:cols.append(v+'='+str(min(weights)))
-   rows.append(u+'={'+', '.join(cols)+'}')
+  rows=[u+'=['+', '.join(v for w,v in edges if w==u)+']' for u in sorted(names)]
   result[line]='{'+', '.join(rows)+'}'
  return result
 
 total=0
 for row in lines(Path('assets/programs.tsv')):
- f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0]);src=old/{10:'P02',15:'P25',18:'P08',27:'P36'}.get(p,f[0])
+ f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0]);src=old/{6:'P09',10:'P02',15:'P25',18:'P08',27:'P36'}.get(p,f[0])
  data=tree_map_cases() if k=="P44" else dict(zip(lines(src/'input.dat'),lines(src/'expected.dat'),strict=True))
  if p==19:
   data={s:str(sorted(list(map(int,s.split()))[1:])[:int(s.split()[0])]) for s in data}
