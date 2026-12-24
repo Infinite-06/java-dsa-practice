@@ -32,6 +32,7 @@ final class Engine {
             int i=topic().indexOf(" · ");
             return i<0?topic():topic().substring(0,i);
         }
+        boolean classAndMethod(){return program()&&!retired()&&data[6].equals("class+method");}
         boolean sample(){return id().equals("P01")||id().equals("P02")||id().equals("P03");}
         String name(){return data[2];}
         boolean program(){return id().startsWith("P");}
@@ -171,7 +172,23 @@ final class Engine {
                 visitor.prefix=m.getName()+" · ";
                 visitor.scan(m.getBody(),null);
             }
-            if(!targets.isEmpty())throw new IOException("尚缺要求的方法 "+targets+"，请在补全区实现后重新运行。");
+            if(task.classAndMethod()){
+                for(Tree t:cls.getMembers())if(t instanceof ClassTree inner && targets.remove(inner.getSimpleName().toString())){
+                    String type=inner.getSimpleName().toString();
+                    visitor.prefix=type+" · ";
+                    for(Tree base:inner.getImplementsClause())visitor.add("IMPLEMENTS "+base);
+                    for(Tree member:inner.getMembers()){
+                        if(member instanceof VariableTree field)visitor.add("FIELD "+field.getType());
+                        if(member instanceof MethodTree method && method.getBody()!=null){
+                            String name=method.getReturnType()==null?type:method.getName().toString();
+                            visitor.prefix=type+"."+name+" · ";
+                            visitor.scan(method.getBody(),null);
+                            visitor.prefix=type+" · ";
+                        }
+                    }
+                }
+            }
+            if(!targets.isEmpty())throw new IOException((task.classAndMethod()?"尚缺要求的类或方法 ":"尚缺要求的方法 ")+targets+"，请在补全区实现后重新运行。");
             return visitor.counts;
         }
     }

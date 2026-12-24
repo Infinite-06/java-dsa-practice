@@ -31,7 +31,9 @@ final class JavaAssist {
         post="\n"+template.substring(template.indexOf(Engine.END)+Engine.END.length());
         if(!task.data()[6].equals("body")){
             for(String name:task.data()[5].split(",")){
-                Pattern signature=Pattern.compile("^[\\w<>\\[\\], ]+\\s+"+Pattern.quote(name)+"\\(.*\\)(?: throws \\w+)?$");
+                Pattern signature=task.classAndMethod()&&name.equals("Vertex")
+                    ?Pattern.compile("^static class Vertex implements Comparable<Vertex>$")
+                    :Pattern.compile("^[\\w<>\\[\\], ]+\\s+"+Pattern.quote(name)+"\\(.*\\)(?: throws \\w+)?$");
                 template.substring(0,template.indexOf("*/")).lines().map(String::strip)
                     .filter(v->signature.matcher(v).matches()).findFirst().ifPresent(s->headers.put(name,s));
             }
@@ -57,6 +59,7 @@ final class JavaAssist {
         if(line.isEmpty()||line.matches("(?:public|private|protected|static|final|void|int|boolean|double|[A-Z]\\w*)[\\w\\[\\]<> ,]*")){
             for(var h:headers.entrySet()){
                 String name=h.getKey(),sig=h.getValue();
+                if(sig.startsWith("static class ")&&before.matches("(?s).*\\bclass\\s+"+name+"\\b.*"))continue;
                 if(!before.matches("(?s).*\\b"+name+"\\s*\\([^)]*\\)\\s*(?:throws\\s+\\w+\\s*)?\\{.*") &&
                         (line.isEmpty()||sig.startsWith(line+" "))){
                     String tail=line.isEmpty()?sig:sig.substring(line.length()+1);

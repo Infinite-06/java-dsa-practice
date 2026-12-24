@@ -48,7 +48,6 @@ public class Practice extends Ui {
     String message="";
     static final String RESULT_RULE="编程题须通过全部测试点才能获得结果分。只要有一组未通过，结果分就为 0。";
     static final String STYLE_RULE="相似度超过 50% 时相似度分给满，50% 及以下按实际比例计分。";
-    static final String CAUTION="模拟评分仅用于练习，不代表真实考试算法或分数。";
     Practice(Path base){
         super(new BorderLayout());home=base;
         try(var in=Files.newInputStream(home.resolve("progress.properties"))){state.load(in);}
@@ -56,10 +55,9 @@ public class Practice extends Ui {
         setPreferredSize(new Dimension(1230,800));setBackground(WHITE);
         JPanel side=box(new BorderLayout(),WHITE);
         side.setPreferredSize(new Dimension(274,10));side.setBorder(new MatteBorder(0,0,0,1,LINE));
-        JPanel head=box(new BorderLayout(12,0),WHITE);head.setBorder(pad(15,15,14,5));
+        JPanel head=box(new BorderLayout(12,0),WHITE);head.setBorder(pad(13,14,12,9));
         head.add(avatar(),BorderLayout.WEST);
-        JPanel intro=box(new GridLayout(2,1),WHITE);
-        intro.add(label("ALG",22,true,BLUE));intro.add(progress);head.add(intro);
+        head.add(SidebarActions.header(progress,this::help,this::restore));
         JPanel tools=box(new BorderLayout(0,7),PALE);tools.setBorder(pad(10,11,10,11));
         JPanel filters=box(new BorderLayout(5,0),PALE);filters.add(topics);filters.add(filter,BorderLayout.EAST);
         tools.add(filters,BorderLayout.NORTH);
@@ -100,9 +98,9 @@ public class Practice extends Ui {
             r.getAccessibleContext().setAccessibleName(shown.toString()+" "+v);
             r.setToolTipText(q.number()+"  "+shown.title());return r;
         });
-        side.add(scroll(list));JPanel utility=box(new GridLayout(2,2,6,7),PALE);utility.setBorder(pad(10,10,10,10));
-        utility.add(button("模拟考试",this::exam,1));utility.add(button("清空全部记录",this::restore,0));
-        utility.add(button("使用说明",this::help,0));utility.add(button("随机一题",this::random,0));side.add(utility,BorderLayout.SOUTH);add(side,BorderLayout.WEST);
+        side.add(scroll(list));
+        side.add(new SidebarActions(this::exam,this::random),BorderLayout.SOUTH);
+        add(side,BorderLayout.WEST);
         JPanel heading=box(new BorderLayout(10,0),WHITE);heading.setBorder(pad(13,19,13,12));
         JPanel words=box(new GridLayout(2,1,0,2),WHITE);words.add(title);words.add(sub);heading.add(words);
         JPanel center=box(new GridBagLayout(),WHITE);center.add(actions);heading.add(center,BorderLayout.EAST);
@@ -281,7 +279,7 @@ public class Practice extends Ui {
             revalidate();repaint();return;
         }
         title.setText(q.number()+"   "+q.title());
-        sub.setText(q.category()+"     /     "+(program?(q.data()[6].equals("body")?"完整方法体":"完整方法")+"    10 分":en?"Single choice    1 point":"单项选择    1 分"));
+        sub.setText(q.category()+"     /     "+(program?(q.classAndMethod()?"类与方法":q.data()[6].equals("body")?"完整方法体":"完整方法")+"    10 分":en?"Single choice    1 point":"单项选择    1 分"));
         String[] names=program?new String[]{"试题要求","评分报告","测试用例","参考答案与解析"}:en?new String[]{"Question","Answer & explanation"}:new String[]{"试题要求","参考答案与解析"};
         for(int k=0;k<names.length;k++){
             int ix=k;JButton b=button(names[k],()->tab(ix),page==k?1:2);tabs.add(b);
@@ -294,7 +292,7 @@ public class Practice extends Ui {
             },1);
             edit.setEnabled(!loading);actions.add(edit);
             JButton go=button(loading?"评分中…":"读取评分",this::grade,0);go.setEnabled(!loading);actions.add(go);
-            status.setText(page==0?"点“内置作答”写代码，按 F5 编译运行，完成后查看评分。":CAUTION);
+            status.setText(page==0?"点“内置作答”写代码，按 F5 编译运行，完成后查看评分。":"");
             if(page==0){
                 pane.add(templateView(q));
             }else if(page==1)report(q);
@@ -495,17 +493,15 @@ public class Practice extends Ui {
         s.append("\n【考生代码】\n\n").append(g.snippet());
         s.append("\n\n【结构特征】    命中次数 / 参考次数，减号表示有缺失\n\n");
         g.details().forEach(t->s.append(t).append("\n"));
-        s.append("\n结构相似不保证算法正确。参考代码与思路在单独的“参考答案与解析”页。\n").append(CAUTION);
         return s.toString();
     }
     static String reference(Engine.Task q){
-        return "【参考代码】\n\n"+q.answer()+"\n\n【简要解析】\n\n"+q.explanation()+"\n\n【依据】  "+q.data()[3];
+        return "【参考代码】\n\n"+q.answer()+"\n\n【简要解析】\n\n"+q.explanation()+"\n\n【来源】  "+q.data()[3];
     }
     void solution(Engine.Task q){
         var g=active(q);
         String s=reference(q);
         if(g!=null)s+="\n\n======================================\n\n【考生代码】\n\n"+g.snippet()+"\n\n代码相似度    "+num(g.sim())+"%       总分    "+num(g.total())+" / 10";
-        pane.add(info(q.sample()?"模拟评分图片中的参考写法    /    测试点为本地编制":"课程练习参考写法    /    依据作业或课件整理，正式考试参考代码未知"),BorderLayout.NORTH);
         pane.add(scroll(text(s,16,true,true)));
     }
     void quiz(Engine.Task q){

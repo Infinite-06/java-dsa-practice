@@ -4,15 +4,16 @@ import java.util.*;
 import java.awt.Color;
 
 /*------------------------------------------------------------
-【Programming Design】    Practice P38    深度优先搜索 · 迭代出栈标记
+【Programming Design】    Practice P38    深度优先搜索 · 栈实现DFS
 --------------------------------------------------------------
-Implement the iterative DFS pseudocode. Mark each vertex only upon its
-first pop.
+Use a stack for DFS. On the first pop of each vertex, mark it as
+discovered, print its key and push all its neighbors in input order.
 void DFS(Map<Vertex, ArrayList<Vertex>> G, Vertex s)
 
-顶点从 A 起连续编号。输入顶点数、起点、按顺序给出的有向边。仅当出栈时仍未发
-现才标记、打印键和空格，并按输入顺序压入仍为白色的邻居。
-在方法开头遍历 G.keySet()，重置顶点的颜色、d 和 pi。图上可能有旧标记。
+顶点从 A 起连续编号。输入依次为顶点数、起点和有向边，AB 表示 A 指向 B。
+图上可能有旧标记。先将所有顶点的颜色重置为白色，再将起点压栈。
+每次弹出一个顶点。若它仍为白色，则染黑、打印键和一个空格，再按输入顺序
+将它的所有邻居压栈。跳过已访问的出栈顶点。无需记录时间或前驱。
 补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
 ------------------------------------------------------------*/
 
@@ -34,8 +35,6 @@ class Vertex implements Comparable<Vertex> {
     Vertex(char k) {
         key = k;
         col = Color.WHITE;
-        d = Integer.MAX_VALUE;
-        pi = null;
     }
 
     public int compareTo(Vertex x) {
@@ -58,11 +57,8 @@ public class Test {
         for (int i = 2; i < t.length; i++)
             G.get(v[t[i].charAt(0)-'A']).add(v[t[i].charAt(1)-'A']);
         // A previous traversal may have left marks on the graph.
-        for (Vertex x : v) {
+        for (Vertex x : v)
             x.col = Color.BLACK;
-            x.d = -1;
-            x.pi = x;
-        }
         e.DFS(G, v[t[1].charAt(0)-'A']);
         return null;
     }

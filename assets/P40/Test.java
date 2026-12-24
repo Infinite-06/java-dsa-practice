@@ -6,12 +6,15 @@ import java.awt.Color;
 /*------------------------------------------------------------
 【Programming Design】    Practice P40    DFS 拓扑排序
 --------------------------------------------------------------
-Finish DFS for topological sorting of a DAG.
+Implement both methods for DFS-based topological sorting of a DAG.
 void Dfs(Map<Vertex, ArrayList<Vertex>> G, Vertex u, LinkedList<Vertex> ls)
+void topologicalSort(Map<Vertex, ArrayList<Vertex>> G)
 
-输入为顶点数、占位符 - 和有向边。顶点按 A、B… 启动 DFS，邻居按边输入顺序访
-问。完成时将顶点压到 ls 表头。已给外层遍历。
-补全上列方法，包含方法声明。保留 Begin、End 和其余框架。
+输入为顶点数、占位符 - 和有向边。AB 表示 A 指向 B，图保证无环。
+Dfs 按邻接表顺序递归访问白色邻点，完成时将当前顶点插入 ls 表头。
+topologicalSort 先重置所有顶点的颜色、时间和前驱，再按 A、B… 的顺序
+从每个白色顶点启动 Dfs。最后用 System.out.println(ls) 输出一次结果。
+测试时顶点可能已被访问。请在作答区补全两个方法，包含方法声明。
 ------------------------------------------------------------*/
 
 class Exam {
@@ -21,22 +24,6 @@ class Exam {
 
 
     /********** End **********/
-
-    void topologicalSort(Map<Vertex, ArrayList<Vertex>> G) {
-
-        for (Vertex x : G.keySet()) {
-            x.col = Color.WHITE;
-            x.d = x.f = Integer.MAX_VALUE;
-            x.pi = null;
-        }
-
-        LinkedList<Vertex> ls = new LinkedList<>();
-        for (Vertex x : G.keySet()) {
-            if (x.col == Color.WHITE)
-                Dfs(G, x, ls);
-        }
-        System.out.println(ls);
-    }
 }
 
 class Vertex implements Comparable<Vertex> {
@@ -75,6 +62,9 @@ public class Test {
         }
         for (int i = 2; i < t.length; i++)
             G.get(v[t[i].charAt(0)-'A']).add(v[t[i].charAt(1)-'A']);
+        // Simulate a previous traversal on larger graphs.
+        if (v.length > 5)
+            for (Vertex x : v) x.col = Color.BLACK;
         e.topologicalSort(G);
         return null;
     }

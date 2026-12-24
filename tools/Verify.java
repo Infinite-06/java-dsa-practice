@@ -170,7 +170,7 @@ public class Verify {
                     require(p.current.code().equals(key),"return first version "+key);
                 }
                 p.search.setText("dp");
-                require(p.visible.size()==6,"DP search");
+                require(p.visible.size()==5,"DP search");
                 p.search.setText("最大子数组");
                 require(p.visible.size()==1&&p.current.number().equals("P42")&&p.variants.isVisible(),"one max item");
                 ((javax.swing.JButton)p.variants.getComponent(2)).doClick(0);
@@ -389,6 +389,24 @@ public class Verify {
         Files.writeString(added,spare.template().replace("// TODO",spare.answer()));
         TemplateUpdate.refresh(previous,programs);
         require(Engine.extract(Files.readString(added)).equals(spare.answer()),"keep spare-slot attempt");
+        var graph=programs.stream().filter(q->q.code().equals("P44")).findFirst().orElseThrow();
+        Path graphFile=previous.resolve("projects/P44/Test.java");
+        require(Files.readString(graphFile).equals(graph.template())&&graph.cases().size()==64,"new graph on upgrade");
+        Files.writeString(graphFile,graph.template().replace("// TODO",graph.answer()));
+        TemplateUpdate.refresh(previous,programs);
+        require(Engine.extract(Files.readString(graphFile)).equals(graph.answer()),"preserve graph attempt");
+        require(new JavaAssist(graph).headers.get("buildGraph").equals(
+                "Map<Vertex, Map<Vertex, Integer>> buildGraph(Vertex[] V, Edge[] edges)"),"graph completion");
+        require(graph.expected().get(0).equals("{A={B=3, C=2}, B={A=6}, C={}, D={}}"),"graph example");
+        require(new JavaAssist(graph).headers.containsKey("Vertex")&&graph.classAndMethod(),"graph class completion");
+        var gf=Engine.features(graph,graph.answer());
+        require(gf.containsKey("Vertex · IMPLEMENTS Comparable<Vertex>")&&gf.containsKey("Vertex · FIELD String")
+                &&gf.containsKey("Vertex.compareTo · CALL compareTo")&&gf.containsKey("Vertex.toString · RETURN IDENTIFIER")
+                &&gf.containsKey("buildGraph · CALL put"),"score graph class and builder");
+        try{
+            Engine.features(graph,graph.answer().substring(graph.answer().indexOf("Map<Vertex, Map")));
+            throw new AssertionError("missing Vertex accepted");
+        }catch(java.io.IOException ex){require(ex.getMessage().contains("Vertex"),"missing class diagnostic");}
         var heaps=Engine.groups(programs).get("P18");
         require(heaps.size()==2&&heaps.get(0).code().equals("P18-A")&&heaps.get(1).code().equals("P18-B"),"heap variants");
         require(heaps.get(0).expected().equals(heaps.get(1).expected()),"same heap results");
@@ -418,6 +436,37 @@ public class Verify {
                 require(!q.answer().contains("init(")&&!q.template().contains("init("),"inline initialization");
             var features157=Engine.features(q,q.answer());
             if(q.code().equals("P10-B"))require(features157.containsKey("searchHelper · CALL searchHelper"),"recursive lookup");
+            if(q.category().equals("图论")){
+                require(q.template().contains("class Vertex ")&&!q.template().contains("Vertexx")
+                        &&!q.answer().contains("Vertexx"),"standard vertex type "+q.code());
+            }
+            if(q.code().equals("P46-A")){
+                require(q.variant().equals("栈实现DFS")&&q.template().contains(q.name()),"HW11 variant name");
+                require(!q.answer().contains(".d =")&&!q.answer().contains(".pi")
+                        &&!q.template().contains("d = Integer.MAX_VALUE")&&!q.template().contains("pi =")
+                        &&features157.getOrDefault("DFS · IF EQUAL_TO",0)==1
+                        &&features157.getOrDefault("DFS · CALL push",0)==2
+                        &&q.answer().indexOf("stk.pop()")<q.answer().indexOf("if (u.col == Color.WHITE)")
+                        &&q.answer().contains("for (Vertex v : G.get(u))\n                stk.push(v);"),
+                        "HW11 mark on first pop and push all neighbors");
+            }
+            if(q.code().equals("P47")){
+                var headers=new JavaAssist(q).headers;
+                require("void topologicalSort(Map<Vertex, ArrayList<Vertex>> G)".equals(headers.get("topologicalSort"))
+                        &&headers.containsKey("Dfs"),"P47 completion for both methods");
+                var frame=q.template();
+                require(!frame.substring(frame.indexOf("class Exam"),frame.indexOf("class Vertex")).contains("void ")
+                        &&frame.contains("e.topologicalSort(G)"),"P47 blank exam and driver");
+                require(features157.containsKey("Dfs · CALL Dfs")&&features157.containsKey("Dfs · CALL push")
+                        &&features157.containsKey("topologicalSort · CALL Dfs")
+                        &&features157.containsKey("topologicalSort · CALL System.out.println"),"P47 grade both methods");
+                int split=q.answer().indexOf("void topologicalSort");
+                for(String missing:List.of("Dfs","topologicalSort")){
+                    String single=missing.equals("Dfs")?q.answer().substring(split):q.answer().substring(0,split);
+                    try{Engine.features(q,single);throw new AssertionError("P47 missing "+missing);}
+                    catch(java.io.IOException e){require(e.getMessage().contains(missing),"P47 missing method diagnostic");}
+                }
+            }
             if(q.code().equals("P30")){
                 require("int productOdd(int a)".equals(new JavaAssist(q).headers.get("productOdd"))
                         &&q.template().contains("e.productOdd(a)")&&!q.template().contains("line.chars()")
@@ -466,7 +515,7 @@ public class Verify {
         System.out.println("OK: mergeSort and merge grading, calls, standalone cases and signatures");
         editorChecks(temp.toAbsolutePath());
         EditorChecks.verify(temp);
-        require(!ids.contains("P56")&&!ids.contains("P48"),"removed tasks");
+        require(!ids.contains("P55")&&!ids.contains("P56")&&!ids.contains("P48"),"removed tasks");
         migrationChecks(temp);
         courseChecks(temp);
         singleChecks(temp);

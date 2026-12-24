@@ -1,16 +1,16 @@
-ArrayList<Edge> Kruskal(ArrayList<Edge> edges, Map<Vertexx, Set<Vertexx>> ust) {
+ArrayList<Edge> Kruskal(ArrayList<Edge> edges, Map<Vertex, Set<Vertex>> ust) {
     ArrayList<Edge> res = new ArrayList<>();
     edges.sort((u, v) -> {
         return u.w - v.w;
     });
 
     for (Edge e : edges) {
-        Set<Vertexx> A = ust.get(e.u), B = ust.get(e.v);
+        Set<Vertex> A = ust.get(e.u), B = ust.get(e.v);
         if (A.equals(B))
             continue;
         res.add(e);
         A.addAll(B);
-        for (Vertexx x : B) {
+        for (Vertex x : B) {
             ust.put(x, A);
         }
     }

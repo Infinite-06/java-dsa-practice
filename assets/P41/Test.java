@@ -7,7 +7,7 @@ import java.awt.Color;
 【Programming Design】    Practice P41    Kruskal 最小生成树
 --------------------------------------------------------------
 Build the MST using Kruskal and explicit component sets.
-ArrayList<Edge> Kruskal(ArrayList<Edge> edges, Map<Vertexx, Set<Vertexx>> ust)
+ArrayList<Edge> Kruskal(ArrayList<Edge> edges, Map<Vertex, Set<Vertex>> ust)
 
 第一项为顶点数，从 A 连续编号。AB4 表示边 AB 权重 4，权值为 0 到 99。无向连
 通简单图。已为每个顶点建单元素集合，返回树边列表。框架验证连通性，输出总权。
@@ -23,25 +23,25 @@ class Exam {
     /********** End **********/
 }
 
-class Vertexx implements Comparable<Vertexx> {
+class Vertex implements Comparable<Vertex> {
     String key;
     Color col;
 
-    Vertexx(String k) {
+    Vertex(String k) {
         key = k;
     }
 
     @Override
-    public int compareTo(Vertexx o) {
+    public int compareTo(Vertex o) {
         return key.compareTo(o.key);
     }
 }
 
 class Edge {
-    Vertexx u, v;
+    Vertex u, v;
     int w;
 
-    Edge(Vertexx u, Vertexx v, int w) {
+    Edge(Vertex u, Vertex v, int w) {
         this.u = u;
         this.v = v;
         this.w = w;
@@ -58,18 +58,18 @@ public class Test {
         Exam e = new Exam();
         String[] t = line.split(" ");
         int n = Integer.parseInt(t[0]);
-        Vertexx[] v = new Vertexx[n];
-        for (int i = 0; i < n; i++) v[i] = new Vertexx("" + (char)('A'+i));
+        Vertex[] v = new Vertex[n];
+        for (int i = 0; i < n; i++) v[i] = new Vertex("" + (char)('A'+i));
 
         ArrayList<Edge> edges = new ArrayList<>();
-        Map<Vertexx, Set<Vertexx>> ust = new TreeMap<>();
-        for (Vertexx x : v) ust.put(x, new TreeSet<>(List.of(x)));
+        Map<Vertex, Set<Vertex>> ust = new TreeMap<>();
+        for (Vertex x : v) ust.put(x, new TreeSet<>(List.of(x)));
         for (int i = 1; i < t.length; i++)
             edges.add(new Edge(v[t[i].charAt(0)-65],v[t[i].charAt(1)-65],Integer.parseInt(t[i].substring(2))));
         Set<Edge> original = new HashSet<>(edges);
         ArrayList<Edge> tree = e.Kruskal(edges, ust);
         if (tree.size() != n - 1 || !original.containsAll(tree)) return "invalid edges";
-        Set<Vertexx> seen = new HashSet<>();
+        Set<Vertex> seen = new HashSet<>();
         seen.add(v[0]);
         int total = 0;
         for (Edge x : tree) total += x.w;

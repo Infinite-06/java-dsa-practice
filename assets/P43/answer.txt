@@ -1,22 +1,22 @@
-void Dijktra(Map<Vertexx, Map<Vertexx, Integer>> G, Vertexx R) {
-    for (Vertexx u : G.keySet()) {
+void Dijktra(Map<Vertex, Map<Vertex, Integer>> G, Vertex R) {
+    for (Vertex u : G.keySet()) {
         u.key = Integer.MAX_VALUE;
         u.pi = null;
     }
     R.key = 0;
-    PriorityQueue<Vertexx> pq = new PriorityQueue<>((Vertexx o1, Vertexx o2) -> {
+    PriorityQueue<Vertex> pq = new PriorityQueue<>((Vertex o1, Vertex o2) -> {
         return Integer.compare(o1.key, o2.key);
     });
-    for (Vertexx x : G.keySet())
+    for (Vertex x : G.keySet())
         pq.add(x);
 
     while (!pq.isEmpty()) {
-        Vertexx u = pq.poll();
+        Vertex u = pq.poll();
 
         if (u.key == Integer.MAX_VALUE)
             break;
 
-        for (Vertexx v : G.get(u).keySet()) {
+        for (Vertex v : G.get(u).keySet()) {
             if (u.key + G.get(u).get(v) < v.key) {
                 pq.remove(v);
                 v.key = u.key + G.get(u).get(v);

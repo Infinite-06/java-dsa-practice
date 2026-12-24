@@ -247,7 +247,7 @@ final class ExamPanel extends Ui {
         }
         var page=box(new BorderLayout(),WHITE);page.add(grid,BorderLayout.NORTH);
         main.add(scroll(page));
-        main.add(Practice.info("点击题名可查看本题作答与解析。    "+Practice.CAUTION),BorderLayout.SOUTH);
+        main.add(Practice.info("点击题名可查看本题作答与解析。"),BorderLayout.SOUTH);
     }
 
     void item(Engine.Task q){
@@ -317,9 +317,9 @@ final class ExamPanel extends Ui {
                 catch(IOException e){JOptionPane.showMessageDialog(this,"选项未保存。\n"+e.getMessage());render();}
             }));
         }
-        String hint=done?Practice.CAUTION:q.program()?"在内置作答中按 F5 运行，交卷后评分。":en?"Selections are saved automatically.":"选择后自动保存，交卷前可改选。";
+        String hint=q.program()?"在内置作答中按 F5 运行，交卷后评分。":en?"Selections are saved automatically.":"选择后自动保存，交卷前可改选。";
         JPanel bottom=box(new BorderLayout(),PALE);bottom.setBorder(pad(8,16,8,7));
-        bottom.add(label(hint,13,false,GRAY));
+        if(!done)bottom.add(label(hint,13,false,GRAY));
         var turn=row(PALE);
         if(!done)turn.add(button("恢复本题",this::resetCurrent,0));
         var prev=button("上一题",()->select(index-1),0);prev.setEnabled(index>0);turn.add(prev);

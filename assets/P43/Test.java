@@ -6,7 +6,7 @@ import java.util.*;
 【Programming Design】    Practice P43    Dijkstra 最短路径
 --------------------------------------------------------------
 Implement Dijkstra on a directed graph.
-void Dijktra(Map<Vertexx, Map<Vertexx, Integer>> G, Vertexx R)
+void Dijktra(Map<Vertex, Map<Vertex, Integer>> G, Vertex R)
 
 第一项为顶点数，从 A 连续编号。AB4 表示边 AB 权重 4，权值为 0 到 99。有向图，
 源点 A。设置 key 为距离、pi 为前驱，按字母序输出距离。不可达保留
@@ -24,18 +24,18 @@ class Exam {
     /********** End **********/
 }
 
-class Vertexx implements Comparable<Vertexx> {
+class Vertex implements Comparable<Vertex> {
     String name;
     int key;
-    Vertexx pi;
+    Vertex pi;
 
-    Vertexx(String x) {
+    Vertex(String x) {
         key = Integer.MAX_VALUE;
         name = x;
         pi = null;
     }
 
-    public int compareTo(Vertexx o) {
+    public int compareTo(Vertex o) {
         return name.compareTo(o.name);
     }
 
@@ -49,13 +49,13 @@ public class Test {
         Exam e = new Exam();
         String[] t = line.split(" ");
         int n = Integer.parseInt(t[0]);
-        Vertexx[] v = new Vertexx[n];
-        for (int i = 0; i < n; i++) v[i] = new Vertexx("" + (char)('A'+i));
+        Vertex[] v = new Vertex[n];
+        for (int i = 0; i < n; i++) v[i] = new Vertex("" + (char)('A'+i));
 
-        Map<Vertexx, Map<Vertexx, Integer>> G = new TreeMap<>();
-        for (Vertexx x : v) G.put(x, new TreeMap<>());
+        Map<Vertex, Map<Vertex, Integer>> G = new TreeMap<>();
+        for (Vertex x : v) G.put(x, new TreeMap<>());
         for (int i = 1; i < t.length; i++) {
-            Vertexx a = v[t[i].charAt(0)-65], b = v[t[i].charAt(1)-65];
+            Vertex a = v[t[i].charAt(0)-65], b = v[t[i].charAt(1)-65];
             int w = Integer.parseInt(t[i].substring(2));
             G.get(a).put(b,w);
 
@@ -65,7 +65,7 @@ public class Test {
 
         int[] d = new int[n];
         for (int i = 0; i < n; i++) {
-            Vertexx x = v[i];
+            Vertex x = v[i];
             d[i] = x.key;
             if (i == 0 || x.key == Integer.MAX_VALUE) {
                 if (x.pi != null) return "parent error";

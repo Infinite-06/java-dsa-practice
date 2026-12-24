@@ -8,3 +8,19 @@ void Dfs(Map<Vertex, ArrayList<Vertex>> G, Vertex u, LinkedList<Vertex> ls) {
     ls.push(u);
     u.col = Color.BLACK;
 }
+
+void topologicalSort(Map<Vertex, ArrayList<Vertex>> G) {
+
+    for (Vertex x : G.keySet()) {
+        x.col = Color.WHITE;
+        x.d = x.f = Integer.MAX_VALUE;
+        x.pi = null;
+    }
+
+    LinkedList<Vertex> ls = new LinkedList<>();
+    for (Vertex x : G.keySet()) {
+        if (x.col == Color.WHITE)
+            Dfs(G, x, ls);
+    }
+    System.out.println(ls);
+}

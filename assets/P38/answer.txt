@@ -1,19 +1,16 @@
 void DFS(Map<Vertex, ArrayList<Vertex>> G, Vertex s) {
-    for (Vertex v : G.keySet()) {
-        v.col = Color.WHITE;
-        v.d = Integer.MAX_VALUE;
-        v.pi = null;
-    }
+    for (Vertex u : G.keySet())
+        u.col = Color.WHITE;
+
     Deque<Vertex> stk = new LinkedList<>();
     stk.push(s);
     while (!stk.isEmpty()) {
         Vertex u = stk.pop();
-        if (u.col != Color.WHITE)
-            continue;
-        u.col = Color.BLACK;
-        System.out.print(u.key + " ");
-        for (Vertex v : G.get(u))
-            if (v.col == Color.WHITE)
+        if (u.col == Color.WHITE) {
+            u.col = Color.BLACK;
+            System.out.print(u.key + " ");
+            for (Vertex v : G.get(u))
                 stk.push(v);
+        }
     }
 }

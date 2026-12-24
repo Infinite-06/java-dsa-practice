@@ -63,6 +63,7 @@ final class ExamSession {
         var bank=new HashMap<String,Engine.Task>();
         for(boolean coding:new boolean[]{false,true})
             for(var q:Engine.tasks(coding)) bank.put(q.id(),q);
+        bank.put("P55",new Engine.Task(new String[]{"P55","历史试卷","P44 · 已移除的试题"}));
         bank.put(RETIRED.id(),RETIRED);
         bank.put(OLD_MAX.id(),OLD_MAX);
         var previous=new HashMap<>(bank);
@@ -125,7 +126,14 @@ final class ExamSession {
     int answer(Engine.Task q){return Integer.parseInt(data.getProperty(q.id(),"-1"));}
     String score(Engine.Task q){return data.getProperty("score."+q.id(),"0");}
     String breakdown(Engine.Task q){return data.getProperty("parts."+q.id(),"无有效结果");}
-    String report(Engine.Task q){return data.getProperty("report."+q.id(),"");}
+    String report(Engine.Task q){
+        String text=data.getProperty("report."+q.id(),"");
+        // Hide only the old report footer. Keep the stored submission and marks intact.
+        int end=text.lastIndexOf("\n\n结构相似不保证");
+        int details=text.lastIndexOf("\n\n【结构特征】");
+        return details>=0 && end>details && text.endsWith("算法或分数。")
+                ?text.substring(0,end+1):text;
+    }
     String subtotal(boolean program){return data.getProperty(program?"programs":"choices");}
     String total(){return data.getProperty("total");}
     String date(){

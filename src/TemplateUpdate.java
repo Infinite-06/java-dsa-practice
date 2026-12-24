@@ -50,18 +50,33 @@ final class TemplateUpdate {
         for(String line:Engine.resource("frames-160.tsv").lines().toList()){
             String[] fields=line.split("\t");last.put(fields[0],fields);
         }
+        // Match the 1.6.1 graph templates separately from earlier versions.
+        Map<String,String[]> v161=new HashMap<>();
+        for(String line:Engine.resource("frames-161.tsv").lines().toList()){
+            String[] fields=line.split("\t");v161.put(fields[0],fields);
+        }
         boolean practice=tasks.size()==Engine.tasks(true).size();
         Path projects=home.resolve("projects"),backup=null;
         if(!Files.isDirectory(projects,LinkOption.NOFOLLOW_LINKS))return null;
         for(var q:tasks){
             if(!q.program()||q.retired())continue;
-            if(practice&&Set.of("P10-B","P15-B","P18-B","P27-B").contains(q.code())&&
+            if(practice&&Set.of("P10-B","P15-B","P18-B","P27-B","P44").contains(q.code())&&
                 Files.notExists(projects.resolve(q.code()),LinkOption.NOFOLLOW_LINKS)){
                 Path tmp=Files.createTempDirectory(projects,".variant-");
                 try{
                     PracticeFiles.blank(tmp,q);
                     Files.move(tmp,projects.resolve(q.code()));
                 }finally{if(Files.exists(tmp))PracticeFiles.discard(tmp);}
+            }
+            if(practice&&q.id().equals("P61")){
+                Path file=projects.resolve(q.code()).resolve("Test.java");
+                if(Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)
+                        &&Files.readString(file).contains("Practice P44    最少硬币数")){
+                    var state=new Properties();
+                    Path progress=home.resolve("progress.properties");
+                    if(Files.exists(progress))try(var in=Files.newInputStream(progress)){state.load(in);}
+                    PracticeFiles.restoreOne(home,q,"progress.properties",state);
+                }
             }
             if(!previous.containsKey(q.id())&&!v157.containsKey(q.id()))continue;
             if(q.code().equals("P18-A")&&Files.notExists(projects.resolve(q.code()),LinkOption.NOFOLLOW_LINKS)
@@ -86,6 +101,8 @@ final class TemplateUpdate {
             String[] newer=recent.get(q.id());
             String[] latest=last.get(q.id());
             if(latest!=null&&(latest[1].equals(fingerprint)||latest[3].equals(compact)))newer=latest;
+            String[] prior=v161.get(q.id());
+            if(prior!=null&&(prior[1].equals(fingerprint)||prior[3].equals(compact)))newer=prior;
             String[] v=v157.get(q.id());
             boolean from157=v!=null&&(v[1].equals(fingerprint)||v[3].equals(compact));
             if(from157)newer=v;
@@ -120,6 +137,17 @@ final class TemplateUpdate {
                     "int productOdd(int a)");
                 next=next.substring(0,begin)+body+next.substring(begin+m.group().length());
             }
+            if(q.code().equals("P48")||q.code().equals("P50")){
+                int begin=next.indexOf(m.group());
+                StringBuilder body=new StringBuilder(m.group());
+                Matcher names=Pattern.compile("\\bVertexx\\b").matcher(JavaPad.masked(m.group()));
+                int removed=0;
+                while(names.find()){
+                    body.deleteCharAt(names.end()-1-removed);
+                    removed++;
+                }
+                next=next.substring(0,begin)+body+next.substring(begin+m.group().length());
+            }
             if(from157&&q.id().equals("P59")){
                 int begin=next.indexOf(m.group());
                 String body=m.group().replaceAll("\\bIsBST(?=\\s*\\()","isBST");
@@ -128,7 +156,7 @@ final class TemplateUpdate {
             if(backup==null){
                 Path backups=Files.createDirectories(home.resolve("backups"));
                 if(!Files.isDirectory(backups,LinkOption.NOFOLLOW_LINKS))throw new IOException("请检查备份目录");
-                backup=Files.createTempDirectory(backups,"before-1.6.1-");
+                backup=Files.createTempDirectory(backups,"before-1.6.2-");
             }
             Path out=Files.createDirectory(backup.resolve(q.code()));
             Files.copy(file,out.resolve("Test.java"));

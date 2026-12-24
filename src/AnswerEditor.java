@@ -77,7 +77,7 @@ final class AnswerEditor extends Ui {
         var header=box(new BorderLayout(10,0),PALE);header.setBorder(pad(10,15,10,12));
         var desc=box(new GridLayout(2,1,0,4),PALE);
         desc.add(label(q.code()+"   "+q.name(),18,true,INK));
-        desc.add(label(q.data()[6].equals("body")?"只填写方法体，保留返回语句。":"填写完整方法，包含声明。框架和测试由系统提供。",13,false,GRAY));
+        desc.add(label(q.classAndMethod()?"补全 Vertex 类和 buildGraph 方法。框架提供 Edge 类。":q.data()[6].equals("body")?"只填写方法体，保留返回语句。":"填写完整方法，包含声明。框架和测试由系统提供。",13,false,GRAY));
         header.add(desc);
         back=button("返回",this::close,0);
         var tools=box(new FlowLayout(FlowLayout.RIGHT,7,0),PALE);

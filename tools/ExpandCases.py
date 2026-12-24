@@ -4,7 +4,6 @@ from random import Random
 from math import comb, factorial, prod
 from string import ascii_uppercase as ABC
 import io, subprocess, zipfile
-from collections import deque
 import os
 os.chdir(Path(__file__).resolve().parent.parent)
 # The public baseline is pinned so this also works without a tag checkout.
@@ -237,21 +236,38 @@ def gen(k,j,r):
   for length,price in enumerate(a,1):
    for i in range(length,n+1):val[i]=max(val[i],val[i-length]+price)
   return seq(a),val[n]
- if p==44:
-  m=pick([0,100,ri(1,100),ri(1,100)])
-  a=r.sample(range(1,35),ri(1,8))
-  if j%3==0:a=[2*x for x in a];m=ri(0,49)*2+1
-  dist={0:0};q=deque([0])
-  while q:
-   x=q.popleft()
-   for c in a:
-    if x+c<=m and x+c not in dist:dist[x+c]=dist[x]+1;q.append(x+c)
-  return seq([m]+a),dist.get(m,-1)
  return graph(k,j,r)
+def tree_map_cases():
+ # Compute each minimum from the edge list independently of the Java insertion order.
+ samples=['DBAC AC7 AB3 AC2 BA6','A','Z ZZ1','CAB','DACB AB0','CBA AB0 BA8',
+          'ABC AB2 AB9 AB7','BA BA9 BA1 BA7','XZ ZX10 ZX10 XZ0','XYZ YY0 YY99 ZZ5',
+          'DBCA AD99 AC9 AB8 DA0 BA5','WUM MU9 WU9','BYC BC0 CB0 CC0','ZYX YZ8 YX7 XY4 ZX3']
+ rng=Random(16251)
+ while len(samples)<64:
+  names=''.join(rng.sample(ABC,2+len(samples)%11))
+  active=names[:len(names)-int(len(samples)%3==0)]
+  edges=[rng.choice(active)+rng.choice(active)+str(rng.randrange(100)) for _ in range(rng.randrange(1,32))]
+  edges.extend([edges[0][:2]+str(rng.randrange(100)),edges[-1]])
+  rng.shuffle(edges)
+  line=' '.join([names]+edges)
+  if line not in samples:samples.append(line)
+ result={}
+ for line in samples:
+  names,*edges=line.split()
+  rows=[]
+  for u in sorted(names):
+   cols=[]
+   for v in sorted(names):
+    weights=[int(e[2:]) for e in edges if e[:2]==u+v]
+    if weights:cols.append(v+'='+str(min(weights)))
+   rows.append(u+'={'+', '.join(cols)+'}')
+  result[line]='{'+', '.join(rows)+'}'
+ return result
+
 total=0
 for row in lines(Path('assets/programs.tsv')):
  f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0]);src=old/{10:'P02',15:'P25',18:'P08',27:'P36'}.get(p,f[0])
- data=dict(zip(lines(src/'input.dat'),lines(src/'expected.dat'),strict=True))
+ data=tree_map_cases() if k=="P44" else dict(zip(lines(src/'input.dat'),lines(src/'expected.dat'),strict=True))
  if p==19:
   data={s:str(sorted(list(map(int,s.split()))[1:])[:int(s.split()[0])]) for s in data}
   for s in ["3 9 4 7 9 12 8 8 4 4", "2 3 1 3 3 3", "1 0 -2147483648 2147483647", "4 9 8 7 6 5 4 3 2 1","3 2147483647 0 -1 -2147483648 -2147483648 0"]:
