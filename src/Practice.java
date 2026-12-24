@@ -48,6 +48,45 @@ public class Practice extends Ui {
     String message="";
     static final String RESULT_RULE="编程题须通过全部测试点才能获得结果分。只要有一组未通过，结果分就为 0。";
     static final String STYLE_RULE="相似度超过 50% 时相似度分给满，50% 及以下按实际比例计分。";
+    // Swing reuses one label for measurement, tooltips and painting across all rows.
+    private final class QuestionRow extends JLabel implements ListCellRenderer<Engine.Task> {
+        private Engine.Task shown;
+        private int offset,f;
+        private boolean selected;
+        private String v;
+        @Override public Component getListCellRendererComponent(JList<? extends Engine.Task> l,
+                Engine.Task q,int i,boolean selected,boolean focused){
+            this.selected=selected;
+            shown=language.view(q);
+            boolean heading=i==0||(i>0&&!q.category().equals(l.getModel().getElementAt(i-1).category()));
+            offset=heading?29:0;
+            f=groupFlag(q);
+            v=rowValue(q,f);
+            setPreferredSize(new Dimension(245,37+offset));
+            getAccessibleContext().setAccessibleName(shown.toString()+" "+v);
+            setToolTipText(shown.number()+"  "+shown.title());
+            return this;
+        }
+        protected void paintComponent(Graphics raw){
+            Graphics2D g=(Graphics2D)raw.create();
+            g.setColor(selected?BAR:WHITE);g.fillRect(0,0,getWidth(),getHeight());
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            if(offset>0){
+                g.setColor(PALE);g.fillRect(0,0,getWidth(),offset);
+                g.setColor(BLUE);g.setFont(font(13,true));g.drawString(shown.category(),10,20);
+            }
+            int y=offset+23;
+            g.setFont(font(13,true));g.setColor(selected?WHITE:GRAY);g.drawString(shown.number(),12,y);
+            int x=Math.max(51,20+g.getFontMetrics().stringWidth(shown.number()));
+            g.setColor(selected?WHITE:INK);g.setFont(font(14,false));
+            if(g.getFontMetrics().stringWidth(shown.title())>getWidth()-x-45)g.setFont(font(13,false));
+            g.drawString(shown.title(),x,y);
+            g.setColor(selected?WHITE:f==0?GRAY:f==1?BAD:OK);g.setFont(font(12,true));
+            g.drawString(v,getWidth()-10-g.getFontMetrics().stringWidth(v),y);
+            g.dispose();
+        }
+    }
+
     Practice(Path base){
         super(new BorderLayout());home=base;
         try(var in=Files.newInputStream(home.resolve("progress.properties"))){state.load(in);}
@@ -68,36 +107,7 @@ public class Practice extends Ui {
         navTop.add(head,BorderLayout.NORTH);navTop.add(modebar);navTop.add(tools,BorderLayout.SOUTH);
         side.add(navTop,BorderLayout.NORTH);
         list.setFixedCellHeight(-1);list.setFixedCellWidth(245);list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        list.setCellRenderer((l,q,i,selected,focused)->{
-            var shown=language.view(q);
-            Color bg=selected?BAR:WHITE;
-            boolean heading=i==0||(i>0&&!q.category().equals(l.getModel().getElementAt(i-1).category()));
-            int offset=heading?29:0;
-
-            int f=groupFlag(q);String v=rowValue(q,f);
-            JLabel r=new JLabel(){
-                protected void paintComponent(Graphics raw){
-                    Graphics2D g=(Graphics2D)raw.create();
-                    g.setColor(bg);g.fillRect(0,0,getWidth(),getHeight());
-                    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                    if(heading){
-                        g.setColor(PALE);g.fillRect(0,0,getWidth(),offset);
-                        g.setColor(BLUE);g.setFont(font(13,true));g.drawString(shown.category(),10,20);
-                    }
-                    int y=offset+23;
-                    g.setFont(font(13,true));g.setColor(selected?WHITE:GRAY);g.drawString(q.number(),12,y);
-                    g.setColor(selected?WHITE:INK);g.setFont(font(14,false));
-                    if(g.getFontMetrics().stringWidth(shown.title())>getWidth()-99)g.setFont(font(13,false));
-                    g.drawString(shown.title(),51,y);
-                    g.setColor(selected?WHITE:f==0?GRAY:f==1?BAD:OK);g.setFont(font(12,true));
-                    g.drawString(v,getWidth()-10-g.getFontMetrics().stringWidth(v),y);
-                    g.dispose();
-                }
-            };
-            r.setPreferredSize(new Dimension(245,37+offset));
-            r.getAccessibleContext().setAccessibleName(shown.toString()+" "+v);
-            r.setToolTipText(q.number()+"  "+shown.title());return r;
-        });
+        list.setCellRenderer(new QuestionRow());
         side.add(scroll(list));
         side.add(new SidebarActions(this::exam,this::random),BorderLayout.SOUTH);
         add(side,BorderLayout.WEST);
@@ -206,6 +216,7 @@ public class Practice extends Ui {
         if(changing)return;
         changing=true;visible.clear();String term=search.getText().strip().toLowerCase(Locale.ROOT);
         var seen=new HashSet<String>();
+        var matches=new ArrayList<Engine.Task>();
         int i=0;
         for(var q:(program?programs:choices)){
             if(topics.getSelectedIndex()>0){
@@ -215,11 +226,14 @@ public class Practice extends Ui {
             if(!matchesState(q))continue;
             String keywords=q+" "+q.topic()+(q.program()?"":" "+ChoiceText.translated(q).name()+" "+ChoiceText.translated(q).category())+(q.sample()?" 模拟测试":"")+
                     (q.category().contains("动态规划")?" DP":"")+(q.title().equals("深度优先搜索")?" DFS":"");
-            if(!keywords.toLowerCase(Locale.ROOT).contains(term))continue;
+            if(!program&&term.matches("q[0-9]{2,3}")){
+                if(!q.code().equalsIgnoreCase(term))continue;
+            }else if(!keywords.toLowerCase(Locale.ROOT).contains(term))continue;
             if(!seen.add(q.number()))continue;
-            if(current!=null&&current.number().equals(q.number()))i=visible.size();
-            visible.addElement(q);
+            if(current!=null&&current.number().equals(q.number()))i=matches.size();
+            matches.add(q);
         }
+        visible.addAll(matches);
         if(!visible.isEmpty()){list.setSelectedIndex(i);list.ensureIndexIsVisible(i);}
         changing=false;
         var selected=list.getSelectedValue();
@@ -538,7 +552,7 @@ public class Practice extends Ui {
             int k=j;
             JRadioButton b=new JRadioButton("   "+"ABCD".charAt(j)+".    "+d[4+j]);
             b.setBackground(WHITE);b.setForeground(INK);b.setFont(readable(b.getText(),16,false));b.setBorder(pad(5,8,5,5));
-            if(en&&b.getFontMetrics(b.getFont()).stringWidth(b.getText())>525){
+            if(b.getFontMetrics(b.getFont()).stringWidth(b.getText())>525){
                 String safe=b.getText().strip().replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
                 b.setText("<html><div style='width:360px'>"+safe+"</div></html>");
             }

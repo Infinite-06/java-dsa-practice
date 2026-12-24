@@ -20,7 +20,7 @@ final class Engine {
     record Task(String[] data,boolean legacy) {
         Task(String[] data){this(data,false);}
         String code(){return legacy||data.length<4?id():data[data.length-1];}
-        String number(){return code().substring(0,3);}
+        String number(){return program()?code().substring(0,3):code();}
         boolean hasVariant(){return program()&&!legacy&&!retired()&&name().contains(" · ");}
         String title(){return !hasVariant()?name():name().split(" · ",2)[0];}
         String variant(){return !hasVariant()?"":name().split(" · ",2)[1];}
@@ -62,6 +62,10 @@ final class Engine {
     private static final Set<String> REVISED=Set.of(
         "P09","P26","P27","P24","P28","P25","P29","P08","P10","P36","P44",
         "P45","P47","P46","P49","P50","P38","P51","P39","P42","P43");
+    // These IDs are only resolved when opening a previously saved paper.
+    static List<Task> archivedChoices(){
+        return resource("archive-choices.tsv").lines().map(s->new Task(s.split("\t",-1))).toList();
+    }
     static List<Task> oldChoices(){
         return resource("old-choices-v2.tsv").lines().map(s->new Task(s.split("\t",-1))).toList();
     }

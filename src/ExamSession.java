@@ -23,14 +23,38 @@ final class ExamSession {
         start=Long.parseLong(data.getProperty("start"));
     }
 
+    static final int MIN_SORTING = 5;
+    static boolean sortingProperty(Engine.Task task){
+        return !task.program() && task.category().equals("排序性质专项");
+    }
+
     static List<Engine.Task> draw() {
+        // Choose the guaranteed questions first, then sample from every unused choice.
         var choices=new ArrayList<>(Engine.tasks(false));
-        var programs=new ArrayList<>(Engine.groups(Engine.tasks(true)).values());
+        var focus=new ArrayList<>(choices.stream().filter(ExamSession::sortingProperty).toList());
+        Collections.shuffle(focus);
+        var paper=new ArrayList<>(focus.subList(0,MIN_SORTING));
+        choices.removeAll(paper);
         Collections.shuffle(choices);
-        Collections.shuffle(programs);
-        var paper=new ArrayList<>(choices.subList(0,CHOICES));
+        paper.addAll(choices.subList(0,CHOICES-MIN_SORTING));
+        Collections.shuffle(paper);
+
+        // Balance categories by question number. More variants must not increase the odds.
+        var sections=new LinkedHashMap<String,List<List<Engine.Task>>>();
+        for(var group:Engine.groups(Engine.tasks(true)).values())
+            sections.computeIfAbsent(group.get(0).category(),k->new ArrayList<>()).add(group);
+        var pools=new ArrayList<>(sections.values());
+        Collections.shuffle(pools);
+        var programs=new ArrayList<Engine.Task>();
         var random=new Random();
-        for(var group:programs.subList(0,PROGRAMS))paper.add(group.get(random.nextInt(group.size())));
+        for(int i=0;i<pools.size();i++){
+            var pool=pools.get(i);
+            Collections.shuffle(pool);
+            int count=PROGRAMS/pools.size()+(i<PROGRAMS%pools.size()?1:0);
+            for(var group:pool.subList(0,count)) programs.add(group.get(random.nextInt(group.size())));
+        }
+        Collections.shuffle(programs);
+        paper.addAll(programs);
         return paper;
     }
 
@@ -63,6 +87,7 @@ final class ExamSession {
         var bank=new HashMap<String,Engine.Task>();
         for(boolean coding:new boolean[]{false,true})
             for(var q:Engine.tasks(coding)) bank.put(q.id(),q);
+        for(var q:Engine.archivedChoices())bank.put(q.id(),q);
         bank.put("P55",new Engine.Task(new String[]{"P55","历史试卷","P44 · 已移除的试题"}));
         bank.put(RETIRED.id(),RETIRED);
         bank.put(OLD_MAX.id(),OLD_MAX);

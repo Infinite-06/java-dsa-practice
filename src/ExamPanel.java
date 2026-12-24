@@ -27,7 +27,8 @@ final class ExamPanel extends Ui {
                 "单选题    10 道 × 2 分                  编程题    8 道 × 10 分                  共 100 分",
                 Practice.RESULT_RULE,
                 Practice.STYLE_RULE,
-                "随机抽题，同一套试卷内不重复。选择后自动保存，交卷前可修改。",
+                "新试卷至少含 5 道排序性质单选题。编程题覆盖五个板块，每板块 1～2 题。",
+                "同一套试卷内不重复。选择后自动保存，交卷前可修改。",
                 "编程题请点击“内置作答”，按 F5 保存并运行，交卷后查看得分。",
                 "只记录已用时间，关闭窗口后继续计时。手动交卷后查看成绩和解析。"," "));
         if(active!=null) lines.add("进行中    "+active.date()+"    已用时 "+active.elapsed(System.currentTimeMillis()));

@@ -116,7 +116,7 @@ public class Verify {
             require(p.current.number().equals("P28"),"resume by stable id");
             p.search.setText("P10");
             require(p.active(p.current).total()==10,"saved report");
-            p.mode(false);p.search.setText("Q55");
+            p.mode(false);p.search.setText("Q84");
             require(p.current.id().equals("Q15")&&"2".equals(p.state.getProperty(p.current.id())),"choice ownership");
         });
         System.out.println("OK: numbering migration, idempotence, project headers, unchanged grades, stale results");
@@ -181,9 +181,14 @@ public class Verify {
                 require(p.visible.size()==50,"group count");
                 for(int i=0;i<p.visible.size();i++)require(p.visible.get(i).number().equals(String.format(Locale.ROOT,"P%02d",i+1)),"program numbering");
                 p.topics.setSelectedItem("数据结构");p.mode(false);
-                require(p.visible.size()==24,"switch question type with category");
+                require(p.visible.size()==21,"switch question type with category");
                 p.topics.setSelectedItem("全部分类");
+                require(p.visible.size()==109,"full choice bank");
                 for(int i=0;i<p.visible.size();i++)require(p.visible.get(i).number().equals(String.format(Locale.ROOT,"Q%02d",i+1)),"choice numbering");
+                p.search.setText("Q10");
+                require(p.visible.size()==1&&p.current.number().equals("Q10"),"exact two-digit lookup");
+                p.search.setText("Q109");
+                require(p.visible.size()==1&&p.current.number().equals("Q109"),"three-digit lookup");
                 p.search.setText("Q01");
                 p.tab(1);p.reset(p.current);
                 require(p.retry.isVisible()&&p.page==0&&p.flag(p.current)==0,"clear choice");
@@ -263,6 +268,10 @@ public class Verify {
         Files.writeString(Files.createDirectories(home.resolve("backups/P01")).resolve("Test.java.txt"),"old");
         for(int n=0;n<50;n++){
             var draw=ExamSession.draw();
+            require(draw.subList(0,10).stream().filter(ExamSession::sortingProperty).count()>=5,"sorting quota");
+            var counts=new HashMap<String,Integer>();
+            for(var q:draw.subList(10,18))counts.merge(q.category(),1,Integer::sum);
+            require(counts.size()==5&&Collections.max(counts.values())==2,"balanced programs");
             require(draw.stream().map(Engine.Task::number).distinct().count()==18 && draw.size()==18,"duplicate question");
             for(int i=0;i<18;i++)require(draw.get(i).program()==(i>=10),"wrong section");
         }
@@ -353,6 +362,8 @@ public class Verify {
         var programs = Engine.tasks(true);
         var choices = Engine.tasks(false);
         var ids = new HashSet<String>();
+        require(choices.stream().filter(ExamSession::sortingProperty).count()==32,"sorting properties");
+        for(var old:Engine.archivedChoices())require(ids.add(old.id()),"archive ID");
         for (var q : choices) {
             if (!ids.add(q.id()) || q.data().length!=11 || q.correct()<0 || q.correct()>3 ||
                     new HashSet<>(Arrays.asList(q.data()).subList(4,8)).size()!=4 ||

@@ -24,6 +24,7 @@ final class LanguageChecks {
     static void verify(Path temp)throws Exception{
         var bank=new ArrayList<>(Engine.tasks(false));
         bank.addAll(Engine.oldChoices());
+        bank.addAll(Engine.archivedChoices());
         for(var q:bank){
             var t=ChoiceText.translated(q);
             check(t!=q&&t.id().equals(q.id())&&t.code().equals(q.code())&&t.correct()==q.correct(),"answer key "+q.id());
@@ -51,7 +52,7 @@ final class LanguageChecks {
             var restored=new Practice(home);
             check(restored.language.english()&&restored.flag(restored.current)==2,"saved language");
             restored.search.setText("successor");
-            check(restored.current.code().equals("Q46"),"search in English");
+            check(restored.current.code().equals("Q76"),"search in English");
             var panel=new ExamPanel(exam,p.language);
             var first=exam.paper.get(0);
             find(panel.main,JRadioButton.class).get(first.correct()).doClick(0);

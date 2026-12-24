@@ -6,9 +6,9 @@
 !define Title "ALG"
 !define RegKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\ALG.JavaPractice"
 Name "${Title}"
-Caption "${Title}  1.6.3  安装向导"
+Caption "${Title}  1.6.4  安装向导"
 BrandingText "ALG"
-OutFile "ALG-Setup-1.6.3-x64.exe"
+OutFile "ALG-Setup-1.6.4-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\ALG"
 InstallDirRegKey HKCU "${RegKey}" "InstallLocation"
 RequestExecutionLevel user
@@ -18,12 +18,12 @@ SetCompressorDictSize 32
 SetDatablockOptimize on
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
-VIProductVersion "1.6.3.0"
+VIProductVersion "1.6.4.0"
 VIAddVersionKey "ProductName" "${Title}"
 VIAddVersionKey "FileDescription" "ALG 离线安装程序"
 VIAddVersionKey "LegalCopyright" "ALG"
-VIAddVersionKey "FileVersion" "1.6.3"
-VIAddVersionKey "ProductVersion" "1.6.3"
+VIAddVersionKey "FileVersion" "1.6.4"
+VIAddVersionKey "ProductVersion" "1.6.4"
 !define MUI_ICON "practice.ico"
 !define MUI_UNICON "practice.ico"
 !define MUI_ABORTWARNING
@@ -87,7 +87,7 @@ Section "ALG"
     CreateShortcut "$DESKTOP\${Title}.lnk" "$INSTDIR\${Title}.exe"
     CreateShortcut "$SMPROGRAMS\${Title}.lnk" "$INSTDIR\${Title}.exe"
     WriteRegStr HKCU "${RegKey}" "DisplayName" "ALG"
-    WriteRegStr HKCU "${RegKey}" "DisplayVersion" "1.6.3"
+    WriteRegStr HKCU "${RegKey}" "DisplayVersion" "1.6.4"
     WriteRegStr HKCU "${RegKey}" "DisplayIcon" "$INSTDIR\${Title}.exe"
     WriteRegStr HKCU "${RegKey}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${RegKey}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'

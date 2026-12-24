@@ -39,7 +39,7 @@ P18	递归与基础算法 · 递归基础	递归判断回文	HW3/Recursion.java	
 P19	递归与基础算法 · 递归基础	递归反转字符串	HW3/Recursion.java	取末字符拼在剩余前缀的逆序结果之前。不可变字符串逐层拼接总耗时 Θ(n²)。	Reverse	method	P34
 P20	递归与基础算法 · 递归基础	汉诺塔移动序列	递归第 13 页 · HW3	from、aux、to 分别表示起始柱、辅助柱、目标柱。先将上面 n−1 片移到 aux，再把最大盘移到 to，最后将 n−1 片从 aux 移到 to。共 2ⁿ−1 步，n=0 不输出。	HanoiTower	method	P35
 P21	递归与基础算法 · 数组、数值与查找	回文数	HW4/isPalindrome.cpp · Java 改写	由 C++ 改写。逐位取余并反转，使用 long 容纳逆序值，避免十位整数溢出。	isPalindrome	method	P36
-P22	递归与基础算法 · 数组、数值与查找	有序数组原地去重	HW4/removeDuplicates.cpp · Java 改写	沿用双指针交换写法。原 C++ 对空数组返回 1，补上空数组分支。j 始终指向已去重前缀的末项。	removeDuplicates	method	P37
+P22	递归与基础算法 · 数组、数值与查找	有序数组原地去重	HW4/removeDuplicates.cpp · Java 改写	空数组返回 0。否则 j 指向去重前缀的最后一项，i 从下标 1 开始扫描。遇到新值时，先将 j 加 1，再用 nums[j] = nums[i] 直接覆盖。最后返回 j + 1，前缀以外的内容无需保留。	removeDuplicates	method	P37
 P23	递归与基础算法 · 数组、数值与查找	二分查找	第 10 章二叉树第 20 页	课件传入 left、right，本题总是在全数组查找，故在方法内初始化为 0 和 array.length−1。闭区间只剩一项时仍须检查。时间 O(log n)。	binarySearch	method	P38
 P54	动态规划与分治 · 基础与网格	爬楼梯	课件 Ch15 · Climbing Stairs	按最后一步分两类，两类互斥且覆盖所有方案。处理好 n=0 时数组只有一个位置的情况。	climbStairs	method	P39
 P44	动态规划与分治 · 基础与网格	不同路径	第 15 章第 17 页 · HW14	课件给出网格和移动规则，未指定实现。沿用 HW14 的二维表，首行首列均为 1，其他格累加上方和左方的路径数。Θ(mn)。	uniquePaths	method	P40

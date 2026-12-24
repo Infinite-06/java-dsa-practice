@@ -9,6 +9,7 @@ final class ChoiceText {
     private final Runnable save;
     static {
         load(Engine.tasks(false),"choices-en.tsv");
+        load(Engine.archivedChoices(),"archive-choices-en.tsv");
         load(Engine.oldChoices(),"old-choices-v2-en.tsv");
     }
     ChoiceText(Properties state,Runnable save){this.state=state;this.save=save;}
@@ -37,6 +38,7 @@ final class ChoiceText {
             d[1]=switch(q.category()){
                 case "复杂度与证明" -> "Complexity and proofs";
                 case "排序算法" -> "Sorting";
+                case "排序性质专项" -> "Sorting properties";
                 case "数据结构" -> "Data structures";
                 case "递归与基础算法" -> "Recursion and fundamentals";
                 case "动态规划与分治" -> "DP and divide and conquer";
