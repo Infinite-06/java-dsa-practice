@@ -105,8 +105,41 @@ final class EditorChecks {
         }finally{pad.dispose();}
         System.out.println("OK: styled undo, redo, layout, formatting, cursor and all task variants");
     }
+    private static void alignedColumns(){
+        String code="int i = 0;",row="    "+code;
+        var pad=new JavaPad(task("P01"),"{\n"+row+"\n    \n}",17);
+        // A hidden native peer gives Swing the actual screen transform. On Windows
+        // run with -Dsun.java2d.uiScale=1.5 to reproduce fractional cell advances.
+        var frame=java.awt.GraphicsEnvironment.isHeadless()?null:new JFrame();
+        try{
+            if(frame!=null){frame.add(pad);frame.pack();}
+            pad.setSize(800,360);
+            pad.setCaretPosition(pad.getText().lastIndexOf('\n'));
+            for(char c:code.toCharArray()){pad.type(c);pad.colorize();}
+            int a=2,b=a+row.length()+1;
+            check(pad.getText().equals("{\n"+row+"\n"+row+"\n}"),"same text");
+            int initial=pad.getFont().getSize();
+            for(int i=11;i<initial;i++)key(pad,"control MINUS");
+            for(int size=11;size<=28;size++){
+                if(size>11)key(pad,"control EQUALS");
+                check(pad.getFont().getSize()==size,"zoom");
+                pad.getPreferredSize();
+                int cell=pad.getFontMetrics(pad.getFont()).charWidth('0');
+                double x=pad.modelToView2D(a).getX();
+                for(int start:new int[]{a,b})for(int i=0;i<=row.length();i++){
+                    var r=pad.modelToView2D(start+i);
+                    check(r.getX()==x+i*cell,"column "+i+" at "+r+" expected "+(x+i*cell));
+                    var point=new java.awt.geom.Point2D.Double(r.getX(),r.getCenterY());
+                    check(pad.viewToModel2D(point)==start+i,"caret hit "+(start+i));
+                }
+            }
+        }catch(javax.swing.text.BadLocationException e){throw new AssertionError(e);}
+        finally{pad.dispose();if(frame!=null)frame.dispose();}
+        System.out.println("OK: typed and pasted columns, caret and click positions across zoom levels");
+    }
     private static void keys(){
         KeyChecks.verify();
+        alignedColumns();
         repaintAfterUndo();
         var editor=new JavaPad(task("P01"),"",20);
         try{

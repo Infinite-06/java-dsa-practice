@@ -269,7 +269,7 @@ public class Practice extends Ui {
         for(var item:items){
             String mark=state.containsKey(item.id())?state.getProperty(item.id())+" 分":"未作答";
             String name=item.variant();
-            if(item.title().equals("最大子数组"))name=item==items.get(0)?"自顶向下分治":"自底向上迭代";
+            if(item.code().equals("P42-A"))name="自顶向下分治";
             JButton b=button(name+"    "+mark,()->{
                 changing=true;
                 visible.set(list.getSelectedIndex(),item);

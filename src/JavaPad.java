@@ -53,6 +53,7 @@ final class JavaPad extends JTextPane {
     }
     JavaPad(Engine.Task task,String body,int firstLine,java.util.function.Supplier<Clipboard> clipboard) {
         this.firstLine=firstLine;assist=new JavaAssist(task);
+        setEditorKit(new CodeEditorKit());
         setFont(new Font("Consolas",Font.PLAIN,BASE_SIZE));setForeground(Ui.INK);
         setBackground(Color.WHITE);setCaretColor(Ui.BLUE);setSelectionColor(Ui.c(0xBADBFA));
         setBorder(Ui.pad(12,10,22,20));setFocusTraversalKeysEnabled(false);

@@ -45,7 +45,8 @@ P54	动态规划与分治 · 基础与网格	爬楼梯	课件 Ch15 · Climbing S
 P44	动态规划与分治 · 基础与网格	不同路径	第 15 章第 17 页 · HW14	课件给出网格和移动规则，未指定实现。沿用 HW14 的二维表，首行首列均为 1，其他格累加上方和左方的路径数。Θ(mn)。	uniquePaths	method	P40
 P45	动态规划与分治 · 基础与网格	地下城游戏	第 15 章第 22 页	逆向在原网格写回进入该格至少需要的生命值。终点、末行和末列先处理，内部格选择向右和向下所需生命值中较小的一个。时间 Θ(mn)，额外空间 O(1)。	calculateMinimumHP	method	P41
 P47	动态规划与分治 · 最大子数组	最大子数组 · 分治	第 15 章第 6–7 页	分治递归比较左段、右段与跨中点段。并列时依次优先左段、右段、跨中点段。跨中点函数只在和严格增加时更新边界。时间 Θ(n log n)。	MaximumSubarray,MaximumCrossingSubarray	method	P42-A
-P46	动态规划与分治 · 最大子数组	最大子数组 · 迭代	第 4 章第 14–15 页 · Kadane	dp[i] 只考虑恰好以 i 结尾的非空段。比较接在前段之后与从当前元素重新开始，ret 保存所有结尾中的最大和。首项初始化可处理全负数组。时间和表空间 Θ(n)。	MaximumSubarray	method	P42-B
+P46	动态规划与分治 · 最大子数组	最大子数组 · 迭代（结尾递推）	第 4 章第 14–15 页 · Kadane	dp[i] 只考虑恰好以 i 结尾的非空段。比较接在前段之后与从当前元素重新开始，ret 保存所有结尾中的最大和。首项初始化可处理全负数组。时间和表空间 Θ(n)。	MaximumSubarray	method	P42-B
+P63	动态规划与分治 · 最大子数组	最大子数组 · 迭代（前缀和）	HW14/MaximumSubarrayByDP.java	dp[i] 记录前 i+1 个元素中的最大子数组和。先用截至 i−1 的前缀和更新 minSum，再把 a[i] 加入 sum，保证相减得到的区间非空。初始 minSum 为 0，允许从下标 0 开始。取 dp[i−1] 和 sum−minSum 中较大者。时间和辅助空间均为 Θ(n)。	MaximumSubarray	method	P42-C
 P49	动态规划与分治 · 钢条切割	钢条切割 · 迭代	第 15 章第 30 页	r[0] 为 0，按钢条长度 j 递增填表。首段 i 枚举到 j，整根出售也在其中。时间 Θ(n²)，表空间 Θ(n)。	bottomUpCutRod	method	P43-A
 P50	动态规划与分治 · 钢条切割	钢条切割 · 记忆化	第 15 章第 29 页	入口将 r[0..n] 全部置为负无穷。辅助函数先查缓存，再处理零长度或枚举第一段，最后存入 r[n]。时间 Θ(n²)，含递归栈的额外空间 Θ(n)。	memoizedCutRod,memoizedCutRodAux	method	P43-B
 P61	图论 · 存储与遍历	用 TreeMap 建图	拓展练习 · HW11/Q1.java 邻接表建图	TreeMap 根据 Vertex.compareTo 按名称排列顶点。先为每个顶点放入一个新的 ArrayList，保证孤立点和只有入边的顶点都有空表。再按输入顺序执行 G.get(e.u).add(e.v)，只向起点的表追加终点。例如先输入 AC 再输入 AB，A 的邻接表就是 [C, B]。重复边和自环照常追加。	Vertex,buildGraph	class+method	P44

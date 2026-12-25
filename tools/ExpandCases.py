@@ -260,14 +260,15 @@ def tree_map_cases():
 
 total=0
 for row in lines(Path('assets/programs.tsv')):
- f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0]);src=old/{6:'P09',10:'P02',15:'P25',18:'P08',27:'P36'}.get(p,f[0])
+ f=row.split('\t');k=f[-1];p=number(k);dest=Path('assets',f[0])
+ src=old/{6:'P09',10:'P02',15:'P25',18:'P08',27:'P36'}.get(p,'P46' if k=='P42-C' else f[0])
  data=tree_map_cases() if k=="P44" else dict(zip(lines(src/'input.dat'),lines(src/'expected.dat'),strict=True))
  if p==19:
   data={s:str(sorted(list(map(int,s.split()))[1:])[:int(s.split()[0])]) for s in data}
   for s in ["3 9 4 7 9 12 8 8 4 4", "2 3 1 3 3 3", "1 0 -2147483648 2147483647", "4 9 8 7 6 5 4 3 2 1","3 2147483647 0 -1 -2147483648 -2147483648 0"]:
    a=list(map(int,s.split()));data[s]=str(sorted(a[1:])[:a[0]])
  # Start with an ordinary case that illustrates the operation.
- sample={'P34':'Java17','P37':'-8 -2 -2 0 3','P42-A':'-2 1 -3 4 -1 2 1 -5 4','P42-B':'-2 3 -2 0 -8'}.get(k)
+ sample={'P34':'Java17','P37':'-8 -2 -2 0 3','P42-A':'-2 1 -3 4 -1 2 1 -5 4','P42-B':'-2 3 -2 0 -8','P42-C':'-2 3 -2 0 -8'}.get(k)
  if sample:data={sample:data[sample],**data}
  if p==29:data.update({str(i):str(factorial(i)) for i in range(13)})
  elif p==35:data.update({str(i):' / '.join(hanoi(i)) for i in range(10)})

@@ -175,6 +175,10 @@ public class Verify {
                 require(p.visible.size()==1&&p.current.number().equals("P42")&&p.variants.isVisible(),"one max item");
                 ((javax.swing.JButton)p.variants.getComponent(2)).doClick(0);
                 require(p.current.id().equals("P46")&&p.dir(p.current).endsWith("P42-B"),"iteration");
+                require(p.current.variant().contains("结尾递推"),"ending-at-i label");
+                ((javax.swing.JButton)p.variants.getComponent(3)).doClick(0);
+                require(p.current.id().equals("P63")&&p.dir(p.current).endsWith("P42-C")
+                        &&p.current.variant().contains("前缀和"),"prefix sum variant");
                 p.search.setText("P42-A");
                 require(p.current.id().equals("P47")&&p.dir(p.current).endsWith("P42-A"),"divide");
                 p.search.setText("");
@@ -418,6 +422,18 @@ public class Verify {
             Engine.features(graph,graph.answer().substring(graph.answer().indexOf("Map<Vertex, ArrayList")));
             throw new AssertionError("missing Vertex accepted");
         }catch(java.io.IOException ex){require(ex.getMessage().contains("Vertex"),"missing class diagnostic");}
+        var maxGroup=Engine.groups(programs).get("P42");
+        require(maxGroup.stream().map(Engine.Task::code).toList().equals(List.of("P42-A","P42-B","P42-C")),"max subarray group");
+        var ending=maxGroup.get(1);
+        var prefixSum=maxGroup.get(2);
+        require(ending.cases().equals(prefixSum.cases())&&ending.expected().equals(prefixSum.expected()),"same iteration inputs and results");
+        require(!ending.answer().contains("minSum")&&prefixSum.answer().contains("minSum")
+                &&new JavaAssist(ending).headers.equals(new JavaAssist(prefixSum).headers),"different states, same signature");
+        Path prefixFile=previous.resolve("projects/P42-C/Test.java");
+        require(Files.readString(prefixFile).equals(prefixSum.template()),"add prefix project on upgrade");
+        Files.writeString(prefixFile,prefixSum.template().replace("// TODO",prefixSum.answer()));
+        TemplateUpdate.refresh(previous,programs);
+        require(Engine.extract(Files.readString(prefixFile)).equals(prefixSum.answer()),"keep prefix attempt");
         var sorts=Engine.groups(programs).get("P06");
         require(sorts.size()==2&&sorts.get(0).code().equals("P06")&&sorts.get(1).code().equals("P06-B")
                 &&sorts.get(0).variant().equals("1-based")&&sorts.get(1).variant().equals("0-based"),"heap sort variants");
@@ -524,7 +540,7 @@ public class Verify {
             }
             if(q.code().equals("P22"))require(q.expected().get(q.cases().indexOf("3 3 3")).equals("3 3 3 # # # #"),"duplicates left");
         }
-        require(count==3985&&programs.size()==59,"expanded cases");
+        require(count==4049&&programs.size()==60,"expanded cases");
         var merge=programs.stream().filter(q->q.code().equals("P04")).findFirst().orElseThrow();
         var features=Engine.features(merge,merge.answer());
         require(features.containsKey("mergeSort · CALL merge")&&features.containsKey("merge · READ"),"grade both merge procedures");

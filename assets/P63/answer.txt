@@ -1,0 +1,11 @@
+int MaximumSubarray(int a[]) {
+    int n = a.length;
+    int dp[] = new int[n], sum = a[0], minSum = 0;
+    dp[0] = a[0];
+    for (int i = 1; i < n; i++) {
+        minSum = Math.min(minSum, sum);
+        sum += a[i];
+        dp[i] = Math.max(dp[i - 1], sum - minSum);
+    }
+    return dp[n - 1];
+}
