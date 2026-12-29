@@ -28,30 +28,36 @@ final class ExamSession {
         return !task.program() && task.category().equals("排序性质专项");
     }
 
-    static List<Engine.Task> draw() {
-        // Choose the guaranteed questions first, then sample from every unused choice.
-        var choices=new ArrayList<>(Engine.tasks(false));
+    static List<Engine.Task> draw() throws IOException {return draw(new ExamScope());}
+
+    static List<Engine.Task> draw(ExamScope scope)throws IOException{
+        String problem=scope.problem();
+        if(!problem.isEmpty())throw new IOException("请调整抽题范围。"+problem);
+        var choices=new ArrayList<>(scope.choices.stream().filter(scope::selected).toList());
         var focus=new ArrayList<>(choices.stream().filter(ExamSession::sortingProperty).toList());
         Collections.shuffle(focus);
-        var paper=new ArrayList<>(focus.subList(0,MIN_SORTING));
+        var paper=new ArrayList<>(focus.subList(0,Math.min(MIN_SORTING,focus.size())));
         choices.removeAll(paper);
         Collections.shuffle(choices);
-        paper.addAll(choices.subList(0,CHOICES-MIN_SORTING));
+        paper.addAll(choices.subList(0,CHOICES-paper.size()));
         Collections.shuffle(paper);
 
-        // Balance categories by question number. More variants must not increase the odds.
+        // One number per round per nonempty category. Pick the variant only after the number.
         var sections=new LinkedHashMap<String,List<List<Engine.Task>>>();
-        for(var group:Engine.groups(Engine.tasks(true)).values())
+        for(var group:Engine.groups(scope.programs.stream().filter(scope::selected).toList()).values())
             sections.computeIfAbsent(group.get(0).category(),k->new ArrayList<>()).add(group);
         var pools=new ArrayList<>(sections.values());
-        Collections.shuffle(pools);
+        pools.forEach(Collections::shuffle);
         var programs=new ArrayList<Engine.Task>();
         var random=new Random();
-        for(int i=0;i<pools.size();i++){
-            var pool=pools.get(i);
-            Collections.shuffle(pool);
-            int count=PROGRAMS/pools.size()+(i<PROGRAMS%pools.size()?1:0);
-            for(var group:pool.subList(0,count)) programs.add(group.get(random.nextInt(group.size())));
+        while(programs.size()<PROGRAMS){
+            Collections.shuffle(pools);
+            for(var pool:pools){
+                if(pool.isEmpty())continue;
+                var group=pool.remove(pool.size()-1);
+                programs.add(group.get(random.nextInt(group.size())));
+                if(programs.size()==PROGRAMS)break;
+            }
         }
         Collections.shuffle(programs);
         paper.addAll(programs);
@@ -59,8 +65,8 @@ final class ExamSession {
     }
 
     static ExamSession begin(Path home) throws IOException {
+        var paper=draw(ExamScope.load(home));
         Path dir=Files.createDirectories(home.resolve("exams"));
-        var paper=draw();
         Path pending=Files.createTempDirectory(dir,".preparing-");
         try {
             for (var q:paper) if(q.program()) PracticeFiles.blank(pending.resolve("projects").resolve(q.code()),q);

@@ -563,6 +563,7 @@ public class Verify {
         LanguageChecks.verify(temp);
         oldPaperChecks(temp);
         scoringChecks(temp);
+        ExamScopeChecks.verify(temp);
         examChecks(temp);
         try (var files=Files.walk(temp)) {
             for (Path p:files.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);

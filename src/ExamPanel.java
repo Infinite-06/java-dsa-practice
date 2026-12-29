@@ -27,7 +27,7 @@ final class ExamPanel extends Ui {
                 "单选题    10 道 × 2 分                  编程题    8 道 × 10 分                  共 100 分",
                 Practice.RESULT_RULE,
                 Practice.STYLE_RULE,
-                "新试卷至少含 5 道排序性质单选题。编程题覆盖五个板块，每板块 1～2 题。",
+                "优先抽 5 道排序性质题，不足时用其他已选题补齐。编程题按所选板块均衡抽取。",
                 "同一套试卷内不重复。选择后自动保存，交卷前可修改。",
                 "编程题请点击“内置作答”，按 F5 保存并运行，交卷后查看得分。",
                 "只记录已用时间，关闭窗口后继续计时。手动交卷后查看成绩和解析。"," "));
@@ -37,12 +37,24 @@ final class ExamPanel extends Ui {
         if(reports.getItemCount()>0){
             lines.add("历史成绩");lines.add(reports);options.add("查看成绩");
         }
+        options.add("抽题范围");
         options.add("取消");
-        int result=JOptionPane.showOptionDialog(parent,lines.toArray(),"模拟考试",JOptionPane.DEFAULT_OPTION,
-                JOptionPane.PLAIN_MESSAGE,null,options.toArray(),options.get(0));
-        if(result<0||result==options.size()-1)return;
-        ExamSession session=result==1?(ExamSession)reports.getSelectedItem():
-            active!=null?active:ExamSession.begin(parent.home);
+        ExamSession session;
+        while(true){
+            var scope=ExamScope.load(parent.home);
+            var info=new ArrayList<>(lines);
+            info.add("下一场抽题范围    "+scope.summary());
+            int result=JOptionPane.showOptionDialog(parent,info.toArray(),"模拟考试",JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.PLAIN_MESSAGE,null,options.toArray(),options.get(0));
+            if(result<0||result==options.size()-1)return;
+            if(result==options.indexOf("抽题范围")){
+                ExamScopePanel.open(parent,scope);
+                continue;
+            }
+            session=result==1?(ExamSession)reports.getSelectedItem():
+                    active!=null?active:ExamSession.begin(parent.home);
+            break;
+        }
         while(!session.finished()&&session.retiredIndex()>=0){
             int number=session.retiredIndex()+1;
             if(JOptionPane.showConfirmDialog(parent,"旧试卷第 "+number+" 题已改版或移除。继续考试会随机替换这一题。\n"+

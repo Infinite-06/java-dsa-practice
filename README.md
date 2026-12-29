@@ -2,7 +2,7 @@
 
 Windows 上的离线 Java 数据结构与算法练习软件。内置编辑器、编译器、逐题评分和计时模拟考试。作答和成绩保存在本机。
 
-**[下载 ALG 1.6.5 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.6.5/ALG-Setup-1.6.5-x64.exe)**　·　[本版说明](https://github.com/Infinite-06/java-dsa-practice/releases/latest)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
+**[下载 ALG 1.6.6 安装包（Windows x64）](https://github.com/Infinite-06/java-dsa-practice/releases/download/v1.6.6/ALG-Setup-1.6.6-x64.exe)**　·　[本版说明](https://github.com/Infinite-06/java-dsa-practice/releases/latest)　·　[使用说明](assets/guide.txt)　·　[快捷键](assets/shortcuts.txt)
 
 ## 第一次使用
 
@@ -51,7 +51,9 @@ java -cp . Test
 
 点击左下角的「模拟考试」开始。每场随机抽取 **10 道单选题 × 2 分** 和 **8 道编程题 × 10 分**，卷内不重复，满分 **100 分**。
 
-单选题先从排序性质专项抽 5 道，再从剩余单选题中随机抽 5 道。编程题按五个板块各抽 1 道，再随机选三个不同板块各加 1 道。同一题号的多个版本最多出现一个。
+在「模拟考试 → 抽题范围」中勾选可考的题目和解法，默认全选。至少保留 10 道单选题和 8 个不同的编程题号。设置保存在本机 `exam-scope.properties`，只影响之后创建的试卷。
+
+先从已选排序性质题中抽 5 道，不足 5 道时全部抽取，剩余名额从其余已选单选题中随机补足。编程题按板块均衡抽取，同一题号最多出现一种已选解法。
 
 - 左上角显示已用时间。暂时离开后继续计时，再次进入可续考。没有倒计时，手动交卷后停止计时。
 - 单选题点击即保存，交卷前可以改选。编程题请从考试窗口进入「内置作答」或打开 VS Code，保存并运行每题。每场使用独立的空白项目，结果文件在 `exams/考试目录/projects/题号/output.dat`。
